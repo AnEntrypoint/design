@@ -12571,6 +12571,7 @@
   transition: border-radius 0.15s;
 }
 .ds-247420.ds-247420 .ca-rail-servers a .glyph { color: inherit; }
+.ds-247420.ds-247420 .ca-rail-servers a .ca-rail-logo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 16px; }
 @media (max-width: 640px) {
   .ds-247420.ds-247420 .ca-app .app-topbar nav { display: none; }
 }

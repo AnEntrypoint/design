@@ -114,6 +114,7 @@ html.ds-247420 .ca-rail-servers a {
   transition: border-radius 0.15s;
 }
 html.ds-247420 .ca-rail-servers a .glyph { color: inherit; }
+html.ds-247420 .ca-rail-servers a .ca-rail-logo { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; border-radius: 16px; }
 @media (max-width: 640px) {
   html.ds-247420 .ca-app .app-topbar nav { display: none; }
 }

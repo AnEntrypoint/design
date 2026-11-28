@@ -14,9 +14,13 @@ const serverAbbr = (sv) => {
     return words.map((w) => [...w][0]).join('').slice(0, 3).toUpperCase() || '?';
 };
 
+const brokenLogos = new Set();
+const logoUrl = (sv) => (!sv._home && /^https:\/\//.test(sv.icon || '') && !brokenLogos.has(sv.icon)) ? sv.icon : '';
+
 export function createRail(app) {
     const { root, get, A, initial, formatTime, st } = app;
     const render = () => app.render();
+    const serverLogo = (url) => h('img', { class: 'ca-rail-logo', src: url, alt: '', referrerpolicy: 'no-referrer', loading: 'lazy', decoding: 'async', onerror: () => { brokenLogos.add(url); render(); } });
 
     const railServerAdd = (s) => (A.openServerCreate)
         ? h('a', { href: '#', class: 'ca-rail-server-add', title: 'Create a server', 'aria-label': 'create a server', onclick: (e) => { e.preventDefault(); A.openServerCreate(); } }, Icon('ref-plus', { size: 24 }))
@@ -156,7 +160,7 @@ export function createRail(app) {
             style: sv._home ? null : '--sv-color:' + (sv.iconColor || sv.color || 'var(--accent)'),
             onclick: (e) => { e.preventDefault(); sv._home ? (A.goHome && A.goHome()) : (A.switchServer && A.switchServer(sv.id)); },
             oncontextmenu: sv._home ? null : (e) => { e.preventDefault(); A.serverContext && A.serverContext(sv.id, e.clientX, e.clientY); },
-        }, h('span', { class: 'glyph', 'aria-hidden': 'true' }, sv._home ? Icon('ref-home', { size: 24 }) : serverAbbr(sv)),
+        }, h('span', { class: 'glyph', 'aria-hidden': 'true' }, sv._home ? Icon('ref-home', { size: 24 }) : (logoUrl(sv) ? serverLogo(logoUrl(sv)) : serverAbbr(sv))),
             h('span', {}, sv.name || sv.id),
             sv.unreadCount ? h('span', { class: 'count' }, sv.unreadCount > 99 ? '99+' : String(sv.unreadCount)) : null);
     };
