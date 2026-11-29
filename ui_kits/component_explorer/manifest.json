@@ -6345,6 +6345,11 @@
           "alias": null
         },
         {
+          "name": "hubLine",
+          "default": "''",
+          "alias": null
+        },
+        {
           "name": "mode",
           "default": "'ptt'",
           "alias": null

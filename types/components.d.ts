@@ -2517,6 +2517,8 @@ export declare function WebcamPreview(props?: WebcamPreviewProps): VNode;
 export interface VoiceSettingsModalProps {
     /** @default false */
     open?: boolean;
+    /** @default '' */
+    hubLine?: string;
     /** @default 'ptt' */
     mode?: 'ptt' | 'vad' | (string & {});
     inputId?: any;
