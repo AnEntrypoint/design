@@ -76,7 +76,7 @@ export function DiscoverListings({ listings = [], query = '', onQuery, onJoin, o
                 h('div', { key: 't', class: 'ds-g3-discover-txt' },
                     h('h3', null, l.name),
                     h('p', null, l.description),
-                    h('p', { class: 'ds-g3-dsc-meta' }, [l.category, l.language, 'listed by ' + l.by].filter(Boolean).join(' · ')),
+                    h('p', { class: 'ds-g3-dsc-meta' }, [l.category, l.language, 'listed by ' + l.by, l.voiceCount > 0 ? l.voiceCount + ' in voice' : null].filter(Boolean).join(' · ')),
                     ...(l.tags.length ? [h('p', { class: 'ds-g3-dsc-meta' }, l.tags.map((t) => '#' + t).join(' '))] : [])),
                 h('button', { key: 'b', type: 'button', class: 'ds-g3-btn', onclick: () => (l.joined ? onOpen && onOpen(l.id) : onJoin && onJoin(l)) }, l.joined ? 'Open' : 'Join'))))
             : h('p', { class: 'ds-g3-empty' }, listings.length ? 'No server matches that search.' : 'No servers are listed yet.'));
