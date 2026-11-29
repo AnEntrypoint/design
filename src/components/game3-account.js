@@ -279,6 +279,20 @@ const securityPane = (a, acts) => {
                     ? h('div', { key: 'rv', class: 'ds-g3-secret' }, h('code', { class: 'ds-g3-code' }, nsec), h('div', { class: 'ds-g3-btnrow' }, copyBtn('cs', nsec, 'Copy secret key'), btn('hd', 'Hide', () => { ui.reveal = false; rr(); })))
                     : twoPress('reveal', 'Show my secret key', 'Press again: I am in private and want to see it', () => { ui.reveal = true; rr(); }, 'ds-g3-evb-on')]
             : h('p', { key: 'bx', class: 'ds-g3-hint' }, 'this account signs with a browser extension, so the secret key never reaches this page. Back it up inside the extension.'),
+        h('h6', { key: 'kpp' }, 'Passphrase'),
+        a.keyProtected
+            ? [h('p', { key: 'ppn', class: 'ds-g3-hint' }, 'your secret key is stored encrypted with your passphrase (NIP-49). You type it when this page opens; there is no reset if you forget it, so keep the nsec backup.'),
+                h('div', { key: 'ppr', class: 'ds-g3-row2' },
+                    h('input', { class: 'ds-g3-fi', id: 'g3-pass-cur', type: 'password', autocomplete: 'current-password', placeholder: 'current passphrase', onkeydown: (e) => e.stopPropagation() }),
+                    twoPress('unprotect', 'Remove passphrase', 'Press again: store the key unencrypted', () => { const el = document.getElementById('g3-pass-cur'); acts.accountUnprotectKey(el ? el.value : ''); }, 'ds-g3-evb-ghost')),
+                h('div', { key: 'ppl', class: 'ds-g3-btnrow' }, btn('lockkey', 'Lock now', () => acts.accountLockKey()))]
+            : a.hasPrivkey
+                ? [h('p', { key: 'ppn', class: 'ds-g3-hint' }, 'encrypts the secret key kept in this browser with a passphrase (NIP-49, scrypt), so anyone who reads this browser\'s storage gets only the encrypted form. Any other identity stored here is encrypted with it too. Minimum 8 characters; there is no reset if you forget it.'),
+                    h('div', { key: 'ppr', class: 'ds-g3-row2' },
+                        h('input', { class: 'ds-g3-fi', id: 'g3-pass-new', type: 'password', autocomplete: 'new-password', placeholder: 'new passphrase', onkeydown: (e) => e.stopPropagation() }),
+                        h('input', { class: 'ds-g3-fi', id: 'g3-pass-new2', type: 'password', autocomplete: 'new-password', placeholder: 'repeat passphrase', onkeydown: (e) => e.stopPropagation() })),
+                    twoPress('protect', 'Protect with passphrase', 'Press again: encrypt the key', () => { const p1 = document.getElementById('g3-pass-new'); const p2 = document.getElementById('g3-pass-new2'); acts.accountProtectKey(p1 ? p1.value : '', p2 ? p2.value : ''); }, 'ds-g3-evb-on')]
+                : h('p', { key: 'ppx', class: 'ds-g3-hint' }, 'this account signs with an extension or a remote signer, so no secret key is stored in this browser.'),
         h('h6', { key: 'k3' }, 'Import a key'),
         h('div', { key: 'imp', class: 'ds-g3-row2' },
             h('input', { class: 'ds-g3-fi', id: 'g3-import-key', type: 'password', autocomplete: 'off', placeholder: 'nsec1… or 64 hex characters', value: ui.draft.importKey || '', oninput: (e) => { ui.draft.importKey = e.target.value; }, onkeydown: (e) => e.stopPropagation() }),
