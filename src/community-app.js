@@ -4,7 +4,7 @@ import { Banner } from './components/community.js';
 import { channelType, surfaceForChannel } from './modules/index.js';
 import { Game3MemberList } from './components/game3-members.js';
 import { Game3PeopleHere } from './components/game3-people.js';
-import { game3SetAvatars } from './components/game3-hue.js';
+import { game3SetAvatars, game3OnAvatarReady } from './components/game3-hue.js';
 import { Game3VoiceBar } from './components/game3-voicebar.js';
 import { Game3SplitColumn } from './components/game3-split.js';
 import { attempt } from './best-effort.js';
@@ -27,6 +27,8 @@ export function mountCommunityApp(root, adapter = {}) {
     const app = createApp(root, adapter);
     const { get, A, st } = app;
     const render = () => app.render();
+    let avatarFrame = 0;
+    game3OnAvatarReady(() => { if (avatarFrame) return; avatarFrame = requestAnimationFrame(() => { avatarFrame = 0; render(); }); });
 
     const rail = createRail(app);
     const messages = createMessages(app);

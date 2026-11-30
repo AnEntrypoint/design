@@ -18,15 +18,37 @@ export const game3SafeImage = (u) => (typeof u === 'string' && IMAGE_RE.test(u.t
 
 export const game3CssUrl = (u) => 'url("' + String(u).replace(/["\\\n\r()]/g, (c) => '%' + c.charCodeAt(0).toString(16)) + '")';
 
-export const game3AvatarUrl = (id) => (id ? game3SafeImage(avatars[id]) : '');
+const imageState = new Map();
+let onImageReady = null;
+export const game3OnAvatarReady = (fn) => { onImageReady = fn; };
 
-export const game3AvatarBg = (name, id) => {
+const imageReady = (u) => {
+    if (u.startsWith('data:')) return true;
+    const st = imageState.get(u);
+    if (st) return st === 'ok';
+    if (typeof Image === 'undefined') return true;
+    if (imageState.size > 500) imageState.delete(imageState.keys().next().value);
+    imageState.set(u, 'loading');
+    const im = new Image();
+    im.referrerPolicy = 'no-referrer';
+    im.onload = () => { imageState.set(u, 'ok'); if (onImageReady) onImageReady(); };
+    im.onerror = () => { imageState.set(u, 'bad'); };
+    im.src = u;
+    return false;
+};
+
+export const game3AvatarUrl = (id, override) => {
+    const u = game3SafeImage(override || (id ? avatars[id] : ''));
+    return u && imageReady(u) ? u : '';
+};
+
+export const game3AvatarBg = (name, id, override) => {
     const accent = id && COLOUR_RE.test(accents[id] || '') ? accents[id] : '';
     const base = accent || 'oklch(.62 .16 ' + game3Hue(name) + ')';
-    const url = game3AvatarUrl(id);
+    const url = game3AvatarUrl(id, override);
     return url ? game3CssUrl(url) + ' center/cover no-repeat, ' + base : base;
 };
 
-export const game3AvInitial = (text, id) => (game3AvatarUrl(id) ? '' : text);
+export const game3AvInitial = (text, id, override) => (game3AvatarUrl(id, override) ? '' : text);
 
 export const game3AvatarFont = (size) => Math.round(size * 0.42) + 'px';

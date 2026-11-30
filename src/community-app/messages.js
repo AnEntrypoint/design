@@ -64,7 +64,7 @@ export function createMessages(app) {
         const selfId = s.userId;
         return chatMsgs.map((m, i) => {
             if (m.type === 'system') return { key: m.id || ('sys' + i), who: 'them', name: '', parts: [{ kind: 'md', text: '_' + (m.text || '') + '_' }] };
-            const username = (A.resolveProfile && A.resolveProfile(m.userId)) || m.username || 'User';
+            const username = (m.bridgeUser && m.bridgeUser.name) || (A.resolveProfile && A.resolveProfile(m.userId)) || m.username || 'User';
             const isYou = selfId && String(m.userId) === String(selfId);
             const reactions = Array.isArray(m.reactions) ? m.reactions.map(r => ({ emoji: r.emoji, count: r.count != null ? r.count : (r.users ? r.users.length : 1), you: !!(r.you || (r.users && selfId && r.users.includes(selfId))) })) : null;
             const msgActions = [
@@ -89,7 +89,7 @@ export function createMessages(app) {
                 if (app.api.emojiPicker) app.api.emojiPicker.show(rect ? rect.left : 200, rect ? rect.bottom + 4 : 200, (em) => A.reactToMessage(m.id, m.userId, em));
                 else A.reactToMessage(m.id, m.userId);
             };
-            return { key: m.id || ('m' + i), who: isYou ? 'you' : 'them', flat: true, variant: 'community', authorId: m.userId, ts: m.timestamp, name: username, avatar: game3AvInitial(initial(username), m.userId), avatarColor: game3AvatarBg(username, m.userId), time: formatTime(m.timestamp), parts: partsFromMessage(m), reactions, onToggleReaction: A.reactToMessage ? (emoji) => A.reactToMessage(m.id, m.userId, emoji) : null, onAddReaction: A.reactToMessage ? openReactPicker : null, actions: msgActions, receipt: isYou && m.read ? 'read' : (isYou && m.delivered ? 'delivered' : null) };
+            return { key: m.id || ('m' + i), who: isYou ? 'you' : 'them', flat: true, variant: 'community', authorId: m.userId, ts: m.timestamp, name: username, avatar: game3AvInitial(initial(username), m.userId, m.bridgeUser && m.bridgeUser.picture), avatarColor: game3AvatarBg(username, m.userId, m.bridgeUser && m.bridgeUser.picture), time: formatTime(m.timestamp), parts: partsFromMessage(m), reactions, onToggleReaction: A.reactToMessage ? (emoji) => A.reactToMessage(m.id, m.userId, emoji) : null, onAddReaction: A.reactToMessage ? openReactPicker : null, actions: msgActions, receipt: isYou && m.read ? 'read' : (isYou && m.delivered ? 'delivered' : null) };
         });
     };
 
@@ -152,10 +152,10 @@ export function createMessages(app) {
             }
             const kindModule = messageKindFor(m);
             if (kindModule) return kindModule.mount({ m, s, A, h, render, key: m.id || ('m' + i) });
-            const username = (A.resolveProfile && A.resolveProfile(m.userId)) || m.username || 'User';
+            const username = (m.bridgeUser && m.bridgeUser.name) || (A.resolveProfile && A.resolveProfile(m.userId)) || m.username || 'User';
             const isYou = !!selfId && String(m.userId) === String(selfId);
             const prev = msgs[i - 1];
-            const continuation = !!prev && prev.type !== 'system' && String(prev.userId) === String(m.userId) && !(m.timestamp && prev.timestamp && m.timestamp - prev.timestamp >= 7 * 60e3);
+            const continuation = !!prev && prev.type !== 'system' && String(prev.userId) === String(m.userId) && ((prev.bridgeUser && prev.bridgeUser.name) || '') === ((m.bridgeUser && m.bridgeUser.name) || '') && ((prev.bridgeUser && prev.bridgeUser.picture) || '') === ((m.bridgeUser && m.bridgeUser.picture) || '') && !(m.timestamp && prev.timestamp && m.timestamp - prev.timestamp >= 7 * 60e3);
             const nameFor = (u) => (String(u) === String(selfId) ? 'You' : ((A.resolveProfile && A.resolveProfile(u)) || 'someone'));
             const reactions = Array.isArray(m.reactions) ? m.reactions.map(r => ({ emoji: r.emoji, count: r.count != null ? r.count : (r.users ? r.users.length : 1), you: !!(r.you || (r.users && selfId && r.users.includes(selfId))), who: r.users ? r.users.map(nameFor) : null })) : [];
             const remember = (emoji) => { if (EMOJI.includes(emoji)) st.recentEmoji = [emoji, ...(st.recentEmoji || []).filter((x) => x !== emoji)].slice(0, 3); };
@@ -169,7 +169,7 @@ export function createMessages(app) {
             return Game3Message({
                 ...messageProps(m, { s, A }),
                 key: m.id || ('m' + i), id: m.id ? 'm-' + m.id : null,
-                name: username, initial: game3AvInitial(initial(username), m.userId), avatarColor: game3AvatarBg(username, m.userId),
+                name: username, initial: game3AvInitial(initial(username), m.userId, m.bridgeUser && m.bridgeUser.picture), avatarColor: game3AvatarBg(username, m.userId, m.bridgeUser && m.bridgeUser.picture),
                 reply: m.replyTo ? replyLine(m.replyTo, A, msgs) : null,
                 onJumpReply: (id) => { const el = id && root.querySelector('#m-' + id); if (el) el.scrollIntoView({ block: 'center' }); },
                 headTime: m.timestamp ? headStamp(m.timestamp, s.h24) : formatTime(m.timestamp),
