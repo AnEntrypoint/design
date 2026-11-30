@@ -2078,3 +2078,10 @@ html.ds-247420 .ds-g3-sbm-hrow.ds-g3-sbm-refused { color: #949ba4; }
 html.ds-247420 .ds-g3-sbm-hwho { flex: 1 1 calc(var(--space-6) * 5); overflow-wrap: anywhere; }
 html.ds-247420 .ds-g3-sbm-report { margin-top: var(--space-2); font-size: var(--fs-xs); color: #dbdee1; overflow-wrap: anywhere; }
 html.ds-247420 .ds-g3-sbm-report.ds-g3-bad { color: #f23f43; }
+@media (max-width: 760px), (pointer: coarse) {
+  html.ds-247420 .ds-g3-sboard span { display: inline-flex; align-items: center; min-height: var(--space-6); min-width: var(--space-6); box-sizing: border-box; }
+  html.ds-247420 .ds-g3-sbm-btn, html.ds-247420 .ds-g3-sbm-name, html.ds-247420 .ds-g3-sbm-allow, html.ds-247420 .ds-g3-set-pane .ds-g3-filebtn, html.ds-247420 select.ds-g3-setm, html.ds-247420 .ds-g3-set-pane select.ds-g3-langsel:not(.ds-g3-setm), html.ds-247420 .ds-g3-rad-card .ds-g3-fi { min-height: var(--space-6); height: auto; box-sizing: border-box; display: inline-flex; align-items: center; }
+  html.ds-247420 .ds-g3-sbm-name, html.ds-247420 .ds-g3-rad-card .ds-g3-fi { display: block; }
+  html.ds-247420 .ds-g3-sbm-vol, html.ds-247420 .ds-g3-rad-vol, html.ds-247420 .ds-g3-sbm-listen { min-height: var(--space-6); }
+  html.ds-247420 .ds-g3-rad-card .ds-g3-tgl, html.ds-247420 .ds-g3-sbm-person { min-height: var(--space-6); }
+}

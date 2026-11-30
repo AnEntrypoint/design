@@ -14535,6 +14535,13 @@
 .ds-247420.ds-247420 .ds-g3-sbm-hwho { flex: 1 1 calc(var(--space-6) * 5); overflow-wrap: anywhere; }
 .ds-247420.ds-247420 .ds-g3-sbm-report { margin-top: var(--space-2); font-size: var(--fs-xs); color: #dbdee1; overflow-wrap: anywhere; }
 .ds-247420.ds-247420 .ds-g3-sbm-report.ds-g3-bad { color: #f23f43; }
+@media (max-width: 760px), (pointer: coarse) {
+  .ds-247420.ds-247420 .ds-g3-sboard span { display: inline-flex; align-items: center; min-height: var(--space-6); min-width: var(--space-6); box-sizing: border-box; }
+  .ds-247420.ds-247420 .ds-g3-sbm-btn, .ds-247420.ds-247420 .ds-g3-sbm-name, .ds-247420.ds-247420 .ds-g3-sbm-allow, .ds-247420.ds-247420 .ds-g3-set-pane .ds-g3-filebtn, .ds-247420.ds-247420 select.ds-g3-setm, .ds-247420.ds-247420 .ds-g3-set-pane select.ds-g3-langsel:not(.ds-g3-setm), .ds-247420.ds-247420 .ds-g3-rad-card .ds-g3-fi { min-height: var(--space-6); height: auto; box-sizing: border-box; display: inline-flex; align-items: center; }
+  .ds-247420.ds-247420 .ds-g3-sbm-name, .ds-247420.ds-247420 .ds-g3-rad-card .ds-g3-fi { display: block; }
+  .ds-247420.ds-247420 .ds-g3-sbm-vol, .ds-247420.ds-247420 .ds-g3-rad-vol, .ds-247420.ds-247420 .ds-g3-sbm-listen { min-height: var(--space-6); }
+  .ds-247420.ds-247420 .ds-g3-rad-card .ds-g3-tgl, .ds-247420.ds-247420 .ds-g3-sbm-person { min-height: var(--space-6); }
+}
 
 /* app-surfaces.css */
 
