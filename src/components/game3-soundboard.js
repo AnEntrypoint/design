@@ -121,7 +121,7 @@ export function Game3SoundboardPane({ sb = null, history = [], wait = null, acts
     h('h6', { key: 'mine', id: 'ds-g3-sbm-mine', tabindex: '-1' }, 'Your clips'),
     mine.length ? h('div', { key: 'ml', id: 'ds-g3-sbm-mine-list', class: 'ds-g3-sbm-list', role: 'list', 'aria-label': 'your clips' }, mine.map((c, i) => mineRow(c, i, mine, sb, acts, onRender))) : h('p', { key: 'm0', class: 'ds-g3-hint' }, loading ? 'loading' : 'none yet. Upload one above or import a board file.'),
     mine.length > 1 ? h('p', { key: 'mh', class: 'ds-g3-hint' }, 'Drag a row, use Move up and Move down, or press Alt with the arrow keys to reorder.') : null,
-    mine.length ? h('p', { key: 'rmh', class: 'ds-g3-hint' }, 'Removing a clip takes it off the soundboard and asks the storage host (Blossom) to delete the file. A host that refuses keeps it, and you are told; a file another clip also uses is left alone.') : null,
+    mine.length ? h('p', { key: 'rmh', class: 'ds-g3-hint' }, 'Removing a clip takes it off the soundboard and asks the storage host (Blossom) to delete the file. A host that refuses keeps it, and you are told; a file another clip also uses is left alone. A host that accepts the delete may still serve a cached copy for a while.') : null,
     h('div', { key: 'iox', class: 'ds-g3-row2' },
         button('ex', 'Export my clips', () => acts.soundboardExport && acts.soundboardExport(), mine.length ? '' : ' ds-g3-evb-off', 'export my clips to a file'),
         h('label', { class: 'ds-g3-evb ds-g3-filebtn' }, 'Import clips',
