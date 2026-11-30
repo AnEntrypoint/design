@@ -13787,6 +13787,8 @@
 .ds-247420.ds-247420 .ca-rail-channels .shead:hover { background: #35373c; }
 .ds-247420.ds-247420 .ca-rail-channels .shead span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
 .ds-247420.ds-247420 .ca-rail-channels .group-header span:first-child svg { width: 12px; height: 12px; transition: transform 0.1s; }
+.ds-247420.ds-247420 .ca-rail-channels .group-header.collapsed span:first-child svg { transform: rotate(-90deg); }
+.ds-247420.ds-247420 .ca-rail-channels .group-header.cat-header { cursor: pointer; }
 .ds-247420.ds-247420 .ca-rail-channels .group-header span:first-child { display: inline-flex; align-items: center; gap: var(--space-hair); }
 
 .ds-247420.ds-247420 .ca-rail-channels a .glyph { color: #80848e; line-height: 1.5; font-size: 15px; font-weight: 500; width: 20px; height: auto; text-align: center; display: block; opacity: 1; }

@@ -68,26 +68,48 @@ export function createRail(app) {
         if (!owner && A.leaveServer && s.currentServerId && !curServer.isPublic) out.push({ divider: true }, { label: 'Leave Server', color: '#f23f43', icon: 'ref-door', onClick: () => A.leaveServer() });
         return out;
     };
+    const collapsedCats = (() => { try { return new Set(JSON.parse(localStorage.getItem('ds-ca-collapsed') || '[]')); } catch { return new Set(); } })();
+    const toggleCat = (key) => { if (collapsedCats.has(key)) collapsedCats.delete(key); else collapsedCats.add(key); try { localStorage.setItem('ds-ca-collapsed', JSON.stringify([...collapsedCats])); } catch {} render(); };
+    const bareId = (id) => String(id == null ? '' : id).replace(/^room-/, '');
+    const categoryLayout = (s) => {
+        const cats = (s.categories || []).filter((k) => k && k.id != null);
+        if (!cats.some((k) => k.id !== 'general' && k.id !== 'voice')) return null;
+        const ids = new Set(cats.map((k) => bareId(k.id)));
+        const byPos = (a, b) => (a.position || 0) - (b.position || 0);
+        const chans = [...(s.channels || [])].filter((c) => c.type !== 'category' && (c.categoryId || !ids.has(bareId(c.id)))).sort(byPos);
+        const groups = [...cats].sort(byPos).map((cat) => ({ cat, list: chans.filter((c) => c.categoryId != null && bareId(c.categoryId) === bareId(cat.id)) })).filter((g) => g.list.length);
+        const loose = chans.filter((c) => !groups.some((g) => g.list.includes(c)));
+        return { groups, loose };
+    };
+    const railCategory = (s, g, cur) => {
+        const key = s.currentServerId + ':' + g.cat.id;
+        const closed = collapsedCats.has(key);
+        const head = h('div', { key: 'cat' + g.cat.id, class: 'group group-header cat-header' + (closed ? ' collapsed' : ''), role: 'button', tabindex: '0', 'aria-expanded': closed ? 'false' : 'true', 'data-category': String(g.cat.id), onclick: () => toggleCat(key), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCat(key); } } },
+            h('span', {}, Icon('chevron-down-fill', { size: 12 }), String(g.cat.name || g.cat.id)));
+        const shown = closed ? g.list.filter((c) => c.id === cur.id) : g.list;
+        return [head, ...shown.flatMap((c) => { const v = groupOf(c) === 'voice'; return [railPill(c, cur, v, s), ...vuRowsFor(c, v, s)]; })];
+    };
+    const occupantsFor = (c, isVoice, s) => {
+        if (!isVoice) return [];
+        if (s.voiceConnected && s.voiceChannelName === c.name) return withGuests((s.voiceParticipants || []).map((p) => ({ key: p.key, id: p.identity || p.id || '', name: p.name || p.identity || '', speaking: !!p.speaking, muted: !!p.muted })), s, c);
+        return ((s.voiceOccupants || {})[c.id] || []).map((p) => ({ id: p.id, name: p.name, speaking: !!p.speaking, muted: !!p.muted, avatar: p.avatar || '', via: p.via || '', deafened: !!p.deafened }));
+    };
+    const vuRowsFor = (c, isVoice, s) => occupantsFor(c, isVoice, s).map((p, i) => h('div', { key: 'vu' + c.id + (p.id || i), class: 'vu' + (p.speaking ? ' talk' : '') + (p.via === 'discord' ? ' via-discord' : ''), 'data-via': p.via === 'discord' ? 'discord' : null }, p.via === 'discord' && p.avatar ? h('img', { class: 'ds-g3-vu-av ds-g3-vu-img', src: p.avatar, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'ds-g3-vu-av', 'aria-hidden': 'true' }, String(p.name || '?').trim().slice(0, 1).toUpperCase()), p.name, p.via === 'discord' ? h('span', { class: 'ds-g3-vu-via', title: 'in Discord' }, 'Discord') : null, h('span', { class: 'mo', 'aria-label': 'muted', style: p.muted ? null : 'display:none' }, Icon('g3-micoff', { size: 14 }))));
     const railGroup = (label, s, list, cur, isVoice, createType) => {
         const head = h('div', { class: 'group group-header' },
             h('span', {}, Icon('chevron-down-fill', { size: 12 }), label),
             (s.canManage && A.createChannel && createType)
                 ? h('button', { type: 'button', class: 'group-add-btn', 'aria-label': 'create ' + label, title: 'Create ' + label, onclick: (e) => { e.preventDefault(); e.stopPropagation(); A.createChannel(createType); } }, Icon('ref-plus', { size: 13 }))
                 : null);
-        const occupantsOf = (c) => {
-            if (!isVoice) return [];
-            if (s.voiceConnected && s.voiceChannelName === c.name) return withGuests((s.voiceParticipants || []).map((p) => ({ key: p.key, id: p.identity || p.id || '', name: p.name || p.identity || '', speaking: !!p.speaking, muted: !!p.muted })), s, c);
-            return ((s.voiceOccupants || {})[c.id] || []).map((p) => ({ id: p.id, name: p.name, speaking: !!p.speaking, muted: !!p.muted, avatar: p.avatar || '', via: p.via || '', deafened: !!p.deafened }));
-        };
-        const vuRows = (c) => occupantsOf(c).map((p, i) => h('div', { key: 'vu' + c.id + (p.id || i), class: 'vu' + (p.speaking ? ' talk' : '') + (p.via === 'discord' ? ' via-discord' : ''), 'data-via': p.via === 'discord' ? 'discord' : null }, p.via === 'discord' && p.avatar ? h('img', { class: 'ds-g3-vu-av ds-g3-vu-img', src: p.avatar, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'ds-g3-vu-av', 'aria-hidden': 'true' }, String(p.name || '?').trim().slice(0, 1).toUpperCase()), p.name, p.via === 'discord' ? h('span', { class: 'ds-g3-vu-via', title: 'in Discord' }, 'Discord') : null, h('span', { class: 'mo', 'aria-label': 'muted', style: p.muted ? null : 'display:none' }, Icon('g3-micoff', { size: 14 }))));
-        return [head, ...(list.length ? list.flatMap(c => [railPill(c, cur, isVoice, s), ...vuRows(c)]) : [h('div', { class: 'rail-empty', role: 'status' }, 'no ' + label + ' yet')])];
+        return [head, ...(list.length ? list.flatMap(c => [railPill(c, cur, isVoice, s), ...vuRowsFor(c, isVoice, s)]) : [h('div', { class: 'rail-empty', role: 'status' }, 'no ' + label + ' yet')])];
     };
     const railSurfaceRows = (s) => railSurfaces().map((x) => x.rail.row({ s, A, h }));
     const railChannelsView = (s, bottom = [], top = []) => {
         if (s.homeMode) return dmRailView(s, bottom, top);
         const channels = [...(s.channels || [])].sort((a, b) => (a.position || 0) - (b.position || 0));
         const cur = s.currentChannel || {};
-        const groupRows = railGroups().flatMap((g) => { const list = channels.filter((c) => groupOf(c) === g.id); return list.length || g.always ? railGroup(g.label, s, list, cur, g.voice, g.createType) : []; });
+        const layout = categoryLayout(s);
+        const groupRows = layout ? [...layout.loose.flatMap((c) => { const v = groupOf(c) === 'voice'; return [railPill(c, cur, v, s), ...vuRowsFor(c, v, s)]; }), ...layout.groups.flatMap((g) => railCategory(s, g, cur))] : railGroups().flatMap((g) => { const list = channels.filter((c) => groupOf(c) === g.id); return list.length || g.always ? railGroup(g.label, s, list, cur, g.voice, g.createType) : []; });
         return h('div', { key: 'channels', class: 'ca-rail-channels' },
             ...top,
             railServerHead(s),
@@ -167,6 +189,8 @@ export function createRail(app) {
     };
 
     const railOrder = (s) => {
+        const layout = categoryLayout(s);
+        if (layout) return [...layout.loose, ...layout.groups.flatMap((g) => g.list)];
         const channels = [...(s.channels || [])].sort((a, b) => (a.position || 0) - (b.position || 0));
         return railGroups().flatMap((g) => channels.filter((c) => groupOf(c) === g.id));
     };
