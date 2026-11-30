@@ -6,7 +6,7 @@ const h = webjsx.createElement;
 const COPY = {
     mic: ['Mic open to the room', 'muting here silences you for everyone; switch your mic on and pick push to talk from the mic in the voice room'],
     vcsounds: ['Join and leave sounds', 'the bloop when someone enters or leaves your voice room'],
-    sbsounds: ['Hear the soundboard', 'off: airhorns and rimshots skip you'],
+    sbsounds: ['Soundboard pop-ups', 'off: no notice when someone plays a clip'],
     sound: ['Message sounds', 'a soft ping when someone posts where you can hear it'],
     mentionsonly: ['Only ping for mentions', 'stay quiet unless someone @s you or says an alert word'],
     motion: ['Reduced motion', 'stops animations: typing dots, the radio bars, flashes'],

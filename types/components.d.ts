@@ -6,7 +6,7 @@
 // signature change; `npm run lint:component-types` fails CI when this
 // file is stale.
 //
-// 319 exported symbols across 34 source files.
+// 320 exported symbols across 35 source files.
 
 /** A webjsx virtual node, as returned by every component in this SDK. */
 export type VNode = any;
@@ -3969,4 +3969,18 @@ export interface GameHeaderProps {
     key?: string | number;
 }
 export declare function GameHeader(props?: GameHeaderProps): VNode;
+
+// ---- src/components/game3-soundboard.js ------------------------------
+
+/**
+ * Props for {@link Game3SoundboardPane} (src/components/game3-soundboard.js).
+ */
+export interface Game3SoundboardPaneProps {
+    /** @default null */
+    sb?: any;
+    /** @default {} */
+    acts?: Record<string, any>;
+    onRender?: (...args: any[]) => any;
+}
+export declare function Game3SoundboardPane(props?: Game3SoundboardPaneProps): VNode;
 

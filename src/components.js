@@ -167,3 +167,4 @@ export {
 
 
 export { GameHeader } from './components/game3-header.js';
+export { Game3SoundboardPane } from './components/game3-soundboard.js';
