@@ -21,7 +21,7 @@ export function Game3RadioPane({ radio = null, acts = {} } = {}) {
   if (!radio || !radio.serverId) return [h('h2', { key: 'h' }, 'Radio'), h('p', { key: 'n', class: 'ds-g3-hint' }, 'open a server to configure its radio')];
   return [
     h('h2', { key: 'h' }, 'Radio'),
-    h('p', { key: 'sub', class: 'ds-g3-hint' }, 'Each voice channel has its own station. The bridge decodes the stream and mixes it into that channel for Zellous and Discord listeners while it serves the channel. Only admins can change it. The bridge operator needs ffmpeg installed on the bridge host to decode streams.'),
+    h('p', { key: 'sub', class: 'ds-g3-hint' }, 'Each voice channel has its own station. The bridge decodes the stream and mixes it into that channel for Zellous and Discord listeners while it serves the channel. Only admins can change it. The bridge operator needs ffmpeg installed on the bridge host to decode streams. The address is visible to everyone in the server, so do not put a password in it.'),
     radio.channels.length ? h('div', { key: 'list', class: 'ds-g3-sbm-list' }, radio.channels.map((ch) => channelCard(ch, acts))) : h('p', { key: 'none', class: 'ds-g3-hint' }, 'this server has no voice channels'),
   ];
 }
