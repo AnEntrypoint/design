@@ -46,13 +46,13 @@ export function Game3Composer({ mentions = [], typing = null, value = '', placeh
             h('div', { class: 'ds-g3-stk-h' }, 'Stickers · ' + stickerTitle),
             h('div', { class: 'ds-g3-stkgrid' }, STICKERS.map((x) => h('img', { key: x.id, src: stickerBase + x.id + '.webp', title: x.name, alt: x.name, loading: 'lazy', onclick: () => onStickerPick && onStickerPick(x.id) })))) : null,
         stage
-            ? h('div', { key: 'pstage', class: 'ds-g3-pstage', role: 'group', 'aria-label': 'picture ready to send' },
+            ? h('div', { key: 'pstage', class: 'ds-g3-pstage', role: 'group', 'aria-label': 'file ready to send' },
                 stage.url ? h('img', { src: stage.url, alt: '' }) : null,
                 h('div', { class: 'ds-g3-pstage-i' },
-                    h('b', {}, stage.name || 'pasted picture'),
+                    h('b', {}, stage.name || 'pasted file'),
                     h('span', {}, stage.size + ' · Enter to send · Esc to cancel')),
                 h('button', { type: 'button', class: 'ds-g3-pstage-s', disabled: !!stage.busy, onclick: () => onStageSend && onStageSend() }, stage.busy ? 'Sending\u2026' : 'Send'),
-                h('span', { class: 'ds-g3-pstage-x', role: 'button', tabindex: '0', title: 'remove', 'aria-label': 'remove picture', onclick: (e) => { const ta = e.currentTarget.closest('.ds-g3-comp').querySelector('textarea'); if (onStageCancel) onStageCancel(); setTimeout(() => ta && ta.focus(), 0); } }, Icon('x', { size: 14 })))
+                h('span', { class: 'ds-g3-pstage-x', role: 'button', tabindex: '0', title: 'remove', 'aria-label': 'remove file', onclick: (e) => { const ta = e.currentTarget.closest('.ds-g3-comp').querySelector('textarea'); if (onStageCancel) onStageCancel(); setTimeout(() => ta && ta.focus(), 0); } }, Icon('x', { size: 14 })))
             : null,
         replyTo
             ? h('div', { key: 'rb', class: 'ds-g3-replybar' },
@@ -61,9 +61,9 @@ export function Game3Composer({ mentions = [], typing = null, value = '', placeh
             : null,
         nope ? h('div', { key: 'box', class: 'ds-g3-box ds-g3-nope' }, nope) : h('div', { key: 'box', class: 'ds-g3-box' + (replyTo ? ' ds-g3-box-reply' : '') + (disabled ? ' is-disabled' : '') },
             onAttach
-                ? h('label', { key: 'plus', class: 'ds-g3-plus', title: 'Upload a picture' },
+                ? h('label', { key: 'plus', class: 'ds-g3-plus', title: 'Attach a file', 'aria-label': 'attach a file' },
                     '+',
-                    h('input', { type: 'file', accept: 'image/*', class: 'ds-g3-file', tabindex: '-1', onchange: (e) => { const f = e.target.files; if (f && f.length) onAttach(f); e.target.value = ''; } }))
+                    h('input', { type: 'file', class: 'ds-g3-file', tabindex: '-1', onchange: (e) => { const f = e.target.files; if (f && f.length) onAttach(f); e.target.value = ''; } }))
                 : null,
             h('textarea', {
                 key: 'ta', rows: 1, maxLength, placeholder, value, disabled: !!disabled, autocomplete: 'off',

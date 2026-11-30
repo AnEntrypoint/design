@@ -32,11 +32,11 @@ export function createMessages(app) {
         const url = m.media && m.media.url ? m.media.url : (/^https?:\/\/\S+$/.test(trimmed) ? trimmed : null);
         if (!url) return null;
         const mime = (m.media && m.media.mime) || '';
-        const name = decodeURIComponent((url.split('?')[0].split('/').pop()) || 'attachment');
+        const name = (m.media && m.media.name) || (url.indexOf('blob:') === 0 ? 'attachment' : decodeURIComponent((url.split('?')[0].split('/').pop()) || 'attachment'));
         if (mime.startsWith('image/') || (!mime && IMAGE_EXT.test(url))) return { kind: 'image', src: url, alt: name };
         if (mime.startsWith('video/') || (!mime && VIDEO_EXT.test(url))) return { kind: 'video', src: url, name };
         if (mime.startsWith('audio/') || (!mime && AUDIO_EXT.test(url))) return { kind: 'audio', src: url, name };
-        if (m.media) return { kind: 'file', src: url, name, size: m.media.size, kindLabel: mime.split('/').pop().toUpperCase() };
+        if (m.media) return { kind: 'file', src: url, name, size: m.media.size, kindLabel: m.media.label || mime.split('/').pop().toUpperCase() };
         return null;
     };
     const CODE_FENCE_RE = /^```([a-zA-Z0-9_+-]*)\n([\s\S]*?)\n?```\s*$/;

@@ -8,6 +8,7 @@ export function safeUrl(url) {
     if (/^(\/|\.|#|\?)/.test(s) || s.startsWith('//')) return s;
     const scheme = (s.match(/^([a-zA-Z][a-zA-Z0-9+.-]*):/) || [])[1];
     if (!scheme) return s;
+    if (/^blob$/i.test(scheme)) return typeof location !== 'undefined' && s.startsWith('blob:' + location.origin + '/') ? s : null;
     return /^(https?|mailto|tel)$/i.test(scheme) ? s : null;
 }
 
