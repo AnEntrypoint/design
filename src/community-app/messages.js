@@ -39,6 +39,11 @@ export function createMessages(app) {
         if (m.media) return { kind: 'file', src: url, name, size: m.media.size, kindLabel: m.media.label || mime.split('/').pop().toUpperCase() };
         return null;
     };
+    const attachmentOf = (m) => {
+        if (!m.media || !m.media.attach) return null;
+        const p = mediaPartFor(m);
+        return p ? { kind: p.kind === 'image' ? 'image' : 'file', src: p.src, name: p.name || p.alt, size: p.size, label: p.kindLabel } : null;
+    };
     const CODE_FENCE_RE = /^```([a-zA-Z0-9_+-]*)\n([\s\S]*?)\n?```\s*$/;
     const partsFromMessage = (m) => {
         const parts = [];
@@ -168,6 +173,7 @@ export function createMessages(app) {
             };
             return Game3Message({
                 ...messageProps(m, { s, A }),
+                attachment: attachmentOf(m),
                 key: m.id || ('m' + i), id: m.id ? 'm-' + m.id : null,
                 name: username, initial: game3AvInitial(initial(username), m.userId, m.bridgeUser && m.bridgeUser.picture), avatarColor: game3AvatarBg(username, m.userId, m.bridgeUser && m.bridgeUser.picture),
                 reply: m.replyTo ? replyLine(m.replyTo, A, msgs) : null,
