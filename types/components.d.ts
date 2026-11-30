@@ -3978,6 +3978,10 @@ export declare function GameHeader(props?: GameHeaderProps): VNode;
 export interface Game3SoundboardPaneProps {
     /** @default null */
     sb?: any;
+    /** @default [] */
+    history?: any[];
+    /** @default null */
+    wait?: any;
     /** @default {} */
     acts?: Record<string, any>;
     onRender?: (...args: any[]) => any;

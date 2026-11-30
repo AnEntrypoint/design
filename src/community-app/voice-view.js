@@ -29,7 +29,8 @@ export function createVoiceView(app, { rail }) {
                 soundToast: st.soundToast || s.soundPlay || null,
                 radioOn: !!s.voiceRadioOn, radioName: s.voiceRadioName || '',
                 onRadio: () => A.toggleRadio && A.toggleRadio(),
-                onSound: (id) => { const snd = (s.soundboard || []).find((x) => x.id === id); if (snd) { st.soundToast = { e: snd.e, name: snd.name, who: 'You' }; setTimeout(() => { st.soundToast = null; render(); }, 3000); } if (A.playSound) A.playSound(id); render(); },
+                soundWait: s.soundWait || null,
+                onSound: (id) => { const snd = (s.soundboard || []).find((x) => x.id === id); if (snd && !s.soundWait) { st.soundToast = { e: snd.e, name: snd.name, who: 'You' }; setTimeout(() => { st.soundToast = null; render(); }, 3000); } if (A.playSound) A.playSound(id); render(); },
             }),
         );
     };
