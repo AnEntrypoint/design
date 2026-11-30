@@ -14522,6 +14522,9 @@
 .ds-247420.ds-247420 .ds-g3-sbm-person { display: inline-flex; align-items: center; gap: var(--space-1-75); color: #dbdee1; font-size: var(--fs-xs); }
 .ds-247420.ds-247420 .ds-g3-sbm-up { flex-wrap: wrap; }
 .ds-247420.ds-247420 .ds-g3-sbm-prog { margin-top: var(--space-2); }
+.ds-247420.ds-247420 .ds-g3-rad-card { display: flex; flex-direction: column; gap: var(--space-2); }
+.ds-247420.ds-247420 .ds-g3-rad-card .ds-g3-tgl { border-bottom: 0; padding: 0; }
+.ds-247420.ds-247420 .ds-g3-rad-pct { min-width: calc(var(--space-6) + var(--space-2)); text-align: end; }
 
 /* app-surfaces.css */
 

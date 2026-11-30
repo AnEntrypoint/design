@@ -11,6 +11,7 @@ import './announcements/index.js';
 import './settings-account/index.js';
 import './settings-app/index.js';
 import './soundboard/index.js';
+import './radio/index.js';
 import './message-kinds/index.js';
 import './hello-room/index.js';
 import './voice-thread/index.js';

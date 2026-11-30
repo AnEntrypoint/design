@@ -4,7 +4,7 @@ import { game3AvatarBg, game3AvInitial, game3Hue } from './game3-hue.js';
 
 const h = webjsx.createElement;
 
-export function Game3VoiceView({ participants = [], micMuted = false, camera = false, textName = 'general', onText, onMic, onCamera, onOpenProfile, onLeave, sounds = [], onSound, soundToast = null, voiceName = '', radioOn = false, onRadio } = {}) {
+export function Game3VoiceView({ participants = [], micMuted = false, camera = false, textName = 'general', onText, onMic, onCamera, onOpenProfile, onLeave, sounds = [], onSound, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
     const tiles = participants.map((p, i) => {
         const initial = String(p.name || '?').trim().slice(0, 1).toUpperCase();
         return h('div', {
@@ -25,9 +25,9 @@ export function Game3VoiceView({ participants = [], micMuted = false, camera = f
             Icon('g3-camera', { size: 22 })),
         h('div', { class: 'ds-g3-tiles' }, tiles),
         h('div', { class: 'ds-g3-sboard' }, sounds.map((s) => h('span', { key: s.id, role: 'button', tabindex: '0', onclick: () => onSound && onSound(s.id) }, s.e + ' ' + s.name))),
-        radioOn ? h('div', { key: 'radio-on', class: 'ds-g3-radio-on', role: 'status' }, '📻 lofi radio is playing in ' + voiceName + ' ', h('span', { class: 'ds-g3-eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'))) : null,
+        radioOn ? h('div', { key: 'radio-on', class: 'ds-g3-radio-on', role: 'status' }, '📻 ' + (radioName || 'radio') + ' is playing in ' + voiceName + ' ', h('span', { class: 'ds-g3-eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'))) : null,
         h('div', { class: 'ds-g3-vctl' },
-            h('div', { class: 'ds-g3-vchat' + (radioOn ? ' lit' : ''), role: 'button', tabindex: '0', 'aria-pressed': radioOn ? 'true' : 'false', onclick: onRadio, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRadio && onRadio(); } } }, '📻 ' + (radioOn ? 'Stop radio' : 'Lofi radio')),
+            h('div', { class: 'ds-g3-vchat' + (radioOn ? ' lit' : ''), role: 'button', tabindex: '0', 'aria-pressed': radioOn ? 'true' : 'false', onclick: onRadio, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRadio && onRadio(); } } }, '📻 ' + (radioOn ? 'Stop radio' : 'Start radio')),
             h('div', { class: 'ds-g3-vchat', role: 'button', tabindex: '0', onclick: onText }, '💬 #' + textName),
             h('button', { type: 'button', class: 'ds-g3-vcbtn' + (micMuted ? ' off' : ''), title: micMuted ? 'Unmute' : 'Mute', 'aria-label': micMuted ? 'unmute microphone' : 'mute microphone', 'aria-pressed': micMuted ? 'true' : 'false', onclick: onMic },
                 Icon(micMuted ? 'ref-micoff' : 'ref-mic', { size: 26 })),
