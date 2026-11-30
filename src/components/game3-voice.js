@@ -7,16 +7,21 @@ const h = webjsx.createElement;
 export function Game3VoiceView({ participants = [], micMuted = false, camera = false, textName = 'general', onText, onMic, onCamera, onOpenProfile, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
     const tiles = participants.map((p, i) => {
         const initial = String(p.name || '?').trim().slice(0, 1).toUpperCase();
+        const guest = p.via === 'discord';
+        const open = onOpenProfile && !guest;
         return h('div', {
             key: p.id || ('p' + i),
-            class: 'ds-g3-vtile' + (p.speaking ? ' talk' : ''),
-            role: onOpenProfile ? 'button' : null,
-            tabindex: onOpenProfile ? '0' : null,
-            onclick: onOpenProfile ? () => onOpenProfile(p) : null,
+            class: 'ds-g3-vtile' + (p.speaking ? ' talk' : '') + (guest ? ' via-discord' : ''),
+            role: open ? 'button' : (guest ? 'group' : null),
+            tabindex: open ? '0' : null,
+            'aria-label': guest ? (p.name || 'Discord user') + ', in Discord' + (p.deafened ? ', deafened' : p.muted ? ', muted' : '') + (p.speaking ? ', speaking' : '') : null,
+            'data-via': guest ? 'discord' : null,
+            onclick: open ? () => onOpenProfile(p) : null,
             style: '--ds-g3-tile-color:oklch(.38 .1 ' + game3Hue(p.name) + ')',
         },
-            p.videoKey ? h('video', { class: 'ds-g3-vvideo', 'data-video-peer': p.videoKey, autoplay: true, playsinline: true, muted: !!p.isLocal }) : h('div', { class: 'ds-g3-vav', style: 'background:' + game3AvatarBg(p.name, p.id) }, game3AvInitial(initial, p.id)),
+            p.videoKey ? h('video', { class: 'ds-g3-vvideo', 'data-video-peer': p.videoKey, autoplay: true, playsinline: true, muted: !!p.isLocal }) : (guest && p.avatar ? h('img', { class: 'ds-g3-vav ds-g3-vav-img', src: p.avatar, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('div', { class: 'ds-g3-vav', style: 'background:' + game3AvatarBg(p.name, p.id) }, game3AvInitial(initial, p.id))),
             h('span', { class: 'ds-g3-vnm' }, p.name || p.id),
+            guest ? h('span', { class: 'ds-g3-vvia' }, 'via Discord') : null,
             p.muted ? h('span', { class: 'ds-g3-vmo', 'aria-label': 'muted' }, Icon('g3-micoff', { size: 16 })) : null);
     });
     return h('div', { class: 'ds-g3-voice' },

@@ -1,3 +1,4 @@
+import { withGuests } from './voice-guests.js';
 import * as webjsx from '../../vendor/webjsx/index.js';
 import { Icon } from '../components/shell.js';
 import { channelType, railGroups, groupOf, surfaceForChannel, railSections, railSurfaces, menuSurfaces } from '../modules/index.js';
@@ -75,10 +76,10 @@ export function createRail(app) {
                 : null);
         const occupantsOf = (c) => {
             if (!isVoice) return [];
-            if (s.voiceConnected && s.voiceChannelName === c.name) return (s.voiceParticipants || []).map((p) => ({ name: p.name || p.identity || '', speaking: !!p.speaking, muted: !!p.muted }));
-            return ((s.voiceOccupants || {})[c.id] || []).map((p) => ({ name: p.name, speaking: !!p.speaking, muted: !!p.muted }));
+            if (s.voiceConnected && s.voiceChannelName === c.name) return withGuests((s.voiceParticipants || []).map((p) => ({ key: p.key, id: p.identity || p.id || '', name: p.name || p.identity || '', speaking: !!p.speaking, muted: !!p.muted })), s, c);
+            return ((s.voiceOccupants || {})[c.id] || []).map((p) => ({ id: p.id, name: p.name, speaking: !!p.speaking, muted: !!p.muted, avatar: p.avatar || '', via: p.via || '', deafened: !!p.deafened }));
         };
-        const vuRows = (c) => occupantsOf(c).map((p, i) => h('div', { key: 'vu' + c.id + i, class: 'vu' + (p.speaking ? ' talk' : '') }, h('span', { class: 'ds-g3-vu-av', 'aria-hidden': 'true' }, String(p.name || '?').trim().slice(0, 1).toUpperCase()), p.name, h('span', { class: 'mo', 'aria-label': 'muted', style: p.muted ? null : 'display:none' }, Icon('g3-micoff', { size: 14 }))));
+        const vuRows = (c) => occupantsOf(c).map((p, i) => h('div', { key: 'vu' + c.id + (p.id || i), class: 'vu' + (p.speaking ? ' talk' : '') + (p.via === 'discord' ? ' via-discord' : ''), 'data-via': p.via === 'discord' ? 'discord' : null }, p.via === 'discord' && p.avatar ? h('img', { class: 'ds-g3-vu-av ds-g3-vu-img', src: p.avatar, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'ds-g3-vu-av', 'aria-hidden': 'true' }, String(p.name || '?').trim().slice(0, 1).toUpperCase()), p.name, p.via === 'discord' ? h('span', { class: 'ds-g3-vu-via', title: 'in Discord' }, 'Discord') : null, h('span', { class: 'mo', 'aria-label': 'muted', style: p.muted ? null : 'display:none' }, Icon('g3-micoff', { size: 14 }))));
         return [head, ...(list.length ? list.flatMap(c => [railPill(c, cur, isVoice, s), ...vuRows(c)]) : [h('div', { class: 'rail-empty', role: 'status' }, 'no ' + label + ' yet')])];
     };
     const railSurfaceRows = (s) => railSurfaces().map((x) => x.rail.row({ s, A, h }));

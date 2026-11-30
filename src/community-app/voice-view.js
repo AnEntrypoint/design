@@ -2,6 +2,7 @@ import * as webjsx from '../../vendor/webjsx/index.js';
 import { groupOf } from '../modules/index.js';
 import { Game3VoiceView } from '../components/game3-voice.js';
 import { openProfileFor } from './profile-open.js';
+import { withGuests, voiceChannelOf } from './voice-guests.js';
 
 const h = webjsx.createElement;
 
@@ -15,7 +16,7 @@ export function createVoiceView(app, { rail }) {
         const textChannel = railOrder(s).find(c => groupOf(c) === 'text');
         return h('div', { class: 'vx-view' },
             Game3VoiceView({
-                participants: participants.map((p, i) => ({ id: p.identity || p.id || String(i), name: p.name || p.identity || 'user', speaking: !!p.speaking, muted: !!p.muted, videoKey: p.videoKey || null, isLocal: !!p.isLocal })),
+                participants: withGuests(participants.map((p, i) => ({ key: p.key, id: p.identity || p.id || String(i), name: p.name || p.identity || 'user', speaking: !!p.speaking, muted: !!p.muted, videoKey: p.videoKey || null, isLocal: !!p.isLocal })), s, voiceChannelOf(s)),
                 onOpenProfile: (p) => openProfileFor(app, s, p.isLocal ? s.userId : p.id, p.name),
                 micMuted: !!s.micMuted,
                 camera: !!s.cameraOn,
