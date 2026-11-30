@@ -70,7 +70,7 @@ export function Game3Composer({ mentions = [], typing = null, value = '', placeh
                 'aria-label': disabled && disabledReason ? 'message input: ' + disabledReason : 'message input',
                 oninput: (e) => { if (onInput) onInput(e.target.value); },
                 onpaste: onPasteFiles ? (e) => {
-                    const it = Array.from((e.clipboardData && e.clipboardData.items) || []).find((x) => x.type.indexOf('image/') === 0);
+                    const it = Array.from((e.clipboardData && e.clipboardData.items) || []).find((x) => x.kind === 'file');
                     const f = it && it.getAsFile();
                     if (f) { e.preventDefault(); onPasteFiles([f]); }
                 } : null,
