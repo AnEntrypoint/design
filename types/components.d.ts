@@ -2567,6 +2567,7 @@ export interface VoiceAdvancedModalProps {
     onExport?: (...args: any[]) => any;
     onImport?: (...args: any[]) => any;
     onRejoin?: (...args: any[]) => any;
+    onRoom?: (...args: any[]) => any;
 }
 export declare function VoiceAdvancedModal(props?: VoiceAdvancedModalProps): VNode;
 

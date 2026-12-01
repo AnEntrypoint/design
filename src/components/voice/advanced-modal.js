@@ -59,7 +59,28 @@ function deviceRow(label, kind, devices, id, adv) {
     return SettingsRowSelect({ icon: kind === 'input' ? 'mic' : 'speaker', label, ariaLabel: label, value: id == null ? '' : id, options, onChange: (v) => adv.onDevice(kind, v || null) });
 }
 
-export function VoiceAdvancedModal({ open = false, advanced = null, onClose, onSet, onReset, onPeer, onDevice, onProfile, onExport, onImport, onRejoin } = {}) {
+function roomSection(advanced, onRoom) {
+    const r = advanced.room;
+    if (!r) return null;
+    const line = r.mode === 'direct'
+        ? 'Direct connections: everyone hears each other at each sender own bitrate. You send at ' + r.ownKbps + ' kbps.'
+        : (r.bitrateKbps == null
+            ? 'The room hub (' + r.name + ') has not published its encode settings yet. You send at ' + r.ownKbps + ' kbps.'
+            : 'Hub ' + (r.self ? 'is you' : r.name) + ' re-encodes everyone at ' + r.bitrateKbps + ' kbps, ' + (r.stereo ? 'stereo' : 'mono') + ', FEC ' + (r.fec ? 'on' : 'off') + (r.source === 'admin' ? ' (set by a room admin)' : ' (the hub\'s own setting)') + '. You send at ' + r.ownKbps + ' kbps, so your voice reaches the room at about ' + r.effectiveKbps + ' kbps.');
+    const policy = r.policy;
+    const adminRows = advanced.canAdminRoom ? [
+        SettingsRow({ icon: 'blank', label: 'Room hub bitrate (admin)', description: policy ? 'Set for everyone: the hub must follow it.' : 'No admin setting: the hub uses its own.',
+            action: h('div', { class: 'vx-adv-ctl' },
+                h('input', { type: 'range', class: 'vx-stg-range', min: '8', max: '510', step: '1', value: String(policy ? policy.bitrateKbps : (r.bitrateKbps || 128)), 'aria-label': 'Room hub bitrate', onchange: (e) => onRoom({ bitrateKbps: parseInt(e.target.value, 10), stereo: policy ? policy.stereo : true, fec: policy ? policy.fec : true }) }),
+                h('span', { class: 'vx-stg-range-val' }, policy ? policy.bitrateKbps + ' kbps' : 'hub default'),
+                h('button', { type: 'button', class: 'vx-btn vx-adv-reset', disabled: policy ? null : true, 'aria-label': 'Clear the room policy', onclick: () => onRoom(null) }, 'Clear')) }),
+        SettingsRowToggle({ icon: 'blank', label: 'Room stereo (admin)', checked: policy ? policy.stereo : true, onToggle: (v) => onRoom({ bitrateKbps: policy ? policy.bitrateKbps : (r.bitrateKbps || 128), stereo: v, fec: policy ? policy.fec : true }) }),
+        SettingsRowToggle({ icon: 'blank', label: 'Room forward error correction (admin)', checked: policy ? policy.fec : true, onToggle: (v) => onRoom({ bitrateKbps: policy ? policy.bitrateKbps : (r.bitrateKbps || 128), stereo: policy ? policy.stereo : true, fec: v }) }),
+    ] : [];
+    return SettingsSection({ title: 'Room quality', children: [SettingsRow({ icon: 'blank', label: 'Effective quality', description: line }), ...adminRows] });
+}
+
+export function VoiceAdvancedModal({ open = false, advanced = null, onClose, onSet, onReset, onPeer, onDevice, onProfile, onExport, onImport, onRejoin, onRoom } = {}) {
     if (!open || !advanced) return null;
     const adv = { ...advanced, onSet, onReset, onDevice, onPeer };
     if (!restoreEl && typeof document !== 'undefined') restoreEl = document.activeElement;
@@ -113,6 +134,7 @@ export function VoiceAdvancedModal({ open = false, advanced = null, onClose, onS
                 h('button', { type: 'button', class: 'vx-modal-x', 'aria-label': 'close', onclick: close }, Icon('x'))
             ),
             h('div', { class: 'vx-modal-body' },
+                roomSection(advanced, onRoom),
                 ...sections,
                 SettingsSection({ title: 'Volume per person', children: peerRows.length ? peerRows : [SettingsRow({ icon: 'blank', label: 'Nobody else is in the voice room', description: 'Join a voice room to set a volume for each person.' })] }),
                 SettingsSection({ title: 'Profile and backup', children: [
