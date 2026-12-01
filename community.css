@@ -1637,6 +1637,13 @@
 .vx-stg-range-row { display: flex; align-items: center; gap: var(--space-2); min-width: 160px; }
 .vx-stg-range { flex: 1; min-block-size: 24px; accent-color: var(--accent); cursor: pointer; }
 .vx-stg-range-val { font-family: var(--ff-mono); font-size: var(--fs-tiny); color: var(--fg-2); min-width: 48px; text-align: right; }
+.vx-adv { max-inline-size: min(100%, 44rem); }
+.vx-adv-ctl { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
+.vx-adv-reset { min-block-size: 32px; padding: 0 var(--space-2); font-size: var(--fs-tiny); }
+.vx-adv-reset:disabled { opacity: 0.4; cursor: default; }
+.vx-adv-import { position: relative; display: inline-flex; align-items: center; cursor: pointer; overflow: hidden; }
+.vx-adv-file { position: absolute; inset: 0; opacity: 0; cursor: pointer; inline-size: 100%; }
+@media (max-width: 600px) { .vx-adv-ctl { justify-content: flex-start; } .vx-adv .vx-stg-row { flex-wrap: wrap; } }
 
 .vx-toggle-row {
   display: flex; align-items: center; justify-content: space-between;

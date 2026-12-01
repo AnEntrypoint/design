@@ -28,7 +28,7 @@ function sliderRow({ icon, label, min, max, step, value, format, onInput, ariaLa
     });
 }
 
-export function VoiceSettingsModal({ open = false, hubLine = '', mode = 'ptt', inputId, outputId, inputDevices = [], outputDevices = [], vadThreshold = 0.5, rnnoise = false, autoGain = false, forceTurn = false, bitrate = 64, volume, vadProfile, vadProfiles = [], onVadProfile, onChange, onSave, onCancel, onClose } = {}) {
+export function VoiceSettingsModal({ open = false, hubLine = '', mode = 'ptt', inputId, outputId, inputDevices = [], outputDevices = [], vadThreshold = 0.5, rnnoise = false, autoGain = false, forceTurn = false, bitrate = 64, volume, vadProfile, vadProfiles = [], onVadProfile, onAdvanced, onChange, onSave, onCancel, onClose } = {}) {
     if (!open) return null;
     const patch = (p) => onChange && onChange(p);
     const modes = ['ptt', 'vad'];
@@ -120,6 +120,7 @@ export function VoiceSettingsModal({ open = false, hubLine = '', mode = 'ptt', i
                         onInput: (v) => patch({ volume: v }), ariaLabel: 'master volume'
                     })
                 ]}),
+                onAdvanced ? SettingsSection({ title: 'Advanced', children: SettingsRow({ icon: 'blank', label: 'Advanced voice settings', description: 'Sample rate, channels, echo cancellation, noise suppression, input gain, jitter buffer, per person volume, profiles and a settings file.', onClick: onAdvanced, action: h('button', { type: 'button', class: 'vx-btn', onclick: (e) => { e.stopPropagation(); onAdvanced(); } }, 'Open') }) }) : null,
                 SettingsSection({ title: 'How voice rooms connect', children: [
                     SettingsRow({ icon: 'blank', label: 'Current hub', description: hubLine || 'Join a voice room to see which browser is its hub.' }),
                     SettingsRow({

@@ -6,7 +6,7 @@
 // signature change; `npm run lint:component-types` fails CI when this
 // file is stale.
 //
-// 321 exported symbols across 36 source files.
+// 322 exported symbols across 36 source files.
 
 /** A webjsx virtual node, as returned by every component in this SDK. */
 export type VNode = any;
@@ -2542,12 +2542,33 @@ export interface VoiceSettingsModalProps {
     /** @default [] */
     vadProfiles?: any[];
     onVadProfile?: (...args: any[]) => any;
+    onAdvanced?: (...args: any[]) => any;
     onChange?: (...args: any[]) => any;
     onSave?: (...args: any[]) => any;
     onCancel?: (...args: any[]) => any;
     onClose?: (...args: any[]) => any;
 }
 export declare function VoiceSettingsModal(props?: VoiceSettingsModalProps): VNode;
+
+/**
+ * Props for {@link VoiceAdvancedModal} (src/components/voice.js).
+ */
+export interface VoiceAdvancedModalProps {
+    /** @default false */
+    open?: boolean;
+    /** @default null */
+    advanced?: any;
+    onClose?: (...args: any[]) => any;
+    onSet?: (...args: any[]) => any;
+    onReset?: (...args: any[]) => any;
+    onPeer?: (...args: any[]) => any;
+    onDevice?: (...args: any[]) => any;
+    onProfile?: (...args: any[]) => any;
+    onExport?: (...args: any[]) => any;
+    onImport?: (...args: any[]) => any;
+    onRejoin?: (...args: any[]) => any;
+}
+export declare function VoiceAdvancedModal(props?: VoiceAdvancedModalProps): VNode;
 
 /**
  * Props for {@link AudioQueue} (src/components/voice.js).

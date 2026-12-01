@@ -80,7 +80,7 @@ export {
 } from './components/community.js';
 
 export {
-    PttButton, VadMeter, WebcamPreview, VoiceSettingsModal, AudioQueue, VoiceControls,
+    PttButton, VadMeter, WebcamPreview, VoiceSettingsModal, VoiceAdvancedModal, AudioQueue, VoiceControls,
     playCompletionCue,
     SettingsRowGroup, SettingsSection, SettingsRow, SettingsRowToggle, SettingsRowSelect
 } from './components/voice.js';
