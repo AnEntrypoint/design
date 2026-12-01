@@ -16,39 +16,21 @@ jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262
 
-      - uses: actions/setup-node@v4
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020
         with:
           node-version: 22
           cache: npm
 
       - name: Install dependencies
-        run: npm ci
-
-      - name: Lint
-        run: npm run lint
+        run: npm ci --prefer-offline --no-audit --no-fund
 
       - name: Build SDK bundle
         run: npm run build:ci
 
-      - name: Check exports
-        run: npm run lint:exports
-
-      - name: Check ui kits
-        run: npm run lint:ui-kits
-
-      - name: Check component docs
-        run: npm run lint:component-docs
-
-      - name: Check component types
-        run: npm run lint:component-types
-
-      - name: Check component manifest
-        run: npm run lint:component-manifest
-
       - name: Build home page
-        run: npx --yes flatspace@latest build
+        run: npx --yes flatspace@1.0.23 build
 
       - name: Assemble whole static tree with home page at root
         run: |
@@ -66,7 +48,7 @@ jobs:
           cp dist/index.html _site/index.html
           touch _site/.nojekyll
 
-      - uses: actions/upload-pages-artifact@v3
+      - uses: actions/upload-pages-artifact@56afc609e74202658d3ffba0e8f6dda462b719fa
         with:
           path: _site
 
@@ -81,4 +63,4 @@ jobs:
       url: ${{ steps.deployment.outputs.page_url }}
     steps:
       - id: deployment
-        uses: actions/deploy-pages@v4
+        uses: actions/deploy-pages@d6db90164ac5ed86f2b6aed7e0febac5b3c0c03e

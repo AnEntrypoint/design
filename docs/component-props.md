@@ -2,7 +2,7 @@
 
 Generated from `src/components.js`'s real export barrel + each symbol's real definition in `src/components/*.js`, via `node scripts/generate-component-docs.mjs`. Do not hand-edit: re-run after any component signature or JSDoc change.
 
-319 exported symbols across 34 source files.
+322 exported symbols across 36 source files.
 
 ---
 
@@ -1246,7 +1246,13 @@ The directory listing.  `loading` and `busy` are NOT two spellings of one state:
 
 **Kind:** component
 
-**Signature:** `open` = `false`, `hubLine` = `''`, `mode` = `'ptt'`, `inputId`, `outputId`, `inputDevices` = `[]`, `outputDevices` = `[]`, `vadThreshold` = `0.5`, `rnnoise` = `false`, `autoGain` = `false`, `forceTurn` = `false`, `bitrate` = `64`, `volume`, `vadProfile`, `vadProfiles` = `[]`, `onVadProfile`, `onChange`, `onSave`, `onCancel`, `onClose`
+**Signature:** `open` = `false`, `hubLine` = `''`, `mode` = `'ptt'`, `inputId`, `outputId`, `inputDevices` = `[]`, `outputDevices` = `[]`, `vadThreshold` = `0.5`, `rnnoise` = `false`, `autoGain` = `false`, `forceTurn` = `false`, `bitrate` = `64`, `volume`, `vadProfile`, `vadProfiles` = `[]`, `onVadProfile`, `onAdvanced`, `onChange`, `onSave`, `onCancel`, `onClose`
+
+### VoiceAdvancedModal
+
+**Kind:** component
+
+**Signature:** `open` = `false`, `advanced` = `null`, `onClose`, `onSet`, `onReset`, `onPeer`, `onDevice`, `onProfile`, `onExport`, `onImport`, `onRejoin`, `onRoom`
 
 ### AudioQueue
 
@@ -2267,4 +2273,20 @@ Create a damage numbers manager.
 **Kind:** component
 
 **Signature:** `dm` = `false`, `bare` = `false`, `onBurger`, `channelName` = `''`, `channelIcon` = `'ref-hash'`, `topic` = `''`, `memberListOpen` = `false`, `onMembers`, `pinsOpen` = `false`, `onPins`, `buttons` = `[]`, `trailing` = `[]`, `key`
+
+## `src/components/game3-soundboard.js`
+
+### Game3SoundboardPane
+
+**Kind:** component
+
+**Signature:** `sb` = `null`, `history` = `[]`, `wait` = `null`, `acts` = `{}`, `onRender`
+
+## `src/components/game3-radio.js`
+
+### Game3RadioPane
+
+**Kind:** component
+
+**Signature:** `radio` = `null`, `acts` = `{}`
 

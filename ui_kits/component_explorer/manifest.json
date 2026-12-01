@@ -6420,6 +6420,11 @@
           "alias": null
         },
         {
+          "name": "onAdvanced",
+          "default": null,
+          "alias": null
+        },
+        {
           "name": "onChange",
           "default": null,
           "alias": null
@@ -6436,6 +6441,74 @@
         },
         {
           "name": "onClose",
+          "default": null,
+          "alias": null
+        }
+      ],
+      "description": ""
+    },
+    {
+      "name": "VoiceAdvancedModal",
+      "file": "components/voice.js",
+      "kind": "component",
+      "props": [
+        {
+          "name": "open",
+          "default": "false",
+          "alias": null
+        },
+        {
+          "name": "advanced",
+          "default": "null",
+          "alias": null
+        },
+        {
+          "name": "onClose",
+          "default": null,
+          "alias": null
+        },
+        {
+          "name": "onSet",
+          "default": null,
+          "alias": null
+        },
+        {
+          "name": "onReset",
+          "default": null,
+          "alias": null
+        },
+        {
+          "name": "onPeer",
+          "default": null,
+          "alias": null
+        },
+        {
+          "name": "onDevice",
+          "default": null,
+          "alias": null
+        },
+        {
+          "name": "onProfile",
+          "default": null,
+          "alias": null
+        },
+        {
+          "name": "onExport",
+          "default": null,
+          "alias": null
+        },
+        {
+          "name": "onImport",
+          "default": null,
+          "alias": null
+        },
+        {
+          "name": "onRejoin",
+          "default": null,
+          "alias": null
+        },
+        {
+          "name": "onRoom",
           "default": null,
           "alias": null
         }
@@ -10346,6 +10419,57 @@
         {
           "name": "key",
           "default": null,
+          "alias": null
+        }
+      ],
+      "description": ""
+    },
+    {
+      "name": "Game3SoundboardPane",
+      "file": "components/game3-soundboard.js",
+      "kind": "component",
+      "props": [
+        {
+          "name": "sb",
+          "default": "null",
+          "alias": null
+        },
+        {
+          "name": "history",
+          "default": "[]",
+          "alias": null
+        },
+        {
+          "name": "wait",
+          "default": "null",
+          "alias": null
+        },
+        {
+          "name": "acts",
+          "default": "{}",
+          "alias": null
+        },
+        {
+          "name": "onRender",
+          "default": null,
+          "alias": null
+        }
+      ],
+      "description": ""
+    },
+    {
+      "name": "Game3RadioPane",
+      "file": "components/game3-radio.js",
+      "kind": "component",
+      "props": [
+        {
+          "name": "radio",
+          "default": "null",
+          "alias": null
+        },
+        {
+          "name": "acts",
+          "default": "{}",
           "alias": null
         }
       ],

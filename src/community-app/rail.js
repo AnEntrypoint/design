@@ -4,6 +4,7 @@ import { Icon } from '../components/shell.js';
 import { channelType, railGroups, groupOf, surfaceForChannel, railSections, railSurfaces, menuSurfaces } from '../modules/index.js';
 import { game3AvatarBg, game3AvInitial } from '../components/game3-hue.js';
 import { Game3ServerMenu } from '../components/game3-server-menu.js';
+import { attempt } from '../best-effort.js';
 
 const h = webjsx.createElement;
 
@@ -68,8 +69,8 @@ export function createRail(app) {
         if (!owner && A.leaveServer && s.currentServerId && !curServer.isPublic) out.push({ divider: true }, { label: 'Leave Server', color: '#f23f43', icon: 'ref-door', onClick: () => A.leaveServer() });
         return out;
     };
-    const collapsedCats = (() => { try { return new Set(JSON.parse(localStorage.getItem('ds-ca-collapsed') || '[]')); } catch { return new Set(); } })();
-    const toggleCat = (key) => { if (collapsedCats.has(key)) collapsedCats.delete(key); else collapsedCats.add(key); try { localStorage.setItem('ds-ca-collapsed', JSON.stringify([...collapsedCats])); } catch {} render(); };
+    const collapsedCats = attempt(() => new Set(JSON.parse(localStorage.getItem('ds-ca-collapsed') || '[]')), new Set());
+    const toggleCat = (key) => { if (collapsedCats.has(key)) collapsedCats.delete(key); else collapsedCats.add(key); attempt(() => localStorage.setItem('ds-ca-collapsed', JSON.stringify([...collapsedCats]))); render(); };
     const bareId = (id) => String(id == null ? '' : id).replace(/^room-/, '');
     const categoryLayout = (s) => {
         const cats = (s.categories || []).filter((k) => k && k.id != null);
