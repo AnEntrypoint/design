@@ -205,6 +205,11 @@ export function createRail(app) {
             c.pingCount && !c.muted ? h('span', { class: 'ds-g3-ping', 'aria-label': c.pingCount + ' mentions' }, String(c.pingCount)) : (c.muted ? h('span', { class: 'ds-g3-mi', 'aria-label': 'muted' }, '\u{1F515}') : null));
     };
 
+    const serverMenu = (id) => {
+        if (!A.serverContext) return {};
+        const open = (x, y) => { const el = root.querySelector('.ca-rail-servers a[data-server="' + CSS.escape(String(id)) + '"]'); const r = el && el.getBoundingClientRect(); if (r) A.serverContext(id, x || r.left + 16, y || r.bottom); };
+        return { ...longPress(() => open()), oncontextmenu: (e) => { e.preventDefault(); if (!window.matchMedia('(hover: none)').matches) open(e.clientX, e.clientY); } };
+    };
     const railServerPill = (sv, s) => {
         const active = sv._home ? s.homeMode : (!s.homeMode && s.currentServerId === sv.id);
         return h('a', {
@@ -212,7 +217,8 @@ export function createRail(app) {
             title: sv._home ? 'Direct Messages' : (sv.name || sv.id),
             style: sv._home ? null : '--sv-color:' + (sv.iconColor || sv.color || 'var(--accent)'),
             onclick: (e) => { e.preventDefault(); sv._home ? (A.goHome && A.goHome()) : (A.switchServer && A.switchServer(sv.id)); },
-            oncontextmenu: sv._home ? null : (e) => { e.preventDefault(); A.serverContext && A.serverContext(sv.id, e.clientX, e.clientY); },
+            'data-server': sv._home ? null : String(sv.id),
+            ...(sv._home ? {} : serverMenu(sv.id)),
         }, h('span', { class: 'glyph', 'aria-hidden': 'true' }, sv._home ? Icon('ref-home', { size: 24 }) : (logoUrl(sv) ? serverLogo(logoUrl(sv)) : serverAbbr(sv))),
             h('span', {}, sv.name || sv.id),
             sv.pingCount ? h('span', { class: 'count', 'aria-label': sv.pingCount + (sv._home ? ' unread direct messages' : ' mentions') }, sv.pingCount > 99 ? '99+' : String(sv.pingCount)) : (sv.unreadCount ? h('span', { class: 'udot', 'aria-label': 'unread messages' }) : null));
