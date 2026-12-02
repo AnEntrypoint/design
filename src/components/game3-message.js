@@ -60,6 +60,8 @@ export function Game3Message({ attachment = null, onJumpReply, quick = QUICK, me
     const openWho = (e) => { if (e && e.shiftKey && onMention) onMention(); else if (onOpenProfile) onOpenProfile(); };
     const sendLine = sendState && sendState.state === 'pending'
         ? h('div', { key: 'sendst', class: 'ds-g3-sendst' }, 'Sending…')
+        : sendState && sendState.state === 'queued'
+            ? h('div', { key: 'sendst', class: 'ds-g3-sendst ds-g3-queued' }, 'Sending, will retry when connected. ', h('span', { class: 'ds-g3-retry', role: 'button', tabindex: '0', onclick: () => onRetry && onRetry() }, 'Retry now'))
         : sendState && sendState.state === 'failed'
             ? h('div', { key: 'sendst', class: 'ds-g3-sendst ds-g3-failed' }, 'Not sent. ', h('span', { class: 'ds-g3-retry', role: 'button', tabindex: '0', onclick: () => onRetry && onRetry() }, 'Retry'))
             : seen ? h('div', { key: 'sendst', class: 'ds-g3-sendst ds-g3-seen' }, 'Seen')
