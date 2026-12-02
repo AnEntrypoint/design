@@ -91,6 +91,7 @@ export function createChatView(app, { messages, rail }) {
                 replyTo: rt ? { username: rt.username || 'User' } : null,
                 onCancelReply: () => A.startReply && A.startReply(null),
                 editing: !!s.editTarget,
+                onMentionPick: (p) => A.pickMention && A.pickMention(p),
                 onCancelEdit: () => A.cancelEdit && A.cancelEdit(),
                 onInput: (v) => A.setInput && A.setInput(v),
                 onSend: (v) => { const t = (v || '').trim(); if (t) A.send && A.send(t, rt ? { replyTo: rt } : undefined); },

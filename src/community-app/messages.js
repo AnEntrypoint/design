@@ -135,7 +135,7 @@ export function createMessages(app) {
         ].filter(Boolean);
         return items;
     };
-    const mentionNames = (s) => [...(s.memberCategories || []).flatMap((c) => (c.members || []).map((m) => m.name)), ...(s.memberApps || []).map((a) => a.name)].filter(Boolean);
+    const mentionNames = (s) => s.mentionPeople ? s.mentionPeople : [...(s.memberCategories || []).flatMap((c) => (c.members || []).map((m) => m.name)), ...(s.memberApps || []).map((a) => a.name)].filter(Boolean);
     const game3NewBar = (s) => {
         const msgs = s.messages || [];
         const selfId = s.userId;
@@ -179,7 +179,8 @@ export function createMessages(app) {
                 reply: m.replyTo ? replyLine(m.replyTo, A, msgs) : null,
                 onJumpReply: (id) => { const el = id && root.querySelector('#m-' + id); if (el) el.scrollIntoView({ block: 'center' }); },
                 headTime: m.timestamp ? headStamp(m.timestamp, s.h24) : formatTime(m.timestamp),
-                quick, mention: !isYou && mentionsMe(m.content, myName),
+                quick, mention: !isYou && (m.mentionsMe != null ? m.mentionsMe : mentionsMe(m.content, myName)),
+                mentionTexts: m.mentionTexts || [],
                 onOpenProfile: () => openProfileFor(app, s, m.userId, username),
                 onMention: A.setInput ? () => A.setInput((s.chatInputValue || '') + '@' + username + ' ') : null,
                 time: m.timestamp ? new Date(m.timestamp).toLocaleTimeString([], s.h24 ? { hour: '2-digit', minute: '2-digit', hour12: false } : { hour: 'numeric', minute: '2-digit' }) : formatTime(m.timestamp), fullTime: m.timestamp ? fullStamp(m.timestamp, s.h24) : '',

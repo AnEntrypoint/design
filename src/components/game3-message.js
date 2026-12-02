@@ -52,9 +52,9 @@ const attachNodes = (a) => {
         h('span', { class: 'ds-g3-fchip-i' }, h('b', {}, a.name || 'attachment'), h('span', {}, [a.label, a.size != null ? fmtFileSize(a.size) : null].filter(Boolean).join(' \u00b7 '))))];
 };
 
-const spoilerNodes = (text) => renderMarkdown(text);
+const spoilerNodes = (text, mentions) => renderMarkdown(text, { mentions });
 
-export function Game3Message({ edited = false, onEdit = null, attachment = null, onJumpReply, quick = QUICK, mention = false, onMention, pickerOpen = false, onPick, unfurls = [], sticker = null, sendState = null, seen = false, accountName = '', onRetry, onJump, onMore, pinned = false, saved = false, onSave, moreOpen = false, moreItems = [], remind = [], onRemind, poll = null, invite = null, key, id, name = '', initial = '?', avatarColor = 'var(--accent)', time = '', headTime = '', fullTime = '', continuation = false, text = '', reply = null, reactions = [], mine = false, onReact, onAddReaction, onReply, onDelete, onPin, onOpenProfile, devMode = false, messageId = '', userId = '', jumbo = false, compact = false, previews = true, embeds = true } = {}) {
+export function Game3Message({ mentionTexts = [], edited = false, onEdit = null, attachment = null, onJumpReply, quick = QUICK, mention = false, onMention, pickerOpen = false, onPick, unfurls = [], sticker = null, sendState = null, seen = false, accountName = '', onRetry, onJump, onMore, pinned = false, saved = false, onSave, moreOpen = false, moreItems = [], remind = [], onRemind, poll = null, invite = null, key, id, name = '', initial = '?', avatarColor = 'var(--accent)', time = '', headTime = '', fullTime = '', continuation = false, text = '', reply = null, reactions = [], mine = false, onReact, onAddReaction, onReply, onDelete, onPin, onOpenProfile, devMode = false, messageId = '', userId = '', jumbo = false, compact = false, previews = true, embeds = true } = {}) {
     const bodyNodes = poll ? [Game3PollCard(poll)] : invite ? [Game3InviteCard(invite)] : sticker ? [h('img', { key: 'stk', class: 'ds-g3-stk', src: sticker.url, title: sticker.name, alt: sticker.name })] : null;
     const copyText = copyToClipboard;
     const openWho = (e) => { if (e && e.shiftKey && onMention) onMention(); else if (onOpenProfile) onOpenProfile(); };
@@ -107,7 +107,7 @@ export function Game3Message({ edited = false, onEdit = null, attachment = null,
         document.querySelectorAll('.ds-g3-msg.ds-g3-tapped').forEach((x) => { if (x !== row) x.classList.remove('ds-g3-tapped'); });
         row.classList.add('ds-g3-tapped');
     };
-    const txBlock = bodyNodes || (attachment && !text ? [] : [h('div', { key: 'tx', class: 'ds-g3-tx' + (jumbo ? ' ds-g3-jumbo' : '') }, ...spoilerNodes(text))]);
+    const txBlock = bodyNodes || (attachment && !text ? [] : [h('div', { key: 'tx', class: 'ds-g3-tx' + (jumbo ? ' ds-g3-jumbo' : '') }, ...spoilerNodes(text, mentionTexts))]);
     const editedMark = edited ? h('div', { key: 'edited', class: 'ds-g3-edited' }, '(edited)') : null;
     const stamp = continuation ? h('span', { key: 'stamp', class: 'ds-g3-stamp', style: 'left:8px', title: fullTime }, time) : null;
     const body = continuation ? h('div', { key: 'body', class: 'ds-g3-tx-wrap' },
@@ -132,7 +132,7 @@ export function Game3Message({ edited = false, onEdit = null, attachment = null,
         h('div', { key: 'cb', class: 'ds-g3-col' },
             replyLine,
             h('span', { key: 'cw', class: 'ds-g3-who', role: 'button', tabindex: '0', onclick: openWho }, name + ' '),
-            h('span', { key: 'ctx', class: 'ds-g3-tx' + (jumbo ? ' ds-g3-jumbo' : '') }, ...(bodyNodes || spoilerNodes(text))),
+            h('span', { key: 'ctx', class: 'ds-g3-tx' + (jumbo ? ' ds-g3-jumbo' : '') }, ...(bodyNodes || spoilerNodes(text, mentionTexts))),
             editedMark,
             ...cardNodes(text, previews, unfurls),
             ...embedNodes(text, embeds),

@@ -18,11 +18,12 @@ const acOptions = (value, mentions) => {
         const f = Object.entries(EMOJI_NAMES).filter(([n]) => n.includes(rest)).slice(0, 8);
         return f.length ? { head: 'Emoji matching :' + rest, items: f.map(([n, e]) => ({ key: n, glyph: e, label: ':' + n + ':', insert: e })) } : null;
     }
-    const f = mentions.filter((n) => n.toLowerCase().includes(rest)).slice(0, 8);
-    return f.length ? { head: 'Members', items: f.map((n) => ({ key: n, label: n, insert: '@' + n })) } : null;
+    const people = mentions.map((p) => (typeof p === 'string' ? { name: p } : p));
+    const f = people.filter((p) => p.name.toLowerCase().includes(rest)).sort((a, b) => Number(!a.name.toLowerCase().startsWith(rest)) - Number(!b.name.toLowerCase().startsWith(rest))).slice(0, 8);
+    return f.length ? { head: 'Members', items: f.map((p) => ({ key: (p.pubkey || '') + p.name, label: p.name, small: p.note || null, insert: '@' + p.name, person: p })) } : null;
 };
 
-export function Game3Composer({ editing = false, onCancelEdit, mentions = [], typing = null, value = '', placeholder = '', maxLength = 4000, disabled = false, disabledReason, replyTo = null, onCancelReply, onInput, onSend, onKeyDown, onAttach, onEmoji, onStickers, stickersAvailable = false, nope = '', emojiPop = false, onEmojiPick, stickerPop = false, stickerBase = '', stickerTitle = '', onStickerPick, stages = [], onStageSend, onStageCancel, onPasteFiles, key } = {}) {
+export function Game3Composer({ onMentionPick, editing = false, onCancelEdit, mentions = [], typing = null, value = '', placeholder = '', maxLength = 4000, disabled = false, disabledReason, replyTo = null, onCancelReply, onInput, onSend, onKeyDown, onAttach, onEmoji, onStickers, stickersAvailable = false, nope = '', emojiPop = false, onEmojiPick, stickerPop = false, stickerBase = '', stickerTitle = '', onStickerPick, stages = [], onStageSend, onStageCancel, onPasteFiles, key } = {}) {
     const count = maxLength && value ? value.length + ' / ' + maxLength : null;
     const submit = (ta) => {
         const v = ta.value;
@@ -32,14 +33,15 @@ export function Game3Composer({ editing = false, onCancelEdit, mentions = [], ty
         if (onInput) onInput('');
     };
     const ac = acOptions(value, mentions);
-    const apply = (insert, root) => {
+    const apply = (insert, root, person) => {
+        if (person && person.pubkey && onMentionPick) onMentionPick(person);
         if (onInput) onInput(String(value || '').replace(AC_RE, insert + ' '));
         setTimeout(() => { const ta = root && root.querySelector('textarea'); if (ta) ta.focus(); }, 0);
     };
     return h('div', { key, class: 'ds-g3-comp' },
         ac ? h('div', { key: 'ac', class: 'ds-g3-acpop', role: 'listbox' },
             h('div', { class: 'ds-g3-ac-h' }, ac.head),
-            ac.items.map((it) => h('div', { key: it.key, class: 'ds-g3-ac-it', role: 'option', onclick: (e) => apply(it.insert, e.currentTarget.closest('.ds-g3-comp')) },
+            ac.items.map((it) => h('div', { key: it.key, class: 'ds-g3-ac-it', role: 'option', onclick: (e) => apply(it.insert, e.currentTarget.closest('.ds-g3-comp'), it.person) },
                 it.glyph ? h('span', { class: 'ds-g3-ac-glyph' }, it.glyph) : null, it.label, it.small ? h('small', {}, it.small) : null))) : null,
         emojiPop ? h('div', { key: 'cpick', class: 'ds-g3-cpick ds-g3-epick' }, EMOJI.map((e) => h('span', { key: e, role: 'button', tabindex: '0', onclick: (ev) => { if (onEmojiPick) onEmojiPick(e); const ta = ev.currentTarget.closest('.ds-g3-comp').querySelector('textarea'); setTimeout(() => ta && ta.focus(), 0); } }, e))) : null,
         stickerPop ? h('div', { key: 'stkpop', class: 'ds-g3-stkpop' },
@@ -82,7 +84,7 @@ export function Game3Composer({ editing = false, onCancelEdit, mentions = [], ty
                     if (stages.length && e.key === 'Enter' && !e.shiftKey && !e.target.value.trim()) { e.preventDefault(); if (!stages.some((x) => x.busy) && onStageSend) onStageSend(); return; }
                     if (onKeyDown) onKeyDown(e, e.target);
                     if (e.defaultPrevented) return;
-                    if (e.key === 'Tab' && ac && !e.shiftKey) { e.preventDefault(); apply(ac.items[0].insert, e.target.closest('.ds-g3-comp')); return; }
+                    if (e.key === 'Tab' && ac && !e.shiftKey) { e.preventDefault(); apply(ac.items[0].insert, e.target.closest('.ds-g3-comp'), ac.items[0].person); return; }
                     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
                         e.preventDefault();
                         submit(e.target);
