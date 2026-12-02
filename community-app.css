@@ -388,6 +388,7 @@ html.ds-247420 .ds-g3-header button.ds-g3-srchbtn { display: none; }
   html.ds-247420 .ds-g3-srvstrip .ca-rail-servers a.active { border-radius: 16px; }
   html.ds-247420 .ds-g3-srvstrip .ca-rail-servers a:not(.ca-rail-server-add):not(.ca-rail-server-explore) { color: #fff; opacity: 1; }
   html.ds-247420 body .ds-g3-toast { bottom: auto; top: 56px; width: calc(100% - var(--space-3) - var(--space-3)); box-sizing: border-box; }
+  html.ds-247420 body:has(.ds-g3-pop-wrap, .ds-g3-srch.open) .ds-g3-toast { top: auto; bottom: 96px; }
   html.ds-247420 .ds-g3-srvstrip .ca-rail-servers .ca-rail-sep { display: none; }
     html.ds-247420 .ds-g3-header { overflow-x: auto; scrollbar-width: none; }
   html.ds-247420 .ds-g3-header::-webkit-scrollbar { display: none; }
