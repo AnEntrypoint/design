@@ -32,6 +32,7 @@ export function micTestControl(test, onTest, onLoopback) {
     return h('div', { class: 'vx-mictest' },
         h('button', { key: 'run', type: 'button', class: 'vx-btn' + (test ? ' vx-btn-primary' : ''), 'aria-pressed': test ? 'true' : 'false', onclick: () => onTest(!test) }, test ? 'Stop test' : 'Test microphone'),
         h('meter', { key: 'level', class: 'vx-mictest-level', min: '0', max: '100', low: '25', high: '90', optimum: '60', 'data-mic-level': '1', 'aria-label': 'microphone level' }),
+        h('p', { key: 'clip', class: 'vx-mictest-clip', role: 'status', 'data-mic-clip': '1', hidden: true }, 'Clipping: lower the input gain or turn the limiter on.'),
         h('label', { key: 'loop', class: 'vx-mictest-loop' }, h('input', { type: 'checkbox', checked: !!(test && test.loopback), disabled: !test, onchange: (e) => onLoopback && onLoopback(e.target.checked) }), h('span', {}, 'Hear myself (use headphones)')),
         h('p', { key: 'note', class: 'vx-mictest-note' }, 'The test stays on this device. Nothing is sent to the room.'));
 }

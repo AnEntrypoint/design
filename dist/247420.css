@@ -14176,6 +14176,8 @@
 .ds-247420.ds-247420 .vx-mictest-level { flex: 1; min-inline-size: 140px; block-size: 14px; }
 .ds-247420.ds-247420 .vx-mictest-loop { display: flex; align-items: center; gap: var(--space-1-75); font-size: var(--fs-xs); }
 .ds-247420.ds-247420 .vx-mictest-note { flex-basis: 100%; margin: 0; font-size: var(--fs-xs); opacity: 0.75; }
+.ds-247420.ds-247420 .vx-mictest-clip { flex-basis: 100%; margin: 0; font-size: var(--fs-xs); color: #f23f43; }
+.ds-247420.ds-247420 .vx-mictest-clip[hidden] { display: none; }
 .ds-247420.ds-247420[data-g3-theme="light"] .ds-g3-peerctl { background: #fff; color: #313338; }
 
 .ds-247420.ds-247420 .ds-g3-sys { margin-top: var(--space-1); align-items: flex-start; }

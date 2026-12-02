@@ -59,6 +59,14 @@ function deviceRow(label, kind, devices, id, adv) {
     return SettingsRowSelect({ icon: kind === 'input' ? 'mic' : kind === 'video' ? 'camera' : 'speaker', label, ariaLabel: label, value: id == null ? '' : id, options, onChange: (v) => adv.onDevice(kind, v || null) });
 }
 
+function presetSection(advanced, onPreset) {
+    const list = advanced.presets || [];
+    if (!list.length || !onPreset) return null;
+    const matches = (p) => Object.entries(p.patch).every(([k, v]) => String(advanced.values[k]) === String(v));
+    return SettingsSection({ title: 'Presets', children: list.map((p) => SettingsRow({ icon: 'blank', label: p.label, description: p.help,
+        action: h('button', { type: 'button', class: 'vx-btn' + (matches(p) ? ' vx-btn-primary' : ''), 'aria-pressed': matches(p) ? 'true' : 'false', 'aria-label': 'Use the ' + p.label + ' preset', onclick: () => onPreset(p.id) }, matches(p) ? 'In use' : 'Use') })) });
+}
+
 function videoRows(adv, advanced, onPreview) {
     const hubbed = advanced.room && advanced.room.mode === 'hub';
     const path = hubbed
@@ -95,7 +103,7 @@ function roomSection(advanced, onRoom) {
     return SettingsSection({ title: 'Room quality', children: [SettingsRow({ icon: 'blank', label: 'Effective quality', description: line }), discord, ...adminRows] });
 }
 
-export function VoiceAdvancedModal({ open = false, advanced = null, onPreview, onClose, onSet, onReset, onPeer, onDevice, onProfile, onExport, onImport, onRejoin, onRoom } = {}) {
+export function VoiceAdvancedModal({ open = false, advanced = null, onPreset, onTestSound, onPreview, onClose, onSet, onReset, onPeer, onDevice, onProfile, onExport, onImport, onRejoin, onRoom } = {}) {
     if (!open || !advanced) return null;
     const adv = { ...advanced, onSet, onReset, onDevice, onPeer };
     if (!restoreEl && typeof document !== 'undefined') restoreEl = document.activeElement;
@@ -115,6 +123,7 @@ export function VoiceAdvancedModal({ open = false, advanced = null, onPreview, o
         children: [
             ...(g.title === 'Capture' ? [deviceRow('Input device', 'input', advanced.inputDevices, advanced.inputId, adv)] : []),
             ...(g.title === 'Playback' ? [deviceRow('Output device', 'output', advanced.outputDevices, advanced.outputId, adv)] : []),
+            ...(g.title === 'Playback' && onTestSound ? [SettingsRow({ icon: 'blank', label: 'Test sound', description: 'A short tone on the chosen speaker. Only you hear it; nothing is sent to the room.', action: h('button', { type: 'button', class: 'vx-btn', onclick: () => onTestSound() }, 'Play test sound') })] : []),
             ...(g.title === 'Camera' ? videoRows(adv, advanced, onPreview) : []),
             ...g.defs.map((d) => rowFor(d, advanced.values, advanced.defaults, adv)),
         ]
@@ -151,6 +160,7 @@ export function VoiceAdvancedModal({ open = false, advanced = null, onPreview, o
             ),
             h('div', { class: 'vx-modal-body' },
                 roomSection(advanced, onRoom),
+                presetSection(advanced, onPreset),
                 ...sections,
                 SettingsSection({ title: 'Volume per person', children: peerRows.length ? peerRows : [SettingsRow({ icon: 'blank', label: 'Nobody else is in the voice room', description: 'Join a voice room to set a volume for each person.' })] }),
                 SettingsSection({ title: 'Profile and backup', children: [
