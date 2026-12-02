@@ -103,6 +103,7 @@ export function VoiceSettingsModal({ micTest = null, onMicTest = null, onMicLoop
                         onChange: (v) => patch({ outputId: v })
                     })
                 ]}),
+                onAdvanced ? SettingsSection({ title: 'Advanced', children: SettingsRow({ icon: 'blank', label: 'Advanced voice settings', description: 'Sample rate, channels, echo cancellation, noise suppression, input gain, jitter buffer, per person volume, profiles and a settings file.', onClick: onAdvanced, action: h('button', { type: 'button', class: 'vx-btn', onclick: (e) => { e.stopPropagation(); onAdvanced(); } }, 'Open') }) }) : null,
                 onMicTest ? SettingsSection({ title: 'Microphone test', children: micTestControl(micTest, onMicTest, onMicLoopback) }) : null,
                 mode === 'vad' ? SettingsSection({ title: 'Voice activity', children:
                     sliderRow({
@@ -129,7 +130,6 @@ export function VoiceSettingsModal({ micTest = null, onMicTest = null, onMicLoop
                         onInput: (v) => patch({ volume: v }), ariaLabel: 'master volume'
                     })
                 ]}),
-                onAdvanced ? SettingsSection({ title: 'Advanced', children: SettingsRow({ icon: 'blank', label: 'Advanced voice settings', description: 'Sample rate, channels, echo cancellation, noise suppression, input gain, jitter buffer, per person volume, profiles and a settings file.', onClick: onAdvanced, action: h('button', { type: 'button', class: 'vx-btn', onclick: (e) => { e.stopPropagation(); onAdvanced(); } }, 'Open') }) }) : null,
                 SettingsSection({ title: 'How voice rooms connect', children: [
                     SettingsRow({ icon: 'blank', label: 'Current hub', description: hubLine || 'Join a voice room to see which browser is its hub.' }),
                     SettingsRow({

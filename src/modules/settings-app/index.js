@@ -105,7 +105,9 @@ const paneSet = ({ textScale = '100', onTextScale, devInfo = null, onDevReset, o
             h('h2', { key: 'h' }, 'Voice & Audio'),
             toggleRow('mic', micOn, () => onMic && onMic()),
             ...group('voice'),
-            h('p', { key: 'hint', class: 'ds-g3-hint' }, 'volume lives in the voice settings by your mic'),
+            h('h6', { key: 'dh' }, 'Devices, quality and processing'),
+            !acts.openVoiceSettings ? null : h('button', { key: 'open', type: 'button', class: 'ds-g3-evb', onclick: () => { if (acts.closeGamePrefs) acts.closeGamePrefs(); acts.openVoiceSettings(); } }, 'Open voice and video settings'),
+            h('p', { key: 'hint', class: 'ds-g3-hint' }, 'microphone, speaker, volume, noise suppression, bitrate and the rest of the audio controls'),
         ],
         notif: () => [
             h('h2', { key: 'h' }, 'Notifications'),

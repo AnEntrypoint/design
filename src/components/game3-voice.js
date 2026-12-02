@@ -12,7 +12,7 @@ const micHint = (muted, activated) => {
     return touch ? 'You are muted, tap the mic to talk' : 'You are muted. Hold Space to talk, or press the mic to stay open';
 };
 
-export function Game3VoiceView({ activated = false, joined = true, connecting = false, onJoin, peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, textName = 'general', onText, onMic, onCamera, onOpenProfile, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
+export function Game3VoiceView({ activated = false, joined = true, connecting = false, onJoin, peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, textName = 'general', onText, onMic, onCamera, onSettings, onOpenProfile, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
     const tiles = participants.map((p, i) => {
         const initial = String(p.name || '?').trim().slice(0, 1).toUpperCase();
         const guest = p.via === 'discord';
@@ -55,6 +55,8 @@ export function Game3VoiceView({ activated = false, joined = true, connecting = 
             h('div', { class: 'ds-g3-vchat', role: 'button', tabindex: '0', onclick: onText }, '💬 #' + textName),
             h('button', { type: 'button', class: 'ds-g3-vcbtn' + (micMuted ? ' off' : ''), title: micMuted ? 'Unmute' : 'Mute', 'aria-label': micMuted ? 'unmute microphone' : 'mute microphone', 'aria-pressed': micMuted ? 'true' : 'false', onclick: onMic },
                 Icon(micMuted ? 'ref-micoff' : 'ref-mic', { size: 26 })),
+            !onSettings ? null : h('button', { key: 'vset', type: 'button', class: 'ds-g3-vcbtn', title: 'Voice and video settings', 'aria-label': 'voice and video settings', onclick: onSettings },
+                Icon('ref-gear', { size: 26 })),
             h('button', { type: 'button', class: 'ds-g3-vcbtn ds-g3-vhang', title: 'Disconnect', 'aria-label': 'disconnect from voice', onclick: onLeave },
                 Icon('ref-hangup', { size: 26 }))),
         h('div', { key: 'vtip', class: 'ds-g3-vtip' }, micHint(micMuted, activated) + ' · only people in ' + voiceName + ' hear you · the soundboard plays for everyone in here'));

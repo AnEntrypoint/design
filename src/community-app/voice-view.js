@@ -34,6 +34,7 @@ export function createVoiceView(app, { rail }) {
                 onText: () => { if (textChannel && A.switchChannel) A.switchChannel(textChannel); },
                 onMic: () => A.toggleMic && A.toggleMic(),
                 onLeave: () => A.leaveVoice && A.leaveVoice(),
+                onSettings: A.openVoiceSettings ? () => A.openVoiceSettings() : null,
                 sounds: s.soundboard || [],
                 voiceName: (joined && s.voiceChannelName) || (s.currentChannel && s.currentChannel.name) || '',
                 soundToast: s.soundPlay || null,
