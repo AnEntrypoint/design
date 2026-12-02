@@ -369,7 +369,12 @@ html.ds-247420 .ca-app .app-side.ca-rail { flex: 0 0 auto; width: auto; flex-dir
 html.ds-247420 .ca-app .app-main { padding: 0; }
 html.ds-247420 .ds-g3-srvstrip { display: none; }
 html.ds-247420 .ds-g3-burger { display: none; font-size: calc(var(--fs-body) * 1.375); color: #b5bac1; cursor: pointer; padding-inline-end: var(--space-1-75); }
-@media (max-width: 1100px) { html.ds-247420 .ds-g3-header .ds-g3-srch { display: none; } }
+html.ds-247420 .ds-g3-header button.ds-g3-srchbtn { display: none; }
+@media (max-width: 1100px) {
+  html.ds-247420 .ds-g3-header button.ds-g3-srchbtn { display: flex; }
+  html.ds-247420 .ds-g3-header .ds-g3-srch { display: none; }
+  html.ds-247420 .ds-g3-header .ds-g3-srch.open { display: flex; position: fixed; top: 52px; inset-inline: var(--space-2); width: auto; height: 36px; z-index: var(--z-dropdown); border: 1px solid #5865f2; }
+}
 @media (max-width: 640px) {
   html.ds-247420 .ca-app .app-side.ca-rail { display: contents; }
   html.ds-247420 .ca-app .app-side > .ca-rail-channels { display: none; position: absolute; inset: 0 auto 0 0; z-index: var(--z-drawer); flex-direction: column; width: 240px; min-width: 240px; transform: none; visibility: visible; background: #2b2d31; box-shadow: 4px 0 16px rgba(0,0,0,0.667); }
