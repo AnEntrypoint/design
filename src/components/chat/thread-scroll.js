@@ -10,10 +10,9 @@ const AUTO_LOAD_GAP_MS = 600;
 
 function loadWhenNearTop(el, state) {
     if (el.scrollTop > LOOKAHEAD_PX) return;
-    const button = el.querySelector('.ds-g3-older-btn');
-    if (!button || Date.now() - (state.askedAt || 0) < AUTO_LOAD_GAP_MS) return;
+    if (!el.querySelector('.ds-g3-older-btn') || Date.now() - (state.askedAt || 0) < AUTO_LOAD_GAP_MS) return;
     state.askedAt = Date.now();
-    button.click();
+    el.dispatchEvent(new CustomEvent('ds-load-older', { bubbles: true }));
 }
 
 function anchorOf(el) {

@@ -39,6 +39,7 @@ export function mountCommunityApp(root, adapter = {}) {
     const surfaces = createSurfaces(app);
     const overlays = createOverlays(app, { surfaces });
     const keys = createKeys(app, { railOrder: (s) => rail.railOrder(s), closeOverlays: () => closeOverlays(app), overlayOpen: () => !!root.querySelector(OVERLAY_OPEN) });
+    root.addEventListener('ds-load-older', () => { if (A.loadOlder) A.loadOlder(); });
     const { chatView } = chat;
     const { voiceView } = voice;
     const { railServersView, railChannelsView } = rail;
