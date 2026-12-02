@@ -886,6 +886,7 @@ html.ds-247420 .ds-g3-vmo {
 }
 html.ds-247420 .ds-g3-vctl {
   display: flex;
+  flex-wrap: wrap;
   justify-content: center;
   gap: 16px;
   padding: 12px 16px;
@@ -907,6 +908,8 @@ html.ds-247420 .ds-g3-vcbtn {
 html.ds-247420 .ds-g3-vcbtn:hover { background: #404249; }
 html.ds-247420 .ds-g3-vcam { position: absolute; inset-block-start: 8px; inset-inline-end: 8px; width: 40px; height: 40px; z-index: var(--z-raised); }
 html.ds-247420 .ds-g3-vcbtn.off { background: #fff; color: #000; }
+html.ds-247420 .ds-g3-vcbtn.sharing { background: #23a55a; color: #fff; }
+html.ds-247420 .ds-g3-vtile:has(.ds-g3-vtools) .ds-g3-vmo { inset-block: var(--space-2) auto; inset-inline: calc(var(--space-2) * 5) auto; }
 html.ds-247420 .ds-g3-vhang { background: #da373c; }
 html.ds-247420 .ds-g3-vhang:hover { background: #a12828; }
 html.ds-247420 .ds-g3-vchat {
@@ -918,6 +921,7 @@ html.ds-247420 .ds-g3-vchat {
   font-size: 14px;
   font-weight: 600;
 }
+html.ds-247420 .ds-g3-vchat { white-space: nowrap; }
 html.ds-247420 .ds-g3-vchat.lit { background: #23a55a; color: #fff; }
 html.ds-247420 button.ds-g3-vptt { border: 0; font: inherit; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 html.ds-247420 .ds-g3-radio-on { text-align: center; color: var(--green); font-size: 14px; font-weight: 600; display: flex; justify-content: center; align-items: center; gap: var(--space-2); }
@@ -1496,7 +1500,10 @@ html.ds-247420 .ds-g3-inbox-empty { color: #949ba4; font-size: 14px; }
 html.ds-247420 .ds-g3-vvideo { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-1); }
 html.ds-247420 .ds-g3-vtile.mirror .ds-g3-vvideo, html.ds-247420 .vx-adv-preview.mirror { transform: scaleX(-1); }
 html.ds-247420 .ds-g3-tiles .ds-g3-vtile.pinned { order: -1; flex-basis: 100%; width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 70vh; }
-html.ds-247420 .ds-g3-vtile.pinned .ds-g3-vvideo, html.ds-247420 .ds-g3-vtile:fullscreen .ds-g3-vvideo { object-fit: contain; }
+html.ds-247420 .ds-g3-vtile.screen .ds-g3-vvideo, html.ds-247420 .ds-g3-vtile.pinned .ds-g3-vvideo, html.ds-247420 .ds-g3-vtile:fullscreen .ds-g3-vvideo { object-fit: contain; }
+html.ds-247420 .ds-g3-vnoshare { padding-inline: var(--space-3); color: #dbdee1; }
+html.ds-247420 button.ds-g3-vbar-screen { border: 0; background: transparent; color: #b5bac1; font: inherit; cursor: pointer; }
+html.ds-247420 button.ds-g3-vbar-screen.on { background: #23a55a; color: #fff; }
 html.ds-247420 .ds-g3-vtools { position: absolute; inset-inline-end: var(--space-2); inset-block-end: var(--space-2); display: flex; gap: var(--space-1); }
 html.ds-247420 .ds-g3-vtools button { background: #111214; color: #dbdee1; border: 0; border-radius: var(--r-0); padding: var(--space-1) var(--space-2); font-size: var(--fs-micro); cursor: pointer; }
 html.ds-247420 .ds-g3-vtools button:hover, html.ds-247420 .ds-g3-vtools button:focus-visible { background: #404249; color: #fff; }
@@ -1686,7 +1693,7 @@ html.ds-247420 .ds-g3-day span { padding: 0 var(--space-1); }
 html.ds-247420 .ds-g3-msg { flex-shrink: 0; }
 
 html.ds-247420 .ds-g3-vbar { background: #232428; border-bottom: 1px solid #1f2023; padding: var(--space-2) var(--space-2-5); display: flex; align-items: center; justify-content: space-between; }
-html.ds-247420 .ds-g3-vbar-main { cursor: pointer; }
+html.ds-247420 .ds-g3-vbar-main { cursor: pointer; flex: 1; min-width: 0; }
 html.ds-247420 .ds-g3-vbar-t { color: #23a55a; font-weight: 600; font-size: 14px; }
 html.ds-247420 .ds-g3-vbar-s { color: #b5bac1; font-size: var(--fs-micro); }
 html.ds-247420 .vu .ds-g3-vu-av { flex-shrink: 0; }
@@ -1876,6 +1883,7 @@ html.ds-247420 .ds-g3-themes div { flex: none; }
   html.ds-247420 .ds-g3-setm { display: block; width: 100%; margin-bottom: var(--space-3); }
   html.ds-247420 .ds-g3-rolepick, html.ds-247420 .ds-g3-rl { padding: var(--space-3); }
   html.ds-247420 .ds-g3-tiles .ds-g3-vtile { width: 100%; }
+  html.ds-247420 .ds-g3-vctl { gap: var(--space-2); padding-inline: var(--space-2); }
 }
 html.ds-247420 .ds-g3-cta { display: inline-block; background: #5865f2; color: #fff; border-radius: var(--r-0); padding: var(--space-2-5) calc(var(--space-3) + var(--space-hair)); font-weight: 600; cursor: pointer; margin-top: var(--space-2-75); }
 html.ds-247420 .ds-g3-cta:hover { background: #4752c4; }

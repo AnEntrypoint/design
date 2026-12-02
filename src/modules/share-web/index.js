@@ -21,6 +21,6 @@ registerModule({
     id: 'share-web-rail', kind: 'railSection',
     railSection: {
         id: 'share-web-rail', order: 51,
-        mount: ({ s, A }) => { const sw = state(s); return ShareWebRail({ inVoice: sw.inVoice, screen: sw.screen, page: sw.page, onPage: () => A.sharePageOpen(), onScreen: () => A.shareScreenToggle(), onStop: () => A.sharePageStop() }); },
+        mount: ({ s, A }) => { const sw = state(s); return ShareWebRail({ inVoice: sw.inVoice, canShare: s.screenShareSupported !== false, screen: sw.screen, page: sw.page, onPage: () => A.sharePageOpen(), onScreen: () => A.shareScreenToggle(), onStop: () => A.sharePageStop() }); },
     },
 });

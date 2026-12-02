@@ -32,10 +32,10 @@ export function SharePageDialog({ onClose, onStart }) {
             h('p', { class: 'ds-g3-hint' }, 'You control the address while you share. Everyone in this voice room sees it beside the conversation.')));
 }
 
-export function ShareWebRail({ inVoice, screen, page, onPage, onScreen, onStop }) {
+export function ShareWebRail({ inVoice, canShare = true, screen, page, onPage, onScreen, onStop }) {
     if (!inVoice && !screen && !(page && page.mine)) return [];
     return [
         h('a', { key: 'shpagerow', href: '#', class: 'ds-g3-shrow', onclick: (e) => { e.preventDefault(); if (page && page.mine) onStop(); else onPage(); } }, h('span', { class: 'ds-g3-shname' }, page && page.mine ? 'Stop sharing a page' : 'Share a page')),
-        h('a', { key: 'shscreenrow', href: '#', class: 'ds-g3-shrow', onclick: (e) => { e.preventDefault(); onScreen(); } }, h('span', { class: 'ds-g3-shname' }, screen ? 'Stop sharing your screen' : 'Share a screen')),
+        !canShare ? null : h('a', { key: 'shscreenrow', href: '#', class: 'ds-g3-shrow', onclick: (e) => { e.preventDefault(); onScreen(); } }, h('span', { class: 'ds-g3-shname' }, screen ? 'Stop sharing your screen' : 'Share a screen')),
     ].filter(Boolean);
 }
