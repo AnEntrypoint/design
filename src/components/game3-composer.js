@@ -22,7 +22,7 @@ const acOptions = (value, mentions) => {
     return f.length ? { head: 'Members', items: f.map((n) => ({ key: n, label: n, insert: '@' + n })) } : null;
 };
 
-export function Game3Composer({ editing = false, onCancelEdit, mentions = [], typing = null, value = '', placeholder = '', maxLength = 4000, disabled = false, disabledReason, replyTo = null, onCancelReply, onInput, onSend, onKeyDown, onAttach, onEmoji, onStickers, stickersAvailable = false, nope = '', emojiPop = false, onEmojiPick, stickerPop = false, stickerBase = '', stickerTitle = '', onStickerPick, stage = null, onStageSend, onStageCancel, onPasteFiles, key } = {}) {
+export function Game3Composer({ editing = false, onCancelEdit, mentions = [], typing = null, value = '', placeholder = '', maxLength = 4000, disabled = false, disabledReason, replyTo = null, onCancelReply, onInput, onSend, onKeyDown, onAttach, onEmoji, onStickers, stickersAvailable = false, nope = '', emojiPop = false, onEmojiPick, stickerPop = false, stickerBase = '', stickerTitle = '', onStickerPick, stages = [], onStageSend, onStageCancel, onPasteFiles, key } = {}) {
     const count = maxLength && value ? value.length + ' / ' + maxLength : null;
     const submit = (ta) => {
         const v = ta.value;
@@ -45,15 +45,14 @@ export function Game3Composer({ editing = false, onCancelEdit, mentions = [], ty
         stickerPop ? h('div', { key: 'stkpop', class: 'ds-g3-stkpop' },
             h('div', { class: 'ds-g3-stk-h' }, 'Stickers · ' + stickerTitle),
             h('div', { class: 'ds-g3-stkgrid' }, STICKERS.map((x) => h('img', { key: x.id, src: stickerBase + x.id + '.webp', title: x.name, alt: x.name, loading: 'lazy', onclick: () => onStickerPick && onStickerPick(x.id) })))) : null,
-        stage
-            ? h('div', { key: 'pstage', class: 'ds-g3-pstage', role: 'group', 'aria-label': 'file ready to send' },
-                stage.url ? h('img', { src: stage.url, alt: '' }) : null,
-                h('div', { class: 'ds-g3-pstage-i' },
-                    h('b', {}, stage.name || 'pasted file'),
-                    h('span', {}, stage.size + ' · Enter to send · Esc to cancel')),
-                h('button', { type: 'button', class: 'ds-g3-pstage-s', disabled: !!stage.busy, onclick: () => onStageSend && onStageSend() }, stage.busy ? 'Sending\u2026' : 'Send'),
-                h('span', { class: 'ds-g3-pstage-x', role: 'button', tabindex: '0', title: 'remove', 'aria-label': 'remove file', onclick: (e) => { const ta = e.currentTarget.closest('.ds-g3-comp').querySelector('textarea'); if (onStageCancel) onStageCancel(); setTimeout(() => ta && ta.focus(), 0); } }, Icon('x', { size: 14 })))
-            : null,
+        ...stages.map((item, i) => h('div', { key: 'pstage-' + item.id, class: 'ds-g3-pstage' + (item.error ? ' ds-g3-pstage-failed' : ''), role: 'group', 'aria-label': 'file ready to send' },
+            item.url ? h('img', { src: item.url, alt: '' }) : null,
+            h('div', { class: 'ds-g3-pstage-i' },
+                h('b', {}, item.name || 'pasted file'),
+                h('span', {}, item.size + ' \u00b7 ' + (item.error ? 'failed: ' + item.error : item.busy ? (item.percent == null ? 'Sending\u2026' : 'Uploading ' + item.percent + '%') : 'Enter to send \u00b7 Esc to cancel')),
+                item.busy && item.percent != null ? h('progress', { class: 'ds-g3-pstage-p', max: 100, value: item.percent, 'aria-label': 'upload progress for ' + item.name }) : null),
+            i === 0 ? h('button', { type: 'button', class: 'ds-g3-pstage-s', disabled: stages.some((x) => x.busy), onclick: () => onStageSend && onStageSend() }, stages.some((x) => x.busy) ? 'Sending\u2026' : stages.length > 1 ? 'Send ' + stages.length + ' files' : 'Send') : null,
+            h('span', { class: 'ds-g3-pstage-x', role: 'button', tabindex: '0', title: item.busy ? 'cancel upload' : 'remove', 'aria-label': (item.busy ? 'cancel upload of ' : 'remove ') + (item.name || 'file'), onclick: (e) => { const ta = e.currentTarget.closest('.ds-g3-comp').querySelector('textarea'); if (onStageCancel) onStageCancel(item.id); setTimeout(() => ta && ta.focus(), 0); }, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); e.currentTarget.click(); } } }, Icon('x', { size: 18 })))),
         editing
             ? h('div', { key: 'eb', class: 'ds-g3-replybar ds-g3-editbar' },
                 h('span', {}, 'Editing your message. Enter to save, Esc to cancel'),
@@ -68,20 +67,19 @@ export function Game3Composer({ editing = false, onCancelEdit, mentions = [], ty
             onAttach
                 ? h('label', { key: 'plus', class: 'ds-g3-plus', title: 'Attach a file', 'aria-label': 'attach a file' },
                     '+',
-                    h('input', { type: 'file', class: 'ds-g3-file', tabindex: '-1', onchange: (e) => { const f = e.target.files; if (f && f.length) onAttach(f); e.target.value = ''; } }))
+                    h('input', { type: 'file', multiple: true, class: 'ds-g3-file', tabindex: '-1', onchange: (e) => { const f = e.target.files; if (f && f.length) onAttach(f); e.target.value = ''; } }))
                 : null,
             h('textarea', {
                 key: 'ta', rows: 1, maxLength, placeholder, value, disabled: !!disabled, autocomplete: 'off',
                 'aria-label': disabled && disabledReason ? 'message input: ' + disabledReason : 'message input',
                 oninput: (e) => { if (onInput) onInput(e.target.value); },
                 onpaste: onPasteFiles ? (e) => {
-                    const it = Array.from((e.clipboardData && e.clipboardData.items) || []).find((x) => x.kind === 'file');
-                    const f = it && it.getAsFile();
-                    if (f) { e.preventDefault(); onPasteFiles([f]); }
+                    const pasted = Array.from((e.clipboardData && e.clipboardData.items) || []).filter((x) => x.kind === 'file').map((x) => x.getAsFile()).filter(Boolean);
+                    if (pasted.length) { e.preventDefault(); onPasteFiles(pasted); }
                 } : null,
                 onkeydown: (e) => {
-                    if (stage && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (onStageCancel) onStageCancel(); return; }
-                    if (stage && e.key === 'Enter' && !e.shiftKey && !e.target.value.trim()) { e.preventDefault(); if (!stage.busy && onStageSend) onStageSend(); return; }
+                    if (stages.length && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (onStageCancel) onStageCancel(); return; }
+                    if (stages.length && e.key === 'Enter' && !e.shiftKey && !e.target.value.trim()) { e.preventDefault(); if (!stages.some((x) => x.busy) && onStageSend) onStageSend(); return; }
                     if (onKeyDown) onKeyDown(e, e.target);
                     if (e.defaultPrevented) return;
                     if (e.key === 'Tab' && ac && !e.shiftKey) { e.preventDefault(); apply(ac.items[0].insert, e.target.closest('.ds-g3-comp')); return; }

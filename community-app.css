@@ -596,6 +596,8 @@ html.ds-247420 .ds-g3-pstage-i b { color: #f2f3f5; font-size: 14px; white-space:
 html.ds-247420 .ds-g3-pstage-i span { color: #b5bac1; font-size: 12px; }
 html.ds-247420 .ds-g3-pstage-s { border: 0; border-radius: 4px; cursor: pointer; font: inherit; font-weight: 600; background: #5865f2; color: #fff; padding: var(--space-2) var(--space-3); }
 html.ds-247420 .ds-g3-pstage-s:disabled { opacity: .6; }
+html.ds-247420 .ds-g3-pstage-p { inline-size: 100%; block-size: var(--space-1-75); accent-color: var(--accent); }
+html.ds-247420 .ds-g3-pstage-failed .ds-g3-pstage-i span { color: var(--warn, var(--accent)); }
 html.ds-247420 .ds-g3-pstage-x { color: #b5bac1; cursor: pointer; padding: var(--space-1-75) var(--space-2); display: inline-flex; }
 html.ds-247420 .ds-g3-pstage-x:hover { color: #f2f3f5; }
 html.ds-247420[data-g3-theme="light"] .ds-g3-pstage { background: #fff; border-color: #e3e5e8; }

@@ -9,6 +9,7 @@ import { Game3Composer } from '../components/game3-composer.js';
 
 const h = webjsx.createElement;
 const MESSAGE_LIMIT = 4000;
+const MAX_STAGED = 10;
 
 export function createChatView(app, { messages, rail }) {
     const { root, get, A, initial, formatTime, st } = app;
@@ -32,23 +33,40 @@ export function createChatView(app, { messages, rail }) {
         if (e.key === 'Escape' && s.editTarget && A.cancelEdit) { e.preventDefault(); e.stopPropagation(); A.cancelEdit(); }
     };
 
-    const dropStage = () => { if (st.stage && st.stage.url) URL.revokeObjectURL(st.stage.url); st.stage = null; };
+    const sizeLabel = (bytes) => { const kb = Math.max(1, Math.round(bytes / 1024)); return kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB'; };
+    const removeStage = (item) => { if (item.url) URL.revokeObjectURL(item.url); st.stages = st.stages.filter((x) => x !== item); };
     const stageFiles = (files) => {
-        const f = files && files[0];
-        if (!f) return;
-        dropStage();
-        const kb = Math.max(1, Math.round(f.size / 1024));
-        st.stage = { file: f, name: f.name, size: kb > 1024 ? (kb / 1024).toFixed(1) + ' MB' : kb + ' KB', url: f.type.indexOf('image/') === 0 ? URL.createObjectURL(f) : '', busy: false };
+        for (const f of Array.from(files || [])) {
+            if (st.stages.length >= MAX_STAGED) break;
+            st.stageSeq += 1;
+            st.stages = [...st.stages, { id: st.stageSeq, file: f, name: f.name, size: sizeLabel(f.size), url: f.type.indexOf('image/') === 0 ? URL.createObjectURL(f) : '', busy: false, percent: null, error: '' }];
+        }
         render();
     };
     st.stageFiles = stageFiles;
-    st.stageCancel = () => { dropStage(); render(); };
-    const sendStage = () => {
-        const g = st.stage;
-        if (!g || g.busy || !A.attachFiles) return;
-        g.busy = true;
+    st.stageCancel = (id) => {
+        for (const item of st.stages.filter((x) => id == null || x.id === id)) { if (item.abort) item.abort.abort(); removeStage(item); }
         render();
-        Promise.resolve(A.attachFiles([g.file])).then(() => { if (st.stage === g) dropStage(); render(); }, () => { if (st.stage === g) { g.busy = false; render(); } });
+    };
+    const sendStages = async () => {
+        if (!A.attachFiles || st.stages.some((x) => x.busy)) return;
+        const batch = st.stages.slice();
+        for (const item of batch) { item.busy = true; item.error = ''; item.percent = null; }
+        render();
+        for (const item of batch) {
+            if (!st.stages.includes(item)) continue;
+            item.abort = new AbortController();
+            item.percent = 0;
+            render();
+            const onProgress = ({ sent, total }) => { item.percent = total ? Math.floor(sent * 100 / total) : null; render(); };
+            try {
+                await A.attachFiles([item.file], { signal: item.abort.signal, onProgress });
+                removeStage(item);
+            } catch (error) {
+                item.busy = false; item.percent = null; item.abort = null; item.error = (error && error.message) || 'could not send';
+            }
+            render();
+        }
     };
 
     const chatView = (s) => {
@@ -80,9 +98,9 @@ export function createChatView(app, { messages, rail }) {
                 onKeyDown: (e, ta) => composerKey(e, ta, s, ch),
                 onAttach: ((!s.homeMode || s.activeDmPeer) && !s.composerLockedReason && A.attachFiles) ? stageFiles : null,
                 onPasteFiles: ((!s.homeMode || s.activeDmPeer) && !s.composerLockedReason && A.attachFiles) ? stageFiles : null,
-                stage: st.stage || null,
-                onStageSend: sendStage,
-                onStageCancel: () => { dropStage(); render(); },
+                stages: st.stages,
+                onStageSend: sendStages,
+                onStageCancel: (id) => st.stageCancel(id),
                 onEmoji: () => { st.emojisOpen = !st.emojisOpen; st.stickersOpen = false; render(); },
                 emojiPop: st.emojisOpen,
                 onEmojiPick: (em) => { if (A.setInput) A.setInput((s.chatInputValue || '') + em); },
