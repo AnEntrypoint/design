@@ -49,7 +49,9 @@ const cardNodes = (value, on, unfurls = []) => on === false ? [] : [...new Set(S
 
 const embedNodes = (value, on) => on === false ? [] : [...new Set(String(value || '').match(/https?:\/\/[^\s<>"']+\.(?:png|jpe?g|gif|webp)(?:\?[^\s<>"']*)?/gi) || [])].slice(0, 4).map((u, i) => h('img', { key: 'pic' + i, class: 'ds-g3-pic', src: u, loading: 'lazy', onerror: (e) => e.currentTarget.remove() }));
 
-const attachOk = (u) => typeof u === 'string' && (/^https:\/\//.test(u) || (typeof location !== 'undefined' && u.startsWith('blob:' + location.origin + '/')));
+const LOOPBACK_HOST = /^(127\.0\.0\.1|localhost)$/;
+const loopbackOnLoopback = (u) => typeof location !== 'undefined' && LOOPBACK_HOST.test(location.hostname) && /^http:\/\/(127\.0\.0\.1|localhost)[:/]/.test(u);
+const attachOk = (u) => typeof u === 'string' && (/^https:\/\//.test(u) || loopbackOnLoopback(u) || (typeof location !== 'undefined' && u.startsWith('blob:' + location.origin + '/')));
 const attachNodes = (a) => {
     if (!a || !attachOk(a.src)) return a ? [h('span', { key: 'att', class: 'ds-g3-fchip ds-g3-fchip-bad' }, a.name || 'attachment blocked')] : [];
     if (a.kind === 'video' || a.kind === 'audio') return [playerNode(a.src, a.kind === 'video', 'attp'), ...attachNodes({ ...a, kind: 'file' }).map((n) => n)];

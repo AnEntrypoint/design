@@ -45,7 +45,8 @@ export function createMessages(app) {
         return null;
     };
     const attachmentOf = (m) => {
-        if (!m.media || !m.media.attach) return null;
+        if (!m.media || !m.media.url) return null;
+        if (!m.media.attach && String(m.content || '').trim() !== m.media.url) return null;
         const p = mediaPartFor(m);
         return p ? { kind: p.kind, src: p.src, name: p.name || p.alt, size: p.size, label: p.kindLabel } : null;
     };
@@ -197,7 +198,7 @@ export function createMessages(app) {
                 onOpenProfile: () => openProfileFor(app, s, m.userId, username),
                 onMention: A.setInput ? () => A.setInput((s.chatInputValue || '') + '@' + username + ' ') : null,
                 time: m.timestamp ? clockOf(m.timestamp, s.h24) : formatTime(m.timestamp), fullTime: m.timestamp ? fullStamp(m.timestamp, s.h24) : '',
-                continuation: !s.gamePrefCompact && continuation, compact: !!s.gamePrefCompact, previews: s.previews !== false, embeds: s.embeds !== false, text: m.content || '', reactions, mine: isYou, devMode: !!s.devMode, messageId: m.id, userId: m.userId, jumbo: !!s.jumbo && isJumbo(m.content),
+                continuation: !s.gamePrefCompact && continuation, compact: !!s.gamePrefCompact, previews: s.previews !== false, embeds: s.embeds !== false, text: m.media && !m.media.attach && attachmentOf(m) ? '' : m.content || '', reactions, mine: isYou, devMode: !!s.devMode, messageId: m.id, userId: m.userId, jumbo: !!s.jumbo && isJumbo(m.content),
                 onReact: A.reactToMessage ? react : null,
                 onAddReaction: A.reactToMessage ? openPicker : null,
                 onReply: () => A.startReply && A.startReply({ id: m.id, userId: m.userId, username, content: m.content }),
