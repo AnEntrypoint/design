@@ -21,6 +21,10 @@ const replyLine = (reference, A, msgs) => {
     return { name, userId: found ? rt.userId : null, found, id: rt.id || null, text: found ? String(rt.content).replace(/\n/g, ' ') : 'original message was deleted' };
 };
 
+const WINDOW_ROWS = 300;
+const WINDOW_STEP = 100;
+const WINDOW_LEAD = 20;
+
 export function createMessages(app) {
     const { root, get, A, initial, formatTime, st } = app;
     const render = () => app.render();
@@ -45,72 +49,25 @@ export function createMessages(app) {
         const p = mediaPartFor(m);
         return p ? { kind: p.kind, src: p.src, name: p.name || p.alt, size: p.size, label: p.kindLabel } : null;
     };
-    const CODE_FENCE_RE = /^```([a-zA-Z0-9_+-]*)\n([\s\S]*?)\n?```\s*$/;
-    const partsFromMessage = (m) => {
-        const parts = [];
-        const content = m.content || '';
-        const mediaPart = mediaPartFor(m);
-        if (mediaPart) { parts.push(mediaPart); return parts; }
-        const fence = content.match(CODE_FENCE_RE);
-        if (m.type === 'code' || fence) parts.push({ kind: 'code', code: fence ? fence[2] : content, lang: fence ? fence[1] : (m.lang || '') });
-        else if (m.type === 'image') { const src = m.url || m.imageUrl || m.src; if (src) parts.push({ kind: 'image', src, alt: m.alt || '', caption: m.caption }); else if (content) parts.push({ kind: 'md', text: content }); }
-        else if (m.type === 'file') parts.push({ kind: 'file', src: m.url || m.fileUrl || m.src, name: m.name || m.filename || 'attachment', size: m.size });
-        else if (content) parts.push({ kind: 'md', text: content });
-        if (Array.isArray(m.attachments)) for (const a of m.attachments) {
-            if (!a) continue;
-            if (a.type === 'image' && (a.src || a.url)) parts.push({ kind: 'image', src: a.src || a.url, alt: a.alt || '', caption: a.caption });
-            else if ((a.src || a.url) && (a.name || a.filename)) parts.push({ kind: 'file', src: a.src || a.url, name: a.name || a.filename, size: a.size });
-        }
-        if (m.linkPreview && m.linkPreview.href) parts.push({ kind: 'link', ...m.linkPreview });
-        return parts;
-    };
-
-    const mapMessages = (s) => {
-        const chatMsgs = s.messages || [];
-        const selfId = s.userId;
-        return chatMsgs.map((m, i) => {
-            if (m.type === 'system') return { key: m.id || ('sys' + i), who: 'them', name: '', parts: [{ kind: 'md', text: '_' + (m.text || '') + '_' }] };
-            const username = (m.bridgeUser && m.bridgeUser.name) || (A.resolveProfile && A.resolveProfile(m.userId)) || m.username || 'User';
-            const isYou = selfId && String(m.userId) === String(selfId);
-            const reactions = Array.isArray(m.reactions) ? m.reactions.map(r => ({ emoji: r.emoji, count: r.count != null ? r.count : (r.users ? r.users.length : 1), you: !!(r.you || (r.users && selfId && r.users.includes(selfId))) })) : null;
-            const msgActions = [
-                {
-                    label: 'react', title: 'react to ' + username + '\'s message', icon: 'smile',
-                    onClick: (e) => {
-                        if (!A.reactToMessage) return;
-                        const rect = e && e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : null;
-                        if (app.api.emojiPicker) {
-                            app.api.emojiPicker.show(rect ? rect.left : 200, rect ? rect.bottom + 4 : 200, (em) => A.reactToMessage(m.id, m.userId, em));
-                        } else {
-                            A.reactToMessage(m.id, m.userId);
-                        }
-                    },
-                },
-                { label: 'reply', title: 'reply to ' + username, icon: 'corner-up-left', onClick: () => A.startReply && A.startReply({ id: m.id, userId: m.userId, username, content: m.content }) },
-                isYou ? { label: 'delete', title: 'request deletion (relays may not honor it; other clients may have already cached this message)', icon: 'trash', onClick: (e) => A.deleteMessage && A.deleteMessage(m.id, { fast: !!(e && e.shiftKey) }) } : null,
-            ].filter(Boolean);
-            const openReactPicker = (e) => {
-                if (!A.reactToMessage) return;
-                const rect = e && e.currentTarget && e.currentTarget.getBoundingClientRect ? e.currentTarget.getBoundingClientRect() : null;
-                if (app.api.emojiPicker) app.api.emojiPicker.show(rect ? rect.left : 200, rect ? rect.bottom + 4 : 200, (em) => A.reactToMessage(m.id, m.userId, em));
-                else A.reactToMessage(m.id, m.userId);
-            };
-            return { key: m.id || ('m' + i), who: isYou ? 'you' : 'them', flat: true, variant: 'community', authorId: m.userId, ts: m.timestamp, name: username, avatar: game3AvInitial(initial(username), m.userId, m.bridgeUser && m.bridgeUser.picture), avatarColor: game3AvatarBg(username, m.userId, m.bridgeUser && m.bridgeUser.picture), time: formatTime(m.timestamp), parts: partsFromMessage(m), reactions, onToggleReaction: A.reactToMessage ? (emoji) => A.reactToMessage(m.id, m.userId, emoji) : null, onAddReaction: A.reactToMessage ? openReactPicker : null, actions: msgActions, receipt: isYou && m.read ? 'read' : (isYou && m.delivered ? 'delivered' : null) };
-        });
-    };
-
     const escapeRe = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const mentionsMe = (text, name) => !!name && new RegExp('(^|\\s)@' + escapeRe(name) + '(?![\\w.-])', 'i').test(String(text || ''));
-    const clockOf = (ts, h24) => new Date(ts).toLocaleTimeString([], h24 ? { hour: '2-digit', minute: '2-digit', hour12: false } : { hour: 'numeric', minute: '2-digit' });
-    const fullStamp = (ts, h24) => new Date(ts).toLocaleString([], { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: !h24 });
+    const formats = new Map();
+    const formatted = (name, options, ts) => {
+        let f = formats.get(name);
+        if (!f) formats.set(name, f = new Intl.DateTimeFormat([], options));
+        return f.format(ts);
+    };
+    const clockOf = (ts, h24) => formatted(h24 ? 'clock24' : 'clock12', h24 ? { hour: '2-digit', minute: '2-digit', hour12: false } : { hour: 'numeric', minute: '2-digit' }, ts);
+    const fullStamp = (ts, h24) => formatted(h24 ? 'full24' : 'full12', { weekday: 'long', year: 'numeric', month: 'long', day: 'numeric', hour: 'numeric', minute: '2-digit', hour12: !h24 }, ts);
+    const dateOf = (ts) => formatted('date', {}, ts);
     const headStamp = (ts, h24) => {
         const d = new Date(ts);
         const t = clockOf(ts, h24);
         if (d.toDateString() === new Date().toDateString()) return 'Today at ' + t;
         if (d.toDateString() === new Date(Date.now() - 864e5).toDateString()) return 'Yesterday at ' + t;
-        return d.toLocaleDateString() + ' ' + t;
+        return dateOf(d) + ' ' + t;
     };
-    const dayLabel = (ts) => (ts ? new Date(ts).toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' }) : '');
+    const dayLabel = (ts) => (ts ? formatted('day', { month: 'long', day: 'numeric', year: 'numeric' }, ts) : '');
     const withDividers = (s, rows) => {
         if (s.search) return rows;
         const msgs = s.messages || [];
@@ -146,6 +103,46 @@ export function createMessages(app) {
         const fresh = s.newAt ? msgs.filter((m) => m.type !== 'system' && String(m.userId) !== String(selfId) && m.timestamp / 1000 > s.newAt) : [];
         if (!fresh.length || s.chatSearch || s.homeMode) return null;
         return Game3NewBar({ key: 'newbar', count: fresh.length, since: clockOf(s.newAt * 1000, s.h24), onJump: () => { const el = root.querySelector('#newline'); if (el) el.scrollIntoView({ block: 'center' }); }, onRead: A.markChannelRead ? () => A.markChannelRead() : null });
+    };
+    const channelKey = (s) => [s.currentServerId, s.homeMode ? s.activeDmPeer : (s.currentChannel || {}).id].join(':');
+    const stuck = () => { const el = root.querySelector('.chat-thread'); return !el || !el._dsAutoScroll || el._dsAutoScroll.stick; };
+    const windowOf = (s) => {
+        const msgs = s.messages || [];
+        const key = channelKey(s);
+        if (!st.win || st.win.key !== key) st.win = { key, size: WINDOW_ROWS, firstId: null, start: 0, wanted: null };
+        const w = st.win;
+        const atBottom = stuck() && !w.wanted;
+        if (atBottom) w.size = WINDOW_ROWS;
+        let start = Math.max(0, msgs.length - w.size);
+        const anchor = atBottom || !w.firstId ? -1 : msgs.findIndex((m) => m.id === w.firstId);
+        if (anchor >= 0) start = w.start === 0 ? Math.max(0, anchor - WINDOW_STEP) : Math.min(start, anchor);
+        const wanted = w.wanted ? msgs.findIndex((m) => m.id === w.wanted) : -1;
+        if (wanted >= 0) start = Math.min(start, Math.max(0, wanted - WINDOW_LEAD));
+        if (!stuck()) w.wanted = null;
+        w.start = start;
+        w.total = msgs.length;
+        w.firstId = msgs[start] ? msgs[start].id : null;
+        return start ? { ...s, messages: msgs.slice(start), allMessages: msgs, hidden: start } : s;
+    };
+    const expandWindow = () => {
+        const w = st.win;
+        const msgs = get().messages || [];
+        if (!w || !w.start) return false;
+        const start = Math.max(0, w.start - WINDOW_STEP);
+        w.size = msgs.length - start;
+        w.start = start;
+        w.firstId = msgs[start] ? msgs[start].id : null;
+        render();
+        return true;
+    };
+    const ensureVisible = (id) => {
+        const w = st.win;
+        const msgs = get().messages || [];
+        const at = msgs.findIndex((m) => m.id === id);
+        if (!w || at < 0 || at >= w.start) return;
+        w.wanted = id;
+        w.size = Math.max(w.size, msgs.length - Math.max(0, at - WINDOW_LEAD));
+        render();
     };
     const searchRows = (s) => {
         const found = s.search;
@@ -192,14 +189,14 @@ export function createMessages(app) {
                 attachment: attachmentOf(m),
                 key: m.id || ('m' + i), id: m.id ? 'm-' + m.id : null,
                 name: username, initial: game3AvInitial(initial(username), m.userId, m.bridgeUser && m.bridgeUser.picture), avatarColor: game3AvatarBg(username, m.userId, m.bridgeUser && m.bridgeUser.picture),
-                reply: m.replyTo ? replyLine(m.replyTo, A, msgs) : null,
-                onJumpReply: (id) => { const el = id && root.querySelector('#m-' + id); if (el) el.scrollIntoView({ block: 'center' }); },
+                reply: m.replyTo ? replyLine(m.replyTo, A, s.allMessages || msgs) : null,
+                onJumpReply: (id) => { if (!id) return; ensureVisible(id); requestAnimationFrame(() => requestAnimationFrame(() => { const el = root.querySelector('#m-' + id); if (!el) return; el.scrollIntoView({ block: 'center' }); el.dispatchEvent(new CustomEvent('ds-reveal', { bubbles: true })); })); },
                 headTime: m.timestamp ? headStamp(m.timestamp, s.h24) : formatTime(m.timestamp),
                 quick, mention: !isYou && (m.mentionsMe != null ? m.mentionsMe : mentionsMe(m.content, myName)),
                 mentionTexts: m.mentionTexts || [],
                 onOpenProfile: () => openProfileFor(app, s, m.userId, username),
                 onMention: A.setInput ? () => A.setInput((s.chatInputValue || '') + '@' + username + ' ') : null,
-                time: m.timestamp ? new Date(m.timestamp).toLocaleTimeString([], s.h24 ? { hour: '2-digit', minute: '2-digit', hour12: false } : { hour: 'numeric', minute: '2-digit' }) : formatTime(m.timestamp), fullTime: m.timestamp ? fullStamp(m.timestamp, s.h24) : '',
+                time: m.timestamp ? clockOf(m.timestamp, s.h24) : formatTime(m.timestamp), fullTime: m.timestamp ? fullStamp(m.timestamp, s.h24) : '',
                 continuation: !s.gamePrefCompact && continuation, compact: !!s.gamePrefCompact, previews: s.previews !== false, embeds: s.embeds !== false, text: m.content || '', reactions, mine: isYou, devMode: !!s.devMode, messageId: m.id, userId: m.userId, jumbo: !!s.jumbo && isJumbo(m.content),
                 onReact: A.reactToMessage ? react : null,
                 onAddReaction: A.reactToMessage ? openPicker : null,
@@ -228,5 +225,5 @@ export function createMessages(app) {
         return s.chatSearch ? [Game3SearchBar({ key: 'sres', count: msgs.length, query: s.chatSearch, onClear: () => A.setChatSearch && A.setChatSearch('') }), ...all] : all;
     };
 
-    return { mapMessages, withDividers, game3Rows, game3NewBar, mentionNames };
+    return { windowOf, expandWindow, ensureVisible, withDividers, game3Rows, game3NewBar, mentionNames };
 }

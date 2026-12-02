@@ -19,6 +19,7 @@ import { createSurfaces } from './community-app/surfaces.js';
 import { createOverlays, DropAnywhereOverlay } from './community-app/overlays.js';
 import { closeOverlays, createOverlayApi, OVERLAY_OPEN } from './community-app/overlay-state.js';
 import { createKeys } from './community-app/keys.js';
+import { installTouch } from './community-app/touch.js';
 
 const h = webjsx.createElement;
 
@@ -39,7 +40,9 @@ export function mountCommunityApp(root, adapter = {}) {
     const surfaces = createSurfaces(app);
     const overlays = createOverlays(app, { surfaces });
     const keys = createKeys(app, { railOrder: (s) => rail.railOrder(s), closeOverlays: () => closeOverlays(app), overlayOpen: () => !!root.querySelector(OVERLAY_OPEN) });
-    root.addEventListener('ds-load-older', () => { if (A.loadOlder) A.loadOlder(); });
+    root.addEventListener('ds-load-older', () => { if (!messages.expandWindow() && A.loadOlder) A.loadOlder(); });
+    root.addEventListener('ds-show-message', (e) => messages.ensureVisible(e.detail.id));
+    installTouch(app);
     const { chatView } = chat;
     const { voiceView } = voice;
     const { railServersView, railChannelsView } = rail;

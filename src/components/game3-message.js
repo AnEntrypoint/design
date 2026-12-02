@@ -1,3 +1,4 @@
+import { longPress } from './long-press.js';
 import { Game3PollCard } from './game3-poll.js';
 import { Game3EmojiPicker } from './game3-emoji.js';
 import { renderMarkdown } from './game3-markdown.js';
@@ -113,6 +114,7 @@ export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, 
         document.querySelectorAll('.ds-g3-msg.ds-g3-tapped').forEach((x) => { if (x !== row) x.classList.remove('ds-g3-tapped'); });
         row.classList.add('ds-g3-tapped');
     };
+    const hold = longPress(onMore ? () => { if (!moreOpen) onMore(); } : null);
     const txBlock = bodyNodes || (attachment && !text ? [] : [h('div', { key: 'tx', class: 'ds-g3-tx' + (jumbo ? ' ds-g3-jumbo' : '') }, ...spoilerNodes(text, mentionTexts))]);
     const editedMark = edited ? h('div', { key: 'edited', class: 'ds-g3-edited' }, '(edited)') : null;
     const stamp = continuation ? h('span', { key: 'stamp', class: 'ds-g3-stamp', style: 'left:8px', title: fullTime }, time) : null;
@@ -133,7 +135,7 @@ export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, 
         reactionChips, sendLine
     );
     const avatar = continuation ? null : h('div', { key: 'av', class: 'ds-g3-av', role: 'button', tabindex: '0', style: '--ds-g3-av-color:' + avatarColor, onclick: () => onOpenProfile && onOpenProfile() }, initial);
-    if (compact) return h('div', { key, id, class: 'ds-g3-msg ds-g3-ln ds-g3-crow' + (mention ? ' ds-g3-me-mention' : '') + (mine ? ' ds-g3-selfmsg' : ''), ondblclick: onDouble, onclick: onTap },
+    if (compact) return h('div', { key, id, class: 'ds-g3-msg ds-g3-ln ds-g3-crow' + (mention ? ' ds-g3-me-mention' : '') + (mine ? ' ds-g3-selfmsg' : ''), ondblclick: onDouble, onclick: onTap, ...hold },
         h('span', { key: 'ct', class: 'ds-g3-ctime', title: fullTime }, time),
         h('div', { key: 'cb', class: 'ds-g3-col' },
             replyLine,
@@ -144,7 +146,7 @@ export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, 
             ...embedNodes(text, embeds), ...playNodes(text, embeds),
             ...attachNodes(attachment)),
         bar, menu, picker);
-    return h('div', { key, id, class: 'ds-g3-msg ds-g3-ln' + (continuation ? ' ds-g3-cont' : '') + (mention ? ' ds-g3-me-mention' : '') + (mine ? ' ds-g3-selfmsg' : ''), ondblclick: onDouble, onclick: onTap },
+    return h('div', { key, id, class: 'ds-g3-msg ds-g3-ln' + (continuation ? ' ds-g3-cont' : '') + (mention ? ' ds-g3-me-mention' : '') + (mine ? ' ds-g3-selfmsg' : ''), ondblclick: onDouble, onclick: onTap, ...hold },
         stamp,
         avatar,
         body,

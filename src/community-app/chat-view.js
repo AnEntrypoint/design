@@ -15,7 +15,7 @@ const MAX_STAGED = 10;
 export function createChatView(app, { messages, rail }) {
     const { root, get, A, initial, formatTime, st } = app;
     const render = () => app.render();
-    const { mapMessages, withDividers, game3Rows, game3NewBar, mentionNames } = messages;
+    const { windowOf, expandWindow, withDividers, game3Rows, game3NewBar, mentionNames } = messages;
     const { railOrder } = rail;
 
     const composerKey = (e, ta, s, ch) => {
@@ -73,6 +73,7 @@ export function createChatView(app, { messages, rail }) {
     const historyHead = (s, ch) => {
         const hist = s.history;
         const count = (s.messages || []).length;
+        if (s.hidden) return Game3OlderSentinel({ key: 'older', loading: false, onLoad: expandWindow });
         if (hist && hist.loading && !count) return Game3HistoryShimmer({ key: 'shimmer' });
         if (hist && !hist.complete && A.loadOlder) {
             const busy = hist.olderLoading || hist.loading;
@@ -86,6 +87,11 @@ export function createChatView(app, { messages, rail }) {
             ? Game3DmWelcome({ key: 'dmwelcome', name: ch.name || '', initial: initial(ch.name || ''), color: game3AvatarBg(ch.name || '') })
             : s.homeMode || s.search ? null : historyHead(s, ch);
         return h('div', { key: 'threadhead', class: 'ds-g3-threadhead' }, [game3NewBar(s), lead].filter(Boolean));
+    };
+
+    const threadRows = (s, ch) => {
+        const shown = windowOf(s);
+        return [threadHead(shown, ch)].concat(withDividers(shown, game3Rows(shown)));
     };
 
     const chatView = (s) => {
@@ -103,7 +109,7 @@ export function createChatView(app, { messages, rail }) {
         const typingUsers = s.typingUsers || [];
         const typingText = typingUsers.length === 0 ? '' : typingUsers.length === 1 ? typingUsers[0] + ' is typing\u2026' : typingUsers.length === 2 ? typingUsers[0] + ' and ' + typingUsers[1] + ' are typing\u2026' : 'Several people are typing\u2026';
         return Chat({
-            title: ch.name || 'general', sub, locked, emptySub, messages: s.search ? [] : mapMessages(s), rows: [threadHead(s, ch)].concat(withDividers(s, game3Rows(s))), header: null,
+            title: ch.name || 'general', sub, locked, emptySub, messages: s.search ? [] : s.messages || [], rows: threadRows(s, ch), header: null,
             composer: h('div', { class: 'cm-composer-wrap' }, Game3Composer({ nope: s.composerLockedNope ? 'You do not have permission to send messages in this channel.' : '', mentions: mentionNames(s), stickersAvailable: !!s.stickerBase && !s.composerLockedReason, stickerPop: st.stickersOpen && !!s.stickerBase, stickerBase: s.stickerBase || '', stickerTitle: (((s.servers || []).find((sv) => sv.id === s.currentServerId) || {}).name || 'Zellous'), onStickers: s.homeMode ? null : () => { st.stickersOpen = !st.stickersOpen; st.emojisOpen = false; render(); }, onStickerPick: (id) => { st.stickersOpen = false; if (A.send) A.send(stickerText(id)); render(); }, typing: typingText,
                 value: s.chatInputValue || '',
                 placeholder: s.composerLockedReason ? s.composerLockedReason : (s.homeMode ? 'Message @' + (ch.name || 'someone') : 'Message #' + (ch.name || 'general')),
