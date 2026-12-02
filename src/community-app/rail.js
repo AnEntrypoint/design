@@ -34,7 +34,7 @@ export function createRail(app) {
         const servers = s.servers || [];
         if (!servers.length && !A.createOrJoinServer) return null;
         return h('div', { key: 'servers', class: 'ca-rail-servers' },
-            railServerPill({ name: 'home', _home: true }, s),
+            railServerPill({ name: 'home', _home: true, pingCount: s.homeUnread || 0 }, s),
             h('div', { class: 'ca-rail-sep', 'aria-hidden': 'true' }),
             ...servers.map(sv => railServerPill(sv, s)),
             railServerAdd(s), railServerExplore(s));
@@ -186,7 +186,7 @@ export function createRail(app) {
             oncontextmenu: sv._home ? null : (e) => { e.preventDefault(); A.serverContext && A.serverContext(sv.id, e.clientX, e.clientY); },
         }, h('span', { class: 'glyph', 'aria-hidden': 'true' }, sv._home ? Icon('ref-home', { size: 24 }) : (logoUrl(sv) ? serverLogo(logoUrl(sv)) : serverAbbr(sv))),
             h('span', {}, sv.name || sv.id),
-            sv.unreadCount ? h('span', { class: 'count' }, sv.unreadCount > 99 ? '99+' : String(sv.unreadCount)) : null);
+            sv.pingCount ? h('span', { class: 'count', 'aria-label': sv.pingCount + (sv._home ? ' unread direct messages' : ' mentions') }, sv.pingCount > 99 ? '99+' : String(sv.pingCount)) : (sv.unreadCount ? h('span', { class: 'udot', 'aria-label': 'unread messages' }) : null));
     };
 
     const railOrder = (s) => {

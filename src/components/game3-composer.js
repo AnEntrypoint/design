@@ -22,8 +22,8 @@ const acOptions = (value, mentions) => {
     return f.length ? { head: 'Members', items: f.map((n) => ({ key: n, label: n, insert: '@' + n })) } : null;
 };
 
-export function Game3Composer({ mentions = [], typing = null, value = '', placeholder = '', maxLength = 190, disabled = false, disabledReason, replyTo = null, onCancelReply, onInput, onSend, onKeyDown, onAttach, onEmoji, onStickers, stickersAvailable = false, nope = '', emojiPop = false, onEmojiPick, stickerPop = false, stickerBase = '', stickerTitle = '', onStickerPick, stage = null, onStageSend, onStageCancel, onPasteFiles, key } = {}) {
-    const count = maxLength && value && value.length > 150 ? String(maxLength - value.length) : null;
+export function Game3Composer({ mentions = [], typing = null, value = '', placeholder = '', maxLength = 4000, disabled = false, disabledReason, replyTo = null, onCancelReply, onInput, onSend, onKeyDown, onAttach, onEmoji, onStickers, stickersAvailable = false, nope = '', emojiPop = false, onEmojiPick, stickerPop = false, stickerBase = '', stickerTitle = '', onStickerPick, stage = null, onStageSend, onStageCancel, onPasteFiles, key } = {}) {
+    const count = maxLength && value ? value.length + ' / ' + maxLength : null;
     const submit = (ta) => {
         const v = ta.value;
         if (!v.trim()) return;
@@ -86,7 +86,7 @@ export function Game3Composer({ mentions = [], typing = null, value = '', placeh
                     }
                 },
             }),
-            h('span', { key: 'cc', class: 'ds-g3-cc', 'aria-live': 'off' }, count || null),
+            h('span', { key: 'cc', class: 'ds-g3-cc' + (count && value.length > maxLength * 0.9 ? ' near' : ''), 'aria-live': 'off' }, count || null),
             onStickers ? h('span', { key: 'st', class: 'ds-g3-compbtn' + (stickersAvailable ? '' : ' is-unavailable'), role: 'button', tabindex: stickersAvailable ? '0' : '-1', 'aria-disabled': stickersAvailable ? 'false' : 'true', title: stickersAvailable ? 'Stickers' : 'No sticker catalogue is available yet', onclick: stickersAvailable && onStickers ? (e) => onStickers(e) : null }, Icon('ref-sticker', { size: 22 })) : null,
             h('span', { key: 'em', class: 'ds-g3-compbtn' + (emojiPop ? ' on' : ''), role: 'button', tabindex: '0', title: 'Emoji', onclick: (e) => onEmoji && onEmoji(e) }, Icon('ref-emoji', { size: 24 }))
         ),

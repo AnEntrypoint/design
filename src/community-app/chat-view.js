@@ -8,6 +8,7 @@ import { stickerText } from '../game3-data.js';
 import { Game3Composer } from '../components/game3-composer.js';
 
 const h = webjsx.createElement;
+const MESSAGE_LIMIT = 4000;
 
 export function createChatView(app, { messages, rail }) {
     const { root, get, A, initial, formatTime, st } = app;
@@ -72,7 +73,7 @@ export function createChatView(app, { messages, rail }) {
                 onCancelReply: () => A.startReply && A.startReply(null),
                 onInput: (v) => A.setInput && A.setInput(v),
                 onSend: (v) => { const t = (v || '').trim(); if (t) A.send && A.send(t, rt ? { replyTo: rt } : undefined); },
-                maxLength: 190,
+                maxLength: MESSAGE_LIMIT,
                 onKeyDown: (e, ta) => composerKey(e, ta, s, ch),
                 onAttach: ((!s.homeMode || s.activeDmPeer) && !s.composerLockedReason && A.attachFiles) ? stageFiles : null,
                 onPasteFiles: ((!s.homeMode || s.activeDmPeer) && !s.composerLockedReason && A.attachFiles) ? stageFiles : null,

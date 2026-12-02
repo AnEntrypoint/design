@@ -9,6 +9,7 @@ const COPY = {
     sbsounds: ['Hear the soundboard', 'off: other people\'s clips are silenced for you while they play (their voice too); the volume is in Settings, Soundboard'],
     sound: ['Message sounds', 'a soft ping when someone posts where you can hear it'],
     mentionsonly: ['Only ping for mentions', 'stay quiet unless someone @s you or says an alert word'],
+    desktop: ['Desktop notifications', 'mentions, direct messages and alert words while this tab is in the background'],
     motion: ['Reduced motion', 'stops animations: typing dots, the radio bars, flashes'],
     ulinks: ['Always underline links', 'easier to tell links from text'],
     rolecolors: ['Show role colours on names', 'off: every name in the chat is plain'],
@@ -26,7 +27,7 @@ const COPY = {
 const GROUPS = {
     access: ['motion', 'ulinks', 'rolecolors'],
     voice: ['vcsounds', 'sbsounds'],
-    notif: ['sound', 'mentionsonly'],
+    notif: ['desktop', 'sound', 'mentionsonly'],
     media: ['previews', 'embeds', 'jumbo', 'spoilers'],
     lang: ['h24'],
     adv: ['devmode', 'devevents', 'devinspect', 'devtraffic'],

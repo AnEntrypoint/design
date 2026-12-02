@@ -15,7 +15,11 @@ export function makeThreadAutoScroll(getCount, onUpdate) {
         }
         const state = { getCount, onUpdate: onUpdate || null, stick: true, pending: 0, last: Number(getCount()) || 0 };
         el._dsAutoScroll = state;
-        const notify = () => { if (state.onUpdate) state.onUpdate(state); };
+        let told = true;
+        const notify = () => {
+            if (state.stick !== told) { told = state.stick; el.dispatchEvent(new CustomEvent('ds-thread-stick', { bubbles: true, detail: { stick: state.stick } })); }
+            if (state.onUpdate) state.onUpdate(state);
+        };
         const toBottom = () => { el.scrollTop = el.scrollHeight; };
         state.toBottom = toBottom;
         const onScroll = () => {
