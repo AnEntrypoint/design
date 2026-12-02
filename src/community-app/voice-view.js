@@ -38,7 +38,12 @@ export function createVoiceView(app, { rail }) {
                 voiceName: (joined && s.voiceChannelName) || (s.currentChannel && s.currentChannel.name) || '',
                 soundToast: s.soundPlay || null,
                 radioOn: !!s.voiceRadioOn, radioName: s.voiceRadioName || '',
-                onRadio: A.toggleRadio && s.radioManage && s.radioManage.canAdmin ? () => A.toggleRadio() : null,
+                onRadio: A.toggleRadio && s.radioManage && s.radioManage.canAdmin ? () => {
+                    const station = s.radioManage.channels.find((c) => c.channel === s.voiceChannelName);
+                    if (s.voiceRadioOn || (station && station.url) || !A.openGamePrefs) { A.toggleRadio(); return; }
+                    if (A.setGamePrefTab) A.setGamePrefTab('radio');
+                    A.openGamePrefs();
+                } : null,
                 soundWait: s.soundWait || null,
                 onSound: (id) => { if (A.playSound) A.playSound(id); render(); },
             }),
