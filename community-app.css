@@ -1448,7 +1448,7 @@ html.ds-247420 .ca-right-body .chat { padding-bottom: 0; }
 
 html.ds-247420 .ca-right-body .ds-g3-comp { flex: 1 1 auto; min-width: 0; box-sizing: border-box; }
 html.ds-247420 .ca-right-body { color: #dbdee1; }
-html.ds-247420 .ds-g3-set { position: fixed; inset: 0; display: flex; z-index: var(--z-modal); background: #313338; }
+html.ds-247420 .ds-g3-set { position: fixed; inset: 0; display: flex; z-index: var(--z-modal); background: #313338; color: #dbdee1; }
 html.ds-247420 .ds-g3-set-nav { box-sizing: content-box; width: min(38%, 300px); background: #2b2d31; display: flex; justify-content: flex-end; padding: 60px 6px 60px 20px; }
 html.ds-247420 .ds-g3-set-nav > div { width: 192px; }
 html.ds-247420 .ds-g3-set-nav h5 { font-size: 12px; color: #949ba4; text-transform: uppercase; margin: 0 10px 6px; font-weight: 700; }
@@ -1998,8 +1998,7 @@ html.ds-247420 .ds-g3-nickwarn { font-size: var(--fs-xs); margin-top: var(--spac
 html.ds-247420 .ds-g3-seen { color: #949ba4; }
 html.ds-247420 select.ds-g3-setm { height: 40px; box-sizing: border-box; }
 @media (max-width: 640px) { html.ds-247420 select.ds-g3-setm { width: calc(100% - 52px); } }
-html.ds-247420[data-g3-theme="light"] :is(.ds-g3-when, .ds-g3-syswhen, .ds-g3-stamp, .ds-g3-day, .ds-g3-day span, .ds-g3-systx, .ds-g3-welcome p, .ds-g3-mcat, .ds-g3-msub, .ds-g3-mes, .ds-g3-nmtxt, .ds-g3-rep, .ds-g3-rep span, .ds-g3-ctime, .ds-g3-hint, .ds-g3-edited, .ds-g3-sendst, .ds-g3-rail-lv, .ds-g3-tgl-sub, .ds-g3-pc-user, .ds-g3-pc-hint) { color: #4e5058; }
-html.ds-247420[data-g3-theme="light"] .ca-rail-channels :is(.group > span, .vu, a, .shead) { color: #4e5058; }
+html.ds-247420[data-g3-theme="light"] :is(.ds-g3-when, .ds-g3-syswhen, .ds-g3-stamp, .ds-g3-day, .ds-g3-day span, .ds-g3-systx, .ds-g3-welcome p, .ds-g3-mcat, .ds-g3-msub, .ds-g3-mes, .ds-g3-nmtxt, .ds-g3-rep, .ds-g3-rep span, .ds-g3-ctime, .ds-g3-hint, .ds-g3-edited, .ds-g3-sendst, .ds-g3-rail-lv):not(.ds-g3-set *, .ds-g3-pcard *, .ds-g3-evm *) { color: #4e5058; }html.ds-247420[data-g3-theme="light"] .ca-rail-channels :is(.group > span, .vu, a, .shead) { color: #4e5058; }
 html.ds-247420[data-g3-theme="light"] .ca-rail-channels a.active { color: #060607; }
 html.ds-247420[data-g3-theme="light"] :is(.ds-g3-systx b, .ds-g3-rep b, .ds-g3-welcome p b) { color: #060607; }
 html.ds-247420[data-g3-theme="light"] .ds-g3-tx .ds-g3-mention, html.ds-247420[data-g3-theme="light"] .ds-g3-rx span.ds-g3-mine { color: #4752c4; }
