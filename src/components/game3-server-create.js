@@ -12,7 +12,7 @@ const pickColour = (e) => {
     e.currentTarget.classList.add('on');
 };
 
-export function Game3ServerCreate({ homeName = '', userName = 'You', colors = SERVER_CREATE_COLORS, onCreate, onClose, onDiscover } = {}) {
+export function Game3ServerCreate({ homeName = '', userName = 'You', colors = SERVER_CREATE_COLORS, onCreate, onClose, onDiscover, onJoinById } = {}) {
     const close = () => { if (onClose) onClose(); };
     const submit = (e) => {
         const form = e.currentTarget.closest('.ds-g3-sform');
@@ -51,5 +51,6 @@ export function Game3ServerCreate({ homeName = '', userName = 'You', colors = SE
                     onkeydown: (e) => { if (e.key === 'Enter') submit(e); },
                 }),
                 h('div', { class: 'ds-g3-evb ds-g3-evb-on ds-g3-evb-big', role: 'button', tabindex: '0', onclick: submit }, 'Create'),
-                h('div', { class: 'ds-g3-evb ds-g3-evb-big ds-g3-evb-link', role: 'button', tabindex: '0', onclick: onDiscover || null }, 'or join one: 🧭 Discover'))));
+                h('div', { class: 'ds-g3-evb ds-g3-evb-big ds-g3-evb-link', role: 'button', tabindex: '0', onclick: onDiscover || null }, 'or join one: 🧭 Discover'),
+                onJoinById ? h('button', { key: 'byid', type: 'button', class: 'ds-g3-evb ds-g3-evb-big ds-g3-evb-link', onclick: onJoinById }, 'or paste an invite link or server ID') : null)));
 }

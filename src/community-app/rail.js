@@ -52,6 +52,7 @@ export function createRail(app) {
         if (s.serverSettings && A.openServerSettings) out.push({ label: 'Server Settings', icon: 'ref-gear', onClick: () => A.openServerSettings() });
         else if (s.discovery && s.canManage && s.currentServerId && A.openGamePrefs) out.push({ label: 'Server Settings', icon: 'ref-gear', onClick: () => { if (A.setGamePrefTab) A.setGamePrefTab('discovery'); A.openGamePrefs(); } });
         if (owner && A.createChannel) out.push({ label: 'Create Channel', icon: 'ref-plus', onClick: () => A.createChannel('text') });
+        if (owner && A.createCategory) out.push({ label: 'Create Category', icon: 'ref-plus', onClick: () => A.createCategory() });
         if (out.length) out.push({ divider: true });
         const curServer = (s.servers || []).find((x) => x.id === s.currentServerId) || {};
         const inviteItem = A.inviteToServer && s.currentServerId ? { label: 'Invite People', icon: 'ref-invite', color: '#949cf7', onClick: () => A.inviteToServer() } : null;
@@ -90,14 +91,19 @@ export function createRail(app) {
         const ids = new Set(cats.map((k) => bareId(k.id)));
         const byPos = (a, b) => (a.position || 0) - (b.position || 0);
         const chans = underParents([...(s.channels || [])].filter((c) => c.type !== 'category' && (c.categoryId || !ids.has(bareId(c.id)))).sort(byPos));
-        const groups = [...cats].sort(byPos).map((cat) => ({ cat, list: chans.filter((c) => c.categoryId != null && bareId(c.categoryId) === bareId(cat.id)) })).filter((g) => g.list.length);
+        const groups = [...cats].sort(byPos).map((cat) => ({ cat, list: chans.filter((c) => c.categoryId != null && bareId(c.categoryId) === bareId(cat.id)) })).filter((g) => g.list.length || s.canManage);
         const loose = chans.filter((c) => !groups.some((g) => g.list.includes(c)));
         return { groups, loose };
+    };
+    const categoryMenu = (s, id) => {
+        if (!s.canManage || !A.categoryContext) return {};
+        const open = (x, y) => { const el = root.querySelector('.cat-header[data-category="' + CSS.escape(String(id)) + '"]'); const r = el && el.getBoundingClientRect(); if (r) A.categoryContext(id, x || r.left + 16, y || r.bottom); };
+        return { ...longPress(() => open()), oncontextmenu: (e) => { e.preventDefault(); if (!window.matchMedia('(hover: none)').matches) open(e.clientX, e.clientY); } };
     };
     const railCategory = (s, g, cur) => {
         const key = s.currentServerId + ':' + g.cat.id;
         const closed = collapsedCats.has(key);
-        const head = h('div', { key: 'cat' + g.cat.id, class: 'group group-header cat-header' + (closed ? ' collapsed' : ''), role: 'button', tabindex: '0', 'aria-expanded': closed ? 'false' : 'true', 'data-category': String(g.cat.id), onclick: () => toggleCat(key), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCat(key); } } },
+        const head = h('div', { key: 'cat' + g.cat.id, class: 'group group-header cat-header' + (closed ? ' collapsed' : ''), role: 'button', tabindex: '0', 'aria-expanded': closed ? 'false' : 'true', 'data-category': String(g.cat.id), onclick: () => toggleCat(key), ...categoryMenu(s, g.cat.id), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); toggleCat(key); } } },
             h('span', {}, Icon('chevron-down-fill', { size: 12 }), String(g.cat.name || g.cat.id)));
         const shown = closed ? g.list.filter((c) => c.id === cur.id) : g.list;
         return [head, ...shown.flatMap((c) => { const v = groupOf(c) === 'voice'; return [railPill(c, cur, v, s), ...vuRowsFor(c, v, s)]; })];
@@ -154,8 +160,9 @@ export function createRail(app) {
             h('div', { class: 'shead ds-g3-findbtn', role: 'button', tabindex: '0', onclick: () => { st.switcher = { open: true, q: '' }; render(); setTimeout(() => { const i = root.querySelector('.ds-g3-swin'); if (i) i.focus(); }, 0); } }, h('span', {}, 'Find or start a conversation')),
             h('div', { class: 'chans' },
                 h('a', { href: '#', class: s.activeDmPeer ? '' : 'active', onclick: (e) => { e.preventDefault(); A.selectDm && A.selectDm(null); if (A.closeMobileMenu) A.closeMobileMenu(); } }, h('span', { class: 'glyph', 'aria-hidden': 'true' }, Icon('ref-members', { size: 20 })), h('span', {}, 'People here')),
+                A.newDm ? h('a', { key: 'newdm', href: '#', class: 'ds-g3-newdm', onclick: (e) => { e.preventDefault(); if (A.closeMobileMenu) A.closeMobileMenu(); A.newDm(); } }, h('span', { class: 'glyph', 'aria-hidden': 'true' }, Icon('ref-plus', { size: 20 })), h('span', {}, 'New message')) : null,
                 h('div', { class: 'ds-g3-dmcat' }, 'Direct Messages'),
-                ...(items.length ? items : [h('div', { class: 'ds-g3-dmempty', role: 'status' }, 'no DMs yet. Use Find or start a conversation.')])),
+                ...(items.length ? items : [h('div', { class: 'ds-g3-dmempty', role: 'status' }, 'no DMs yet. Use New message, or Find or start a conversation.')])),
             ...bottom.filter(Boolean));
     };
 
