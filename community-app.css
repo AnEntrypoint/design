@@ -600,6 +600,11 @@ html.ds-247420.zellous-text-130 :is(.ds-g3-msg, .ds-g3-sys, .ds-g3-comp, .ca-rai
 html.ds-247420.zellous-contrast :is(.ds-g3-when, .ds-g3-stamp, .ds-g3-ctime, .ds-g3-hint, .ds-g3-pc-user, .ds-g3-pc-hint, .ds-g3-tgl-sub) { color: #dbdee1; }
 html.ds-247420.zellous-contrast[data-g3-theme="light"] :is(.ds-g3-when, .ds-g3-stamp, .ds-g3-ctime, .ds-g3-hint, .ds-g3-pc-user, .ds-g3-pc-hint, .ds-g3-tgl-sub) { color: #313338; }
 html.ds-247420.zellous-contrast :is(.ds-g3-comp textarea, .ds-g3-comp input, .ds-g3-fi, .ds-g3-pcard, .ds-g3-men) { outline: 1px solid #80848e; }
+html.ds-247420 button.ds-g3-fr-btn { border: 0; font: inherit; font-size: var(--fs-xs); font-weight: 700; cursor: pointer; }
+html.ds-247420 button.ds-g3-fr-btn.ds-g3-evb-ghost { color: #b5bac1; }
+html.ds-247420 .ds-g3-fr-server { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; }
+html.ds-247420 .ds-g3-fr-about { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
+html.ds-247420 .ds-g3-fr-about span, html.ds-247420 .ds-g3-fr-joined { font-size: var(--fs-xs); color: #949ba4; }
 html.ds-247420 .ds-g3-video { display: block; max-width: min(400px, 100%); max-height: 300px; margin-top: var(--space-1); border-radius: var(--r-1); background: #000; }
 html.ds-247420 .ds-g3-audio { display: block; width: min(360px, 100%); margin-top: var(--space-1); }
 html.ds-247420 .ds-g3-pc-npub { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; }

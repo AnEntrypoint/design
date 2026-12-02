@@ -112,6 +112,18 @@ const stepBody = (key, a, acts) => {
     return null;
 };
 
+export function setupStep(key, account, acts, onRender) {
+    setupUi.rerender = onRender || null;
+    return stepBody(key, account, acts);
+}
+
+export function saveDraftName(account, acts) {
+    const next = setupUi.draft.name;
+    if (next === undefined) return;
+    delete setupUi.draft.name;
+    if (next !== ((account.pub || {}).name || '')) acts.accountRename(next);
+}
+
 export function Game3SetupPanel({ account, setup, acts, onRender, onClose } = {}) {
     setupUi.rerender = onRender || null;
     if (!setupUi.open && setup.focus) setupUi.open = setup.focus;

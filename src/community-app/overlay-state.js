@@ -10,6 +10,7 @@ export function closeOverlays(app) {
     const open = get() || {};
     if (open.gameSurface && A.closeSurface) A.closeSurface();
     if (open.account && open.account.setup && open.account.setup.open && A.setupClose) A.setupClose();
+    if (open.firstRunStep && A.firstRunClose) A.firstRunClose();
     if (open.gameServerCreateOpen && A.closeServerCreate) A.closeServerCreate();
     if (open.serverDelete && A.closeServerDelete) A.closeServerDelete();
     if (open.serverSettingsOpen && A.closeServerSettings) A.closeServerSettings();

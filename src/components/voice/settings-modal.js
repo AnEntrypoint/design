@@ -28,7 +28,7 @@ function sliderRow({ icon, label, min, max, step, value, format, onInput, ariaLa
     });
 }
 
-function micTestControl(test, onTest, onLoopback) {
+export function micTestControl(test, onTest, onLoopback) {
     return h('div', { class: 'vx-mictest' },
         h('button', { key: 'run', type: 'button', class: 'vx-btn' + (test ? ' vx-btn-primary' : ''), 'aria-pressed': test ? 'true' : 'false', onclick: () => onTest(!test) }, test ? 'Stop test' : 'Test microphone'),
         h('meter', { key: 'level', class: 'vx-mictest-level', min: '0', max: '100', low: '25', high: '90', optimum: '60', 'data-mic-level': '1', 'aria-label': 'microphone level' }),
