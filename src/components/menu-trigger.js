@@ -4,7 +4,9 @@ const anchorOf = (el) => { const r = el.getBoundingClientRect(); return [r.left 
 
 export const menuPoint = (e, el = e.currentTarget) => (e.clientX || e.clientY ? [e.clientX, e.clientY] : anchorOf(el));
 
-export const fromTouchHold = (e) => !!(e.clientX || e.clientY) && window.matchMedia('(hover: none)').matches;
+const byTouch = (e) => (e.pointerType ? e.pointerType !== 'mouse' : window.matchMedia('(hover: none)').matches);
+
+export const fromTouchHold = (e) => !!(e.clientX || e.clientY) && byTouch(e);
 
 export function menuTrigger(open) {
     if (!open) return {};
