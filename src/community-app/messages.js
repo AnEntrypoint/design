@@ -118,7 +118,7 @@ export function createMessages(app) {
         return rows.flatMap((r, i) => {
             const d = dayLabel(msgs[i] && msgs[i].timestamp);
             const out = [];
-            if (d && d !== prev) { out.push(Game3DayDivider({ key: 'day' + i, label: d })); prev = d; }
+            if (d && d !== prev) { out.push(Game3DayDivider({ key: 'day-' + d, label: d })); prev = d; }
             out.push(r);
             return out;
         });
