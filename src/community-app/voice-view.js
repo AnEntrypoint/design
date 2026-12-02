@@ -14,8 +14,13 @@ export function createVoiceView(app, { rail }) {
     const voiceView = (s) => {
         const participants = s.voiceParticipants || [];
         const textChannel = railOrder(s).find(c => groupOf(c) === 'text');
+        const joined = !!s.voiceConnected || participants.length > 0;
         return h('div', { class: 'vx-view' },
             Game3VoiceView({
+                joined,
+                activated: !!s.voiceActivated,
+                connecting: !joined && !!s.voiceConnectionState && !['connected', 'disconnected'].includes(s.voiceConnectionState),
+                onJoin: () => A.switchChannel && A.switchChannel(s.currentChannel),
                 participants: withGuests(participants.map((p, i) => ({ key: p.key, id: p.identity || p.id || String(i), name: p.name || p.identity || 'user', speaking: !!p.speaking, muted: !!p.muted, videoKey: p.videoKey || null, isLocal: !!p.isLocal, pubkey: p.pubkey || null, volume: p.volume, localMuted: !!p.localMuted, link: p.link || null })), s, voiceChannelOf(s)),
                 peerOpen: st.peerFor,
                 onPeerToggle: A.voicePeerVolume ? (id) => { st.peerFor = st.peerFor === id ? null : id; render(); } : null,
@@ -30,12 +35,12 @@ export function createVoiceView(app, { rail }) {
                 onMic: () => A.toggleMic && A.toggleMic(),
                 onLeave: () => A.leaveVoice && A.leaveVoice(),
                 sounds: s.soundboard || [],
-                voiceName: s.voiceChannelName || (s.currentChannel && s.currentChannel.name) || '',
-                soundToast: st.soundToast || s.soundPlay || null,
+                voiceName: (joined && s.voiceChannelName) || (s.currentChannel && s.currentChannel.name) || '',
+                soundToast: s.soundPlay || null,
                 radioOn: !!s.voiceRadioOn, radioName: s.voiceRadioName || '',
-                onRadio: () => A.toggleRadio && A.toggleRadio(),
+                onRadio: A.toggleRadio && s.radioManage && s.radioManage.canAdmin ? () => A.toggleRadio() : null,
                 soundWait: s.soundWait || null,
-                onSound: (id) => { const snd = (s.soundboard || []).find((x) => x.id === id); if (snd && !s.soundWait) { st.soundToast = { e: snd.e, name: snd.name, who: 'You' }; setTimeout(() => { st.soundToast = null; render(); }, 3000); } if (A.playSound) A.playSound(id); render(); },
+                onSound: (id) => { if (A.playSound) A.playSound(id); render(); },
             }),
         );
     };

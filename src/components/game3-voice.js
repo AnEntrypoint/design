@@ -5,7 +5,14 @@ import { Game3LinkBars, Game3PeerButton, Game3PeerControls } from './game3-voice
 
 const h = webjsx.createElement;
 
-export function Game3VoiceView({ peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, textName = 'general', onText, onMic, onCamera, onOpenProfile, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
+const micHint = (muted, activated) => {
+    if (!muted) return 'Your mic is open';
+    if (activated) return 'Voice activation is on, just talk';
+    const touch = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(hover: none)').matches;
+    return touch ? 'You are muted, tap the mic to talk' : 'You are muted. Hold Space to talk, or press the mic to stay open';
+};
+
+export function Game3VoiceView({ activated = false, joined = true, connecting = false, onJoin, peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, textName = 'general', onText, onMic, onCamera, onOpenProfile, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
     const tiles = participants.map((p, i) => {
         const initial = String(p.name || '?').trim().slice(0, 1).toUpperCase();
         const guest = p.via === 'discord';
@@ -30,6 +37,11 @@ export function Game3VoiceView({ peerOpen = null, onPeerToggle, onPeerVolume, on
             guest ? h('span', { class: 'ds-g3-vvia' }, 'via Discord') : null,
             p.muted ? h('span', { class: 'ds-g3-vmo', 'aria-label': 'muted' }, Icon('g3-micoff', { size: 16 })) : null);
     });
+    if (!joined) return h('div', { class: 'ds-g3-voice ds-g3-voice-out' },
+        h('p', { key: 'out', class: 'ds-g3-voice-note', role: 'status' }, connecting ? 'Connecting to ' + voiceName + '…' : 'You are not connected to ' + voiceName + '.'),
+        h('div', { key: 'outctl', class: 'ds-g3-vctl' },
+            connecting ? null : h('button', { key: 'join', type: 'button', class: 'ds-g3-vchat ds-g3-vjoin', onclick: onJoin }, 'Join voice'),
+            h('button', { key: 'text', type: 'button', class: 'ds-g3-vchat', onclick: onText }, '💬 #' + textName)));
     return h('div', { class: 'ds-g3-voice' },
         soundToast ? h('div', { key: 'vt', class: 'ds-g3-vtoast', role: 'status' }, soundToast.e + ' ' + soundToast.who + ' played ', h('b', {}, soundToast.name)) : null,
         h('button', { key: 'vcam', type: 'button', class: 'ds-g3-vcbtn ds-g3-vcam' + (camera ? ' on' : ''), title: camera ? 'Turn camera off' : 'Turn camera on', 'aria-label': camera ? 'turn camera off' : 'turn camera on', 'aria-pressed': camera ? 'true' : 'false', onclick: onCamera },
@@ -39,11 +51,11 @@ export function Game3VoiceView({ peerOpen = null, onPeerToggle, onPeerVolume, on
         h('div', { key: 'sbwait', class: 'ds-g3-sbwait', role: 'status', 'aria-live': 'polite' }, soundWait ? [soundWait.reason === 'busy' ? 'room is busy, next sound in ' : 'sound cooldown, ready in ', h('span', { key: 'n', 'aria-hidden': 'true' }, String(soundWait.sec)), ' s'] : ''),
         radioOn ? h('div', { key: 'radio-on', class: 'ds-g3-radio-on', role: 'status' }, '📻 ' + (radioName || 'radio') + ' is playing in ' + voiceName + ' ', h('span', { class: 'ds-g3-eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'))) : null,
         h('div', { class: 'ds-g3-vctl' },
-            h('div', { class: 'ds-g3-vchat' + (radioOn ? ' lit' : ''), role: 'button', tabindex: '0', 'aria-pressed': radioOn ? 'true' : 'false', onclick: onRadio, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRadio && onRadio(); } } }, '📻 ' + (radioOn ? 'Stop radio' : 'Start radio')),
+            !onRadio ? null : h('div', { class: 'ds-g3-vchat' + (radioOn ? ' lit' : ''), role: 'button', tabindex: '0', 'aria-pressed': radioOn ? 'true' : 'false', onclick: onRadio, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRadio && onRadio(); } } }, '📻 ' + (radioOn ? 'Stop radio' : 'Start radio')),
             h('div', { class: 'ds-g3-vchat', role: 'button', tabindex: '0', onclick: onText }, '💬 #' + textName),
             h('button', { type: 'button', class: 'ds-g3-vcbtn' + (micMuted ? ' off' : ''), title: micMuted ? 'Unmute' : 'Mute', 'aria-label': micMuted ? 'unmute microphone' : 'mute microphone', 'aria-pressed': micMuted ? 'true' : 'false', onclick: onMic },
                 Icon(micMuted ? 'ref-micoff' : 'ref-mic', { size: 26 })),
             h('button', { type: 'button', class: 'ds-g3-vcbtn ds-g3-vhang', title: 'Disconnect', 'aria-label': 'disconnect from voice', onclick: onLeave },
                 Icon('ref-hangup', { size: 26 }))),
-        h('div', { key: 'vtip', class: 'ds-g3-vtip' }, 'your mic is in the controls below · only people in ' + voiceName + ' hear you · the soundboard plays for everyone in here'));
+        h('div', { key: 'vtip', class: 'ds-g3-vtip' }, micHint(micMuted, activated) + ' · only people in ' + voiceName + ' hear you · the soundboard plays for everyone in here'));
 }
