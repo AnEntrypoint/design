@@ -6335,180 +6335,37 @@
       "description": ""
     },
     {
-      "name": "VoiceSettingsModal",
+      "name": "VoiceSettingsPage",
       "file": "components/voice.js",
       "kind": "component",
       "props": [
         {
-          "name": "open",
-          "default": "false",
-          "alias": null
-        },
-        {
-          "name": "hubLine",
-          "default": "''",
-          "alias": null
-        },
-        {
-          "name": "mode",
-          "default": "'ptt'",
-          "alias": null
-        },
-        {
-          "name": "inputId",
-          "default": null,
-          "alias": null
-        },
-        {
-          "name": "outputId",
-          "default": null,
-          "alias": null
-        },
-        {
-          "name": "inputDevices",
-          "default": "[]",
-          "alias": null
-        },
-        {
-          "name": "outputDevices",
-          "default": "[]",
-          "alias": null
-        },
-        {
-          "name": "vadThreshold",
-          "default": "0.5",
-          "alias": null
-        },
-        {
-          "name": "rnnoise",
-          "default": "false",
-          "alias": null
-        },
-        {
-          "name": "autoGain",
-          "default": "false",
-          "alias": null
-        },
-        {
-          "name": "forceTurn",
-          "default": "false",
-          "alias": null
-        },
-        {
-          "name": "bitrate",
-          "default": "64",
-          "alias": null
-        },
-        {
-          "name": "volume",
-          "default": null,
-          "alias": null
-        },
-        {
-          "name": "vadProfile",
-          "default": null,
-          "alias": null
-        },
-        {
-          "name": "vadProfiles",
-          "default": "[]",
-          "alias": null
-        },
-        {
-          "name": "onVadProfile",
-          "default": null,
-          "alias": null
-        },
-        {
-          "name": "onAdvanced",
-          "default": null,
-          "alias": null
-        },
-        {
-          "name": "onChange",
-          "default": null,
-          "alias": null
-        },
-        {
-          "name": "onSave",
-          "default": null,
-          "alias": null
-        },
-        {
-          "name": "onCancel",
-          "default": null,
-          "alias": null
-        },
-        {
-          "name": "onClose",
-          "default": null,
-          "alias": null
-        }
-      ],
-      "description": ""
-    },
-    {
-      "name": "VoiceAdvancedModal",
-      "file": "components/voice.js",
-      "kind": "component",
-      "props": [
-        {
-          "name": "open",
-          "default": "false",
-          "alias": null
-        },
-        {
-          "name": "advanced",
+          "name": "voice",
           "default": "null",
           "alias": null
         },
         {
-          "name": "onClose",
-          "default": null,
+          "name": "mic",
+          "default": "null",
           "alias": null
         },
         {
-          "name": "onSet",
-          "default": null,
+          "name": "toggles",
+          "default": "{}",
           "alias": null
         },
         {
-          "name": "onReset",
-          "default": null,
+          "name": "soundRows",
+          "default": "[]",
           "alias": null
         },
         {
-          "name": "onPeer",
-          "default": null,
+          "name": "acts",
+          "default": "{}",
           "alias": null
         },
         {
-          "name": "onDevice",
-          "default": null,
-          "alias": null
-        },
-        {
-          "name": "onProfile",
-          "default": null,
-          "alias": null
-        },
-        {
-          "name": "onExport",
-          "default": null,
-          "alias": null
-        },
-        {
-          "name": "onImport",
-          "default": null,
-          "alias": null
-        },
-        {
-          "name": "onRejoin",
-          "default": null,
-          "alias": null
-        },
-        {
-          "name": "onRoom",
+          "name": "onRender",
           "default": null,
           "alias": null
         }

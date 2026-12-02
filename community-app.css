@@ -1465,6 +1465,7 @@ html.ds-247420 .ds-g3-set-nav p:hover { background: #35373c; color: #dbdee1; }
 html.ds-247420 .ds-g3-set-nav p.on { background: #404249; color: #fff; }
 html.ds-247420 .ds-g3-set-pane { flex: 1; overflow-y: auto; scrollbar-width: none; padding: 60px 40px 80px; max-width: 740px; }
 html.ds-247420 .ds-g3-set h2 { color: #f2f3f5; font-size: 20px; margin: 0 0 20px; }
+html.ds-247420 .ds-g3-set .vx-page { --bg: #313338; --bg-2: #2b2d31; --bg-3: #383a40; --bg-4: #404249; --fg: #dbdee1; --fg-2: #c7cad0; --fg-3: #b5bac1; --rule: #3f4147; --rule-strong: #4e5058; --accent: #4752c4; --accent-fg: #fff; }
 html.ds-247420 .ds-g3-set h6 { font-size: 12px; text-transform: uppercase; color: #b5bac1; margin: 28px 0 10px; font-weight: 700; }
 html.ds-247420 .ds-g3-set .ds-g3-radio { display: flex; align-items: center; gap: 10px; background: #2b2d31; border-radius: 4px; padding: 12px; margin-bottom: 8px; cursor: pointer; }
 html.ds-247420 .ds-g3-set .ds-g3-radio:not(.on), html.ds-247420 .ds-g3-sform .ds-g3-swatches i { color: var(--fg); }

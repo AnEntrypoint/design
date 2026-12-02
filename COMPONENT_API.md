@@ -1254,21 +1254,16 @@ Live video preview with resolution/fps selects and an enable/disable toggle.
 | `onFpsChange` | `(value: number) => void` | |
 | `onToggle` | `() => void` | Enable/Disable button. |
 
-### VoiceSettingsModal
-Modal dialog for voice mode, devices, VAD threshold, processing toggles, bitrate, and volume. Returns `null` when `open` is false.
+### VoiceSettingsPage
+The Voice & Audio settings pane: search, sections with their own reset, live controls. Returns an array of nodes for `Game3SettingsPanel`.
 
 | Prop | Type | Description |
 |---|---|---|
-| `open` | `bool` | Gate; component renders nothing when false. |
-| `mode` | `'ptt'\|'vad'\|'live'` | Current mode segmented control selection. |
-| `inputId` / `outputId` | `string` | Selected input/output device id. |
-| `inputDevices` / `outputDevices` | `[{value, label}]` | Device select options. |
-| `vadThreshold` | `number 0-1` | Only shown when `mode === 'vad'`. |
-| `rnnoise` / `autoGain` / `forceTurn` | `bool` | Processing toggle rows. |
-| `bitrate` | `number` | kbps range (8-256). |
-| `volume` | `number 0-1` | Master volume range; defaults to `1` when null. |
-| `onChange` | `(patch: object) => void` | Fired with a partial-state patch from every control. |
-| `onSave` / `onCancel` / `onClose` | `() => void` | Footer/close actions; `onClose` also fires on backdrop click and Escape. |
+| `voice` | `object` | `{ advanced, mode, forceTurn, hubLine, micTest, vadProfile, vadProfiles, canShare }`; the page waits when `advanced` is missing. |
+| `mic` | `{label, help, on, toggle}` | The open-microphone switch. |
+| `toggles` / `soundRows` | `object` / `[key, label, help][]` | Room sound preferences. |
+| `acts` | `object` | The adapter actions (`voiceAdvancedSet`, `voiceAdvancedReset`, `voiceResetKeys`, `voiceSettingsChange` and the rest). |
+| `onRender` | `() => void` | Called after the search text changes. |
 
 ### VoiceControls
 Toolbar of call controls: mic, deafen, camera, screen share, settings, leave.

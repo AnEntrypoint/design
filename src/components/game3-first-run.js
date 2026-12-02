@@ -1,7 +1,7 @@
 import * as webjsx from '../../vendor/webjsx/index.js';
 import { Game3Modal } from './game3-modal.js';
 import { setupStep, saveDraftName } from './game3-usermenus.js';
-import { micTestControl } from './voice/settings-modal.js';
+import { micTestControl } from './voice/settings-page.js';
 
 const h = webjsx.createElement;
 const TITLES = ['Name and picture', 'Find a server', 'Test your microphone'];

@@ -2,7 +2,7 @@
 
 Generated from `src/components.js`'s real export barrel + each symbol's real definition in `src/components/*.js`, via `node scripts/generate-component-docs.mjs`. Do not hand-edit: re-run after any component signature or JSDoc change.
 
-322 exported symbols across 36 source files.
+321 exported symbols across 36 source files.
 
 ---
 
@@ -1242,17 +1242,11 @@ The directory listing.  `loading` and `busy` are NOT two spellings of one state:
 
 **Signature:** `videoStream` = `null`, `resolution` = `'640x480'`, `fps` = `30`, `enabled` = `true`, `resolutions` = `[]`, `fpsOptions` = `[]`, `onResolutionChange`, `onFpsChange`, `onToggle`
 
-### VoiceSettingsModal
+### VoiceSettingsPage
 
 **Kind:** component
 
-**Signature:** `open` = `false`, `hubLine` = `''`, `mode` = `'ptt'`, `inputId`, `outputId`, `inputDevices` = `[]`, `outputDevices` = `[]`, `vadThreshold` = `0.5`, `rnnoise` = `false`, `autoGain` = `false`, `forceTurn` = `false`, `bitrate` = `64`, `volume`, `vadProfile`, `vadProfiles` = `[]`, `onVadProfile`, `onAdvanced`, `onChange`, `onSave`, `onCancel`, `onClose`
-
-### VoiceAdvancedModal
-
-**Kind:** component
-
-**Signature:** `open` = `false`, `advanced` = `null`, `onClose`, `onSet`, `onReset`, `onPeer`, `onDevice`, `onProfile`, `onExport`, `onImport`, `onRejoin`, `onRoom`
+**Signature:** `voice` = `null`, `mic` = `null`, `toggles` = `{}`, `soundRows` = `[]`, `acts` = `{}`, `onRender`
 
 ### AudioQueue
 

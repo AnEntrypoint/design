@@ -15,7 +15,6 @@ export function closeOverlays(app) {
     if (open.serverDelete && A.closeServerDelete) A.closeServerDelete();
     if (open.serverSettingsOpen && A.closeServerSettings) A.closeServerSettings();
     if (open.gamePrefOpen && A.closeGamePrefs) A.closeGamePrefs();
-    if (open.voiceSettingsOpen && A.voiceSettingsClose) A.voiceSettingsClose();
     if (open.showAuthModal && A.closeAuth) A.closeAuth();
     if (open.settingsOpen && A.openSettings) A.openSettings();
     if (open.videoLightbox && open.videoLightbox.open && A.closeVideoLightbox) A.closeVideoLightbox();

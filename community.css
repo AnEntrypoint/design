@@ -1507,45 +1507,9 @@
   transition: background var(--dur-base) var(--ease);
 }
 .vx-btn:hover { background: var(--bg-4, var(--bg-3)); }
+.vx-btn:disabled { cursor: default; }
 .vx-btn-on, .vx-btn-primary { background: var(--accent); color: var(--accent-fg); border-color: var(--accent); }
 
-.vx-modal-backdrop {
-  position: fixed; inset: 0;
-  z-index: var(--z-modal);
-  display: flex; align-items: center; justify-content: center;
-  padding: var(--space-3);
-  background: color-mix(in oklab, var(--fg) 55%, transparent);
-}
-.vx-modal {
-  width: 100%; max-width: 440px;
-  max-height: 90vh;
-  max-height: 90dvh;
-  display: flex; flex-direction: column;
-  border-radius: var(--r-3);
-  background: var(--bg);
-  color: var(--fg);
-  box-shadow: var(--shadow-3);
-  overflow: hidden;
-}
-.vx-modal-head {
-  display: flex; align-items: center; justify-content: space-between;
-  padding: var(--space-3);
-  border-bottom: var(--bw-hair) solid var(--rule);
-}
-.vx-modal-title { margin: 0; font-size: var(--fs-lg); font-weight: var(--fw-semibold); }
-.vx-modal-x {
-  border: 0; background: transparent; color: var(--fg-3);
-  font-size: var(--fs-xl); line-height: 1; cursor: pointer;
-  display: inline-flex; align-items: center; justify-content: center;
-  width: 40px; height: 40px; margin: calc(var(--space-2) * -1) 0; border-radius: var(--r-1);
-}
-.vx-modal-x:hover { color: var(--fg); }
-.vx-modal-body { padding: var(--space-3); overflow-y: auto; display: flex; flex-direction: column; gap: var(--space-3); }
-.vx-modal-foot {
-  display: flex; justify-content: flex-end; gap: var(--space-2);
-  padding: var(--space-3);
-  border-top: var(--bw-hair) solid var(--rule);
-}
 .vx-section { display: flex; flex-direction: column; gap: var(--space-2); }
 .vx-segmented { display: flex; gap: var(--space-1); }
 .vx-seg {
@@ -1637,13 +1601,26 @@
 .vx-stg-range-row { display: flex; align-items: center; gap: var(--space-2); min-width: 160px; }
 .vx-stg-range { flex: 1; min-block-size: 24px; accent-color: var(--accent); cursor: pointer; }
 .vx-stg-range-val { font-family: var(--ff-mono); font-size: var(--fs-tiny); color: var(--fg-2); min-width: 48px; text-align: right; }
-.vx-adv { max-inline-size: min(100%, 44rem); }
+.vx-page { display: flex; flex-direction: column; gap: var(--space-2); }
+.vx-page-find { display: flex; flex-wrap: wrap; gap: var(--space-2); align-items: center; }
+.vx-page .vx-seg { white-space: nowrap; letter-spacing: normal; }
+.vx-page-search { flex: 1 1 14rem; min-inline-size: 0; min-block-size: 40px; padding: 0 var(--space-2); border: var(--bw-hair) solid var(--rule); border-radius: var(--r-1); background: var(--bg-2); color: var(--fg); font: inherit; }
+.vx-page-section { display: flex; flex-direction: column; gap: var(--space-1); }
+.vx-page-head { display: flex; align-items: flex-end; justify-content: space-between; gap: var(--space-2); }
+.vx-page-reset { min-block-size: 32px; padding: 0 var(--space-2); font-size: var(--fs-tiny); }
+.vx-page-reset:disabled { opacity: 0.4; cursor: default; }
+.vx-page-item + .vx-page-item { border-block-start: var(--bw-hair) solid var(--rule); }
+.vx-page .vx-stg-row { flex-wrap: wrap; }
+.vx-page .vx-stg-row-content { flex: 1 1 14rem; }
+.vx-page .vx-stg-row-label { white-space: normal; }
+.vx-page .vx-stg-row-stack { flex-direction: column; align-items: stretch; }
+.vx-page .vx-mictest { inline-size: 100%; }
 .vx-adv-ctl { display: flex; align-items: center; gap: var(--space-2); flex-wrap: wrap; justify-content: flex-end; }
 .vx-adv-reset { min-block-size: 32px; padding: 0 var(--space-2); font-size: var(--fs-tiny); }
 .vx-adv-reset:disabled { opacity: 0.4; cursor: default; }
 .vx-adv-import { position: relative; display: inline-flex; align-items: center; cursor: pointer; overflow: hidden; }
 .vx-adv-file { position: absolute; inset: 0; opacity: 0; cursor: pointer; inline-size: 100%; }
-@media (max-width: 600px) { .vx-adv-ctl { justify-content: flex-start; } .vx-adv .vx-stg-row { flex-wrap: wrap; } .vx-adv .vx-stg-icon-blank { display: none; } }
+@media (max-width: 600px) { .vx-adv-ctl { justify-content: flex-start; } .vx-adv .vx-stg-icon-blank { display: none; } }
 
 .vx-toggle-row {
   display: flex; align-items: center; justify-content: space-between;

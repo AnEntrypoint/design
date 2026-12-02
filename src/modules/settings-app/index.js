@@ -1,5 +1,6 @@
 import * as webjsx from '../../../vendor/webjsx/index.js';
 import { registerModule } from '../registry.js';
+import { VoiceSettingsPage } from '../../components/voice/settings-page.js';
 
 const h = webjsx.createElement;
 
@@ -86,7 +87,7 @@ const dndRow = (account, acts) => {
 
 const TEXT_SCALES = [['100', 'Normal text, 100 percent'], ['115', 'Larger text, 115 percent'], ['130', 'Largest text, 130 percent']];
 
-const paneSet = ({ textScale = '100', onTextScale, devInfo = null, onDevReset, onDevFilter, onDevRefresh, toggles = {}, micOn = true, onMic, keywords = '', mutedChannels = [], onUnmute, compact = false, onCompact, onKeywords, theme = 'ink', onTheme, onToggle, onReset, account = null, acts = {} }) => {
+const paneSet = ({ textScale = '100', onTextScale, devInfo = null, onDevReset, onDevFilter, onDevRefresh, toggles = {}, micOn = true, onMic, keywords = '', mutedChannels = [], onUnmute, compact = false, onCompact, onKeywords, theme = 'ink', onTheme, onToggle, onReset, account = null, acts = {}, voice = null, onRender }) => {
     const group = (g, zellousOnly) => GROUPS[g].filter((k) => zellousOnly === undefined || ZELLOUS_ONLY.has(k) === zellousOnly).map((k) => toggleRow(k, !!toggles[k], onToggle));
     return {
         appearance: () => [
@@ -101,14 +102,7 @@ const paneSet = ({ textScale = '100', onTextScale, devInfo = null, onDevReset, o
         access: () => [h('h2', { key: 'h' }, 'Accessibility'), h('h6', { key: 'tsh' }, 'Text Size'),
             ...TEXT_SCALES.map(([value, label]) => h('div', { key: 'ts' + value, class: 'ds-g3-radio' + (textScale === value ? ' on' : ''), role: 'radio', tabindex: '0', 'data-text-scale': value, 'aria-checked': textScale === value ? 'true' : 'false', onclick: () => onTextScale && onTextScale(value) }, h('i', { 'aria-hidden': 'true' }), label)),
             ...group('access')],
-        voice: () => [
-            h('h2', { key: 'h' }, 'Voice & Audio'),
-            toggleRow('mic', micOn, () => onMic && onMic()),
-            ...group('voice'),
-            h('h6', { key: 'dh' }, 'Devices, quality and processing'),
-            !acts.openVoiceSettings ? null : h('button', { key: 'open', type: 'button', class: 'ds-g3-evb', onclick: () => { if (acts.closeGamePrefs) acts.closeGamePrefs(); acts.openVoiceSettings(); } }, 'Open voice and video settings'),
-            h('p', { key: 'hint', class: 'ds-g3-hint' }, 'microphone, speaker, volume, noise suppression, bitrate and the rest of the audio controls'),
-        ],
+        voice: () => VoiceSettingsPage({ voice, toggles, acts, onRender, mic: { label: COPY.mic[0], help: COPY.mic[1], on: micOn, toggle: onMic }, soundRows: GROUPS.voice.map((k) => [k, ...COPY[k]]) }),
         notif: () => [
             h('h2', { key: 'h' }, 'Notifications'),
             ...group('notif'),

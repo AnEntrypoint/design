@@ -17,18 +17,18 @@ whole sheet in and every component looks scattered across 20+ sheets.
 
 ## Totals
 
-- components in the manifest: 314
-- resolved to a defining module: 314
-- shared-base classes: 52
-- components with distinctive rules: 227
-  - owned by exactly 1 sheet (cleanly extractable today): 119
-  - owned by 2 sheets: 40
+- components in the manifest: 321
+- resolved to a defining module: 321
+- shared-base classes: 58
+- components with distinctive rules: 229
+  - owned by exactly 1 sheet (cleanly extractable today): 116
+  - owned by 2 sheets: 45
   - owned by 3 or more sheets (need reorganizing before a subset is safe): 68
 
 ## Shared base
 
 ```
-active app app-body app-chrome app-crumb app-main app-side app-side-shell app-status app-topbar brand btn btn-ghost btn-primary chat chat-avatar chat-bubble chat-composer chat-head chat-msg chat-msg-action chat-stack cli cmd code composer-btn danger ds-247420 ds-app-surface ds-file-act ds-file-row ds-section ds-select ds-session-row ds-skel ds-skel-icon ds-skel-meta ds-skel-title glyph group is-active is-error kpi-card meta name open panel row spread sub title you
+active app app-body app-chrome app-crumb app-main app-side app-side-shell app-status app-topbar brand btn btn-ghost btn-primary chat chat-avatar chat-bubble chat-composer chat-composer-hint chat-head chat-msg chat-msg-action chat-reactions chat-stack chat-thread cli cmd code composer-btn danger ds-247420 ds-app-surface ds-chat-title ds-file-act ds-file-row ds-section ds-select ds-session-row ds-skel ds-skel-icon ds-skel-meta ds-skel-title glyph group is-active is-disabled is-error kpi-card meta name open panel row rxn spread sub title you
 ```
 
 ## Components whose rules span 3 or more sheets
@@ -37,13 +37,11 @@ These are the ones that make a safe subset impossible to express today.
 
 | component | sheets | where |
 | --- | --- | --- |
-| mountCommunityApp | 10 | app-shell/base.css, app-shell/topbar.css, app-shell/primitives.css, app-shell/hero-content.css, app-shell/chat-message-chrome.css, app-shell/side-nav-items.css, app-shell/row-print.css, editor-primitives.css, community-app.css, app-surfaces.css |
 | HeroFromPageData | 8 | app-shell/base.css, app-shell/hero-content.css, app-shell/responsive.css, app-shell/chat-composer-textarea.css, app-shell/app-surface-layout.css, app-shell/auth-forms.css, app-shell/terminal-body.css, marketing.css |
 | Kpi | 8 | app-shell/base.css, app-shell/primitives.css, app-shell/hero-content.css, app-shell/responsive.css, app-shell/sheet-preview.css, app-shell/dashboard.css, editor-primitives.css, app-surfaces.css |
 | SearchInput | 8 | app-shell/base.css, app-shell/topbar.css, app-shell/states-interactions.css, app-shell/app-side-drawer.css, app-shell/dashboard.css, chat.css, editor-primitives.css, app-surfaces.css |
-| ChatMessage | 8 | app-shell/base.css, app-shell/chat-message-chrome.css, app-shell/chat-composer.css, app-shell/chat-composer-context.css, chat.css, editor-primitives.css, app-surfaces.css, gm-prose.css |
+| ChatMessage | 8 | app-shell/base.css, app-shell/chat-message-chrome.css, app-shell/chat-composer-context.css, community.css, chat.css, editor-primitives.css, app-surfaces.css, gm-prose.css |
 | WorkspaceShell | 7 | app-shell/base.css, app-shell/topbar.css, app-shell/responsive.css, app-shell/chat-composer-textarea.css, app-shell/workspace-shell.css, app-shell/row-print.css, app-surfaces.css |
-| ChatComposer | 7 | app-shell/primitives.css, app-shell/chat-composer.css, app-shell/chat-composer-context.css, app-shell/chat-composer-textarea.css, app-shell/states-interactions.css, app-shell/slider.css, chat.css |
 | loadingState | 7 | app-shell/base.css, app-shell/primitives.css, app-shell/panel-row.css, app-shell/hero-content.css, app-shell/loading-alerts.css, app-shell/row-print.css, community.css |
 | AppShell | 6 | app-shell/base.css, app-shell/topbar.css, app-shell/responsive.css, app-shell/app-side-drawer.css, app-shell/row-print.css, app-surfaces.css |
 | Row | 6 | app-shell/base.css, app-shell/panel-row.css, app-shell/row-print.css, chat.css, editor-primitives.css, app-surfaces.css |
@@ -52,11 +50,12 @@ These are the ones that make a safe subset impossible to express today.
 | machines | 6 | app-shell/base.css, app-shell/panel-row.css, app-shell/hero-content.css, app-shell/skills-config.css, community.css, app-surfaces.css |
 | Panel | 5 | app-shell/primitives.css, app-shell/panel-row.css, app-shell/hero-content.css, app-shell/responsive.css, app-shell/pattern-notes-and-kit-controls.css |
 | PageHeader | 5 | app-shell/base.css, app-shell/hero-content.css, app-shell/files.css, app-shell/app-surface-layout.css, app-shell/auth-forms.css |
-| Chat | 5 | app-shell/hero-content.css, app-shell/chat-thread-messages.css, chat.css, community-app.css, app-surfaces.css |
 | SessionDashboard | 5 | app-shell/topbar.css, app-shell/hero-content.css, app-shell/files.css, app-shell/dashboard.css, chat.css |
 | FilePreviewCode | 5 | app-shell/files.css, app-shell/chat-thread-messages.css, app-shell/row-print.css, app-shell/preview-media-controls.css, chat.css |
+| ChannelCategory | 5 | app-shell/loading-alerts.css, community.css, editor-primitives.css, community-app.css, app-surfaces.css |
 | Field | 5 | app-shell/base.css, app-shell/states-interactions.css, app-shell/settings-forms.css, editor-primitives.css, app-surfaces.css |
 | emptyState | 5 | app-shell/base.css, app-shell/primitives.css, app-shell/panel-row.css, app-shell/hero-content.css, community.css |
+| mountCommunityApp | 5 | app-shell/base.css, app-shell/row-print.css, editor-primitives.css, community-app.css, app-surfaces.css |
 | Topbar | 4 | app-shell/topbar.css, app-shell/responsive.css, app-shell/app-side-drawer.css, app-shell/row-print.css |
 | Crumb | 4 | app-shell/topbar.css, app-shell/files.css, app-shell/app-side-drawer.css, app-shell/workspace-shell.css |
 | Hero | 4 | app-shell/base.css, app-shell/hero-content.css, app-shell/responsive.css, app-shell/chat-composer-textarea.css |
@@ -65,13 +64,14 @@ These are the ones that make a safe subset impossible to express today.
 | WorksList | 4 | app-shell/base.css, app-shell/panel-row.css, app-shell/hero-content.css, gm-prose.css |
 | Manifesto | 4 | app-shell/base.css, app-shell/panel-row.css, app-shell/hero-content.css, gm-prose.css |
 | EventList | 4 | app-shell/base.css, app-shell/files.css, app-shell/app-surface-layout.css, app-shell/auth-forms.css |
-| AICat | 4 | app-shell/hero-content.css, app-shell/chat-thread-messages.css, chat.css, app-surfaces.css |
+| ChatComposer | 4 | app-shell/chat-composer.css, app-shell/chat-composer-context.css, app-shell/chat-composer-textarea.css, chat.css |
 | ConversationList | 4 | app-shell/panel-row.css, app-shell/states-interactions.css, app-shell/data-density.css, chat.css |
 | SessionCard | 4 | app-shell/topbar.css, app-shell/files.css, app-shell/dashboard.css, chat.css |
 | FileRow | 4 | app-shell/responsive.css, app-shell/files.css, app-shell/catalog-theme.css, chat.css |
+| UploadProgress | 4 | app-shell/files.css, app-shell/states-interactions.css, chat.css, community-app.css |
 | BreadcrumbPath | 4 | app-shell/topbar.css, app-shell/responsive.css, app-shell/files.css, app-shell/workspace-shell.css |
 | PromptDialog | 4 | app-shell/files.css, app-shell/states-interactions.css, app-shell/settings-forms.css, app-shell/auth-forms.css |
-| ChannelCategory | 4 | app-shell/loading-alerts.css, community.css, editor-primitives.css, app-surfaces.css |
+| UserCard | 4 | app-shell/loading-alerts.css, community.css, community-app.css, app-surfaces.css |
 | CommunityShell | 4 | app-shell/base.css, app-shell/row-print.css, community.css, app-surfaces.css |
 | Banner | 4 | app-shell/primitives.css, app-shell/hero-content.css, app-shell/states-interactions.css, community.css |
 | ThemeToggle | 4 | app-shell/catalog-theme.css, app-shell/app-side-drawer.css, app-shell/workspace-shell.css, chat.css |
@@ -88,22 +88,22 @@ These are the ones that make a safe subset impossible to express today.
 | HealthTable | 3 | app-shell/primitives.css, app-shell/hero-content.css, app-shell/responsive.css |
 | ProcessRegistryTable | 3 | app-shell/primitives.css, app-shell/hero-content.css, app-shell/responsive.css |
 | Form | 3 | app-shell/hero-content.css, app-shell/responsive.css, app-shell/states-interactions.css |
+| Chat | 3 | app-shell/chat-thread-messages.css, chat.css, community-app.css |
 | AICatPortrait | 3 | app-shell/hero-content.css, app-shell/chat-thread-messages.css, app-shell/aicat-portrait.css |
 | AgentChat | 3 | app-shell/workspace-shell.css, chat.css, app-surfaces.css |
 | ContextPane | 3 | app-shell/panel-row.css, app-shell/responsive.css, app-shell/context-pane.css |
 | SpreadsheetPreview | 3 | app-shell/hero-content.css, app-shell/responsive.css, app-shell/sheet-preview.css |
 | DropZone | 3 | app-shell/files.css, app-shell/chat-composer-context.css, chat.css |
-| UploadProgress | 3 | app-shell/files.css, app-shell/states-interactions.css, chat.css |
 | FilePreviewMedia | 3 | app-shell/files.css, app-shell/preview-media-controls.css, chat.css |
 | FilePreviewPane | 3 | app-shell/files.css, app-shell/row-print.css, chat.css |
 | Modal | 3 | app-shell/files.css, app-shell/row-print.css, app-shell/settings-forms.css |
-| UserCard | 3 | app-shell/loading-alerts.css, community.css, app-surfaces.css |
+| MemberList | 3 | community.css, community-app.css, app-surfaces.css |
+| VoiceStrip | 3 | community.css, community-app.css, app-surfaces.css |
 | PttButton | 3 | app-shell/hero-content.css, community.css, community-app.css |
 | RadioGroup | 3 | app-shell/states-interactions.css, chat.css, editor-primitives.css |
 | Toggle | 3 | app-shell/states-interactions.css, app-shell/settings-forms.css, editor-primitives.css |
-| Slider | 3 | app-shell/primitives.css, app-shell/states-interactions.css, app-shell/slider.css |
+| ShortcutList | 3 | app-shell/catalog-theme.css, editor-primitives.css, community-app.css |
 | SplitPanel | 3 | app-shell/topbar.css, chat.css, editor-primitives.css |
-| Toast | 3 | app-shell/primitives.css, app-shell/states-interactions.css, editor-primitives.css |
 | Dropdown | 3 | app-shell/primitives.css, app-shell/git-status.css, editor-primitives.css |
 
 ## Full map
@@ -172,15 +172,15 @@ These are the ones that make a safe subset impossible to express today.
 | fmtBytes | src/components/chat.js | (no distinctive rules) |
 | renderInline | src/components/chat.js | (no distinctive rules) |
 | hasSelectionInside | src/components/chat/thread-scroll.js | (no distinctive rules) |
-| ChatMessage | src/components/chat/message.js | app-shell/base.css, app-shell/chat-message-chrome.css, app-shell/chat-composer.css, app-shell/chat-composer-context.css, chat.css, editor-primitives.css, app-surfaces.css, gm-prose.css |
-| ChatComposer | src/components/chat/composer.js | app-shell/primitives.css, app-shell/chat-composer.css, app-shell/chat-composer-context.css, app-shell/chat-composer-textarea.css, app-shell/states-interactions.css, app-shell/slider.css, chat.css |
-| Chat | src/components/chat/threads.js | app-shell/hero-content.css, app-shell/chat-thread-messages.css, chat.css, community-app.css, app-surfaces.css |
+| ChatMessage | src/components/chat/message.js | app-shell/base.css, app-shell/chat-message-chrome.css, app-shell/chat-composer-context.css, community.css, chat.css, editor-primitives.css, app-surfaces.css, gm-prose.css |
+| ChatComposer | src/components/chat/composer.js | app-shell/chat-composer.css, app-shell/chat-composer-context.css, app-shell/chat-composer-textarea.css, chat.css |
+| Chat | src/components/chat/threads.js | app-shell/chat-thread-messages.css, chat.css, community-app.css |
 | flashComposerNote | src/components/chat/composer-affordances.js | (no distinctive rules) |
 | ChatSuggestions | src/components/chat/threads.js | app-shell/aicat-portrait.css, chat.css |
 | TypingIndicator | src/components/chat/composer-affordances.js | app-shell/chat-message-chrome.css |
 | AICAT_FACE | src/components/chat/threads.js | (no distinctive rules) |
 | AICatPortrait | src/components/chat/threads.js | app-shell/hero-content.css, app-shell/chat-thread-messages.css, app-shell/aicat-portrait.css |
-| AICat | src/components/chat/threads.js | app-shell/hero-content.css, app-shell/chat-thread-messages.css, chat.css, app-surfaces.css |
+| AICat | src/components/chat/threads.js | app-shell/chat-thread-messages.css |
 | AgentChat | src/components/agent-chat/surface.js | app-shell/workspace-shell.css, chat.css, app-surfaces.css |
 | MESSAGE_CAP | src/components/agent-chat/thread-behaviour.js | (no distinctive rules) |
 | ChatMinimap | src/components/chat-minimap/minimap.js | chat.css |
@@ -227,7 +227,7 @@ These are the ones that make a safe subset impossible to express today.
 | FileToolbar | src/components/files/chrome.js | app-shell/files.css |
 | RootsPicker | src/components/files/chrome.js | chat.css |
 | DropZone | src/components/files/chrome.js | app-shell/files.css, app-shell/chat-composer-context.css, chat.css |
-| UploadProgress | src/components/files/chrome.js | app-shell/files.css, app-shell/states-interactions.css, chat.css |
+| UploadProgress | src/components/files/chrome.js | app-shell/files.css, app-shell/states-interactions.css, chat.css, community-app.css |
 | EmptyState | src/components/files/chrome.js | app-shell/files.css |
 | BreadcrumbPath | src/components/files/chrome.js | app-shell/topbar.css, app-shell/responsive.css, app-shell/files.css, app-shell/workspace-shell.css |
 | BulkBar | src/components/files/chrome.js | app-shell/files.css |
@@ -244,20 +244,19 @@ These are the ones that make a safe subset impossible to express today.
 | ServerIcon | src/components/community/navigation.js | community.css |
 | ServerRail | src/components/community/navigation.js | community.css, app-surfaces.css |
 | ChannelItem | src/components/community/navigation.js | community.css |
-| ChannelCategory | src/components/community/navigation.js | app-shell/loading-alerts.css, community.css, editor-primitives.css, app-surfaces.css |
+| ChannelCategory | src/components/community/navigation.js | app-shell/loading-alerts.css, community.css, editor-primitives.css, community-app.css, app-surfaces.css |
 | VoiceUser | src/components/community/presence.js | community.css, community-app.css |
-| UserPanel | src/components/community/presence.js | community.css |
+| UserPanel | src/components/community/presence.js | community.css, community-app.css |
 | ChannelSidebar | src/components/community/navigation.js | community.css, app-surfaces.css |
 | MemberItem | src/components/community/presence.js | community.css |
-| MemberList | src/components/community/presence.js | community.css, app-surfaces.css |
-| UserCard | src/components/community/presence.js | app-shell/loading-alerts.css, community.css, app-surfaces.css |
+| MemberList | src/components/community/presence.js | community.css, community-app.css, app-surfaces.css |
+| UserCard | src/components/community/presence.js | app-shell/loading-alerts.css, community.css, community-app.css, app-surfaces.css |
 | ChatHeader | src/components/community/chrome.js | community.css |
-| VoiceStrip | src/components/community/presence.js | community.css, app-surfaces.css |
+| VoiceStrip | src/components/community/presence.js | community.css, community-app.css, app-surfaces.css |
 | CommunityShell | src/components/community/shell.js | app-shell/base.css, app-shell/row-print.css, community.css, app-surfaces.css |
-| MobileHeader | src/components/community/chrome.js | community.css, app-surfaces.css |
-| ReplyBar | src/components/community/chrome.js | community.css |
+| ReplyBar | src/components/community/chrome.js | community.css, community-app.css |
 | Banner | src/components/community/chrome.js | app-shell/primitives.css, app-shell/hero-content.css, app-shell/states-interactions.css, community.css |
-| ThreadPanel | src/components/community/views.js | community.css |
+| ThreadPanel | src/components/community/views.js | community.css, community-app.css |
 | ForumView | src/components/community/views.js | community.css |
 | PageView | src/components/community/views.js | community.css |
 | RoleRow | src/components/community/moderation/role-list.js | community.css |
@@ -281,7 +280,7 @@ These are the ones that make a safe subset impossible to express today.
 | PttButton | src/components/voice/capture.js | app-shell/hero-content.css, community.css, community-app.css |
 | VadMeter | src/components/voice/capture.js | community.css |
 | WebcamPreview | src/components/voice/capture.js | community.css |
-| VoiceSettingsModal | src/components/voice/settings-modal.js | community.css |
+| VoiceSettingsPage | src/components/voice/settings-page.js | community.css, community-app.css |
 | AudioQueue | src/components/voice/playback.js | community.css |
 | VoiceControls | src/components/voice/playback.js | community.css, community-app.css |
 | playCompletionCue | src/components/voice/audio-cue.js | (no distinctive rules) |
@@ -303,7 +302,12 @@ These are the ones that make a safe subset impossible to express today.
 | Field | src/components/form-primitives.js | app-shell/base.css, app-shell/states-interactions.css, app-shell/settings-forms.css, editor-primitives.css, app-surfaces.css |
 | useFormValidation | src/components/form-primitives.js | (no distinctive rules) |
 | focusFirstInvalidField | src/components/form-primitives.js | (no distinctive rules) |
-| Slider | src/components/slider.js | app-shell/primitives.css, app-shell/states-interactions.css, app-shell/slider.css |
+| Slider | src/components/slider.js | app-shell/states-interactions.css, app-shell/slider.css |
+| LevelBar | src/components/game3.js | (no distinctive rules) |
+| Leaderboard | src/components/game3.js | (no distinctive rules) |
+| PollCard | src/components/game3.js | (no distinctive rules) |
+| AwayRecap | src/components/game3.js | (no distinctive rules) |
+| InviteCard | src/components/game3.js | (no distinctive rules) |
 | Carousel | src/components/carousel.js | app-shell/gallery-and-primer-specimens.css, app-shell/carousel.css |
 | useDraggable | src/components/interaction-primitives/pointer.js | (no distinctive rules) |
 | useDropTarget | src/components/interaction-primitives/pointer.js | (no distinctive rules) |
@@ -313,7 +317,7 @@ These are the ones that make a safe subset impossible to express today.
 | useKeyboardShortcut | src/components/interaction-primitives/shortcuts.js | (no distinctive rules) |
 | formatShortcut | src/components/interaction-primitives/shortcuts.js | (no distinctive rules) |
 | ShortcutHint | src/components/interaction-primitives/shortcuts.js | app-shell/catalog-theme.css, editor-primitives.css |
-| ShortcutList | src/components/interaction-primitives/shortcuts.js | app-shell/catalog-theme.css, editor-primitives.css |
+| ShortcutList | src/components/interaction-primitives/shortcuts.js | app-shell/catalog-theme.css, editor-primitives.css, community-app.css |
 | useKeyboardShortcutHelp | src/components/interaction-primitives/shortcuts.js | (no distinctive rules) |
 | ShortcutHelpDialog | src/components/interaction-primitives/shortcuts.js | app-shell/catalog-theme.css, editor-primitives.css |
 | isMobileNow | src/components/interaction-primitives/mobile.js | (no distinctive rules) |
@@ -336,7 +340,7 @@ These are the ones that make a safe subset impossible to express today.
 | Drawer | src/components/editor-primitives/modals.js | app-shell/app-side-drawer.css, editor-primitives.css |
 | Dialog | src/components/editor-primitives/modals.js | app-shell/primitives.css, editor-primitives.css |
 | FocusTrap | src/components/editor-primitives/focus-trap.js | (no distinctive rules) |
-| Toast | src/components/editor-primitives/toast.js | app-shell/primitives.css, app-shell/states-interactions.css, editor-primitives.css |
+| Toast | src/components/editor-primitives/toast.js | app-shell/primitives.css, editor-primitives.css |
 | toast | src/components/editor-primitives/toast.js | (no distinctive rules) |
 | Pager | src/components/editor-primitives/pager.js | editor-primitives.css |
 | JsonViewer | src/components/editor-primitives/json-viewer.js | editor-primitives.css |
@@ -374,7 +378,7 @@ These are the ones that make a safe subset impossible to express today.
 | PermissionMenu | src/components/overlay-primitives/menus.js | editor-primitives.css |
 | ApprovalPrompt | src/components/overlay-primitives/approval-prompt.js | editor-primitives.css |
 | withBusy | src/components/overlay-primitives/floating.js | (no distinctive rules) |
-| MenuButton | src/components/overlay-primitives/menus.js | editor-primitives.css |
+| MenuButton | src/components/overlay-primitives/menus.js | editor-primitives.css, community-app.css |
 | HoverCard | src/components/overlay-primitives/hover-card.js | (no distinctive rules) |
 | Menubar | src/components/overlay-primitives/menubar.js | app-shell/primitives.css |
 | FREDDIE_PAGES | src/components/freddie.js | (no distinctive rules) |
@@ -415,7 +419,7 @@ These are the ones that make a safe subset impossible to express today.
 | refreshError | src/components/freddie/runtime.js | app-shell/loading-alerts.css, chat.css |
 | openCommandPalette | src/components/dashboard-shell.js | (no distinctive rules) |
 | closeCommandPalette | src/components/dashboard-shell.js | (no distinctive rules) |
-| mountCommunityApp | src/community-app.js | app-shell/base.css, app-shell/topbar.css, app-shell/primitives.css, app-shell/hero-content.css, app-shell/chat-message-chrome.css, app-shell/side-nav-items.css, app-shell/row-print.css, editor-primitives.css, community-app.css, app-surfaces.css |
+| mountCommunityApp | src/community-app.js | app-shell/base.css, app-shell/row-print.css, editor-primitives.css, community-app.css, app-surfaces.css |
 | Calendar | src/components/calendar/calendar.js | app-shell/calendar.css |
 | DatePicker | src/components/calendar/date-picker.js | app-shell/calendar.css |
 | DateRangePicker | src/components/calendar/date-picker.js | app-shell/calendar.css |
@@ -424,3 +428,6 @@ These are the ones that make a safe subset impossible to express today.
 | formatDate | src/components/calendar/grid.js | (no distinctive rules) |
 | monthLabel | src/components/calendar/grid.js | (no distinctive rules) |
 | createDamageNumbers | src/components/game-editor-kit/DamageNumbers.js | (no distinctive rules) |
+| GameHeader | src/components/game3-header.js | app-shell/plugins-config.css, community-app.css |
+| Game3SoundboardPane | src/components/game3-soundboard.js | app-shell/plugins-config.css, community-app.css |
+| Game3RadioPane | src/components/game3-radio.js | community-app.css |

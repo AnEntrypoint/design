@@ -6,7 +6,7 @@
 // signature change; `npm run lint:component-types` fails CI when this
 // file is stale.
 //
-// 322 exported symbols across 36 source files.
+// 321 exported symbols across 36 source files.
 
 /** A webjsx virtual node, as returned by every component in this SDK. */
 export type VNode = any;
@@ -2512,73 +2512,22 @@ export interface WebcamPreviewProps {
 export declare function WebcamPreview(props?: WebcamPreviewProps): VNode;
 
 /**
- * Props for {@link VoiceSettingsModal} (src/components/voice.js).
+ * Props for {@link VoiceSettingsPage} (src/components/voice.js).
  */
-export interface VoiceSettingsModalProps {
+export interface VoiceSettingsPageProps {
     /** @default null */
-    micTest?: any;
+    voice?: any;
     /** @default null */
-    onMicTest?: (...args: any[]) => any;
-    /** @default null */
-    onMicLoopback?: (...args: any[]) => any;
-    /** @default false */
-    open?: boolean;
-    /** @default '' */
-    hubLine?: string;
-    /** @default 'ptt' */
-    mode?: 'ptt' | 'vad' | (string & {});
-    inputId?: any;
-    outputId?: any;
+    mic?: any;
+    /** @default {} */
+    toggles?: Record<string, any>;
     /** @default [] */
-    inputDevices?: any[];
-    /** @default [] */
-    outputDevices?: any[];
-    /** @default 0.5 */
-    vadThreshold?: number;
-    /** @default false */
-    rnnoise?: boolean;
-    /** @default false */
-    autoGain?: boolean;
-    /** @default false */
-    forceTurn?: boolean;
-    /** @default 64 */
-    bitrate?: number;
-    volume?: any;
-    vadProfile?: any;
-    /** @default [] */
-    vadProfiles?: any[];
-    onVadProfile?: (...args: any[]) => any;
-    onAdvanced?: (...args: any[]) => any;
-    onChange?: (...args: any[]) => any;
-    onSave?: (...args: any[]) => any;
-    onCancel?: (...args: any[]) => any;
-    onClose?: (...args: any[]) => any;
+    soundRows?: any[];
+    /** @default {} */
+    acts?: Record<string, any>;
+    onRender?: (...args: any[]) => any;
 }
-export declare function VoiceSettingsModal(props?: VoiceSettingsModalProps): VNode;
-
-/**
- * Props for {@link VoiceAdvancedModal} (src/components/voice.js).
- */
-export interface VoiceAdvancedModalProps {
-    /** @default false */
-    open?: boolean;
-    /** @default null */
-    advanced?: any;
-    onPreset?: (...args: any[]) => any;
-    onTestSound?: (...args: any[]) => any;
-    onPreview?: (...args: any[]) => any;
-    onClose?: (...args: any[]) => any;
-    onSet?: (...args: any[]) => any;
-    onReset?: (...args: any[]) => any;
-    onPeer?: (...args: any[]) => any;
-    onDevice?: (...args: any[]) => any;
-    onProfile?: (...args: any[]) => any;
-    onExport?: (...args: any[]) => any;
-    onImport?: (...args: any[]) => any;
-    onRejoin?: (...args: any[]) => any;
-    onRoom?: (...args: any[]) => any;
-}
-export declare function VoiceAdvancedModal(props?: VoiceAdvancedModalProps): VNode;
+export declare function VoiceSettingsPage(props?: VoiceSettingsPageProps): VNode;
 
 /**
  * Props for {@link AudioQueue} (src/components/voice.js).
