@@ -20,6 +20,8 @@ import { createOverlays, DropAnywhereOverlay } from './community-app/overlays.js
 import { closeOverlays, createOverlayApi, OVERLAY_OPEN } from './community-app/overlay-state.js';
 import { createKeys } from './community-app/keys.js';
 import { installTouch } from './community-app/touch.js';
+import { createUserMenu } from './community-app/user-menu.js';
+import { installMenuKey } from './components/menu-trigger.js';
 
 const h = webjsx.createElement;
 
@@ -43,6 +45,8 @@ export function mountCommunityApp(root, adapter = {}) {
     root.addEventListener('ds-load-older', () => { if (!messages.expandWindow() && A.loadOlder) A.loadOlder(); });
     root.addEventListener('ds-show-message', (e) => messages.ensureVisible(e.detail.id));
     installTouch(app);
+    installMenuKey(root);
+    app.userMenu = createUserMenu(app);
     const { chatView } = chat;
     const { voiceView } = voice;
     const { railServersView, railChannelsView } = rail;
@@ -76,7 +80,7 @@ export function mountCommunityApp(root, adapter = {}) {
                 ...(s.homeMode || chType.traits?.members === false ? [] : [Game3MemberList({
                     categories: (s.memberCategories || []).map((c) => ({ ...c, members: (c.members || []).map((m) => ({ ...m, accountName: (s.accountNames || {})[m.identity] || '' })) })), apps: s.memberApps || [], open: !!s.memberListOpen, userId: s.userId,
                     onSelectMember: (m) => { st.card = { open: true, member: m }; render(); },
-                    onMemberMenu: A.memberMenu ? (m, x, y) => A.memberMenu(m.identity, m.name, x, y) : null,
+                    onMemberMenu: app.userMenu ? (m, x, y) => app.userMenu({ id: m.identity, name: m.name, source: 'member' }, x, y) : null,
                 })]),
                     ),
                 ),
@@ -128,7 +132,7 @@ export function mountCommunityApp(root, adapter = {}) {
         if (!hadOverlay && hasOverlay) {
             st.overlayOpener = openerBefore;
             const s = get();
-            const outsideRail = [...root.querySelectorAll(OVERLAY_OPEN)].some((o) => !o.closest('.ca-rail'));
+            const outsideRail = [...root.querySelectorAll(OVERLAY_OPEN)].some((o) => !o.closest('.ca-rail, .ds-ep-ctxmenu-backdrop'));
             if (outsideRail && s.mobileMenuOpen && A.closeMobileMenu) A.closeMobileMenu();
             if (outsideRail && s.memberListOpen && A.toggleMembers && window.matchMedia('(max-width: 900px)').matches) A.toggleMembers();
         }

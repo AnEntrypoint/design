@@ -3152,6 +3152,11 @@ export interface ContextMenuProps {
     items?: any[];
     /** @default { x: 0, y: 0 } */
     anchor?: Record<string, any>;
+    /** @default '' */
+    title?: string;
+    /** @default [] */
+    trail?: any[];
+    onTrail?: (...args: any[]) => any;
     onClose?: (...args: any[]) => any;
 }
 export declare function ContextMenu(props?: ContextMenuProps): VNode;

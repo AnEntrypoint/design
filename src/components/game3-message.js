@@ -1,4 +1,5 @@
 import { longPress } from './long-press.js';
+import { menuTrigger, fromTouchHold } from './menu-trigger.js';
 import { Game3PollCard } from './game3-poll.js';
 import { Game3EmojiPicker } from './game3-emoji.js';
 import { renderMarkdown } from './game3-markdown.js';
@@ -63,7 +64,7 @@ const attachNodes = (a) => {
 
 const spoilerNodes = (text, mentions) => renderMarkdown(text, { mentions });
 
-export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, mentionTexts = [], edited = false, onEdit = null, attachment = null, onJumpReply, quick = QUICK, mention = false, onMention, pickerOpen = false, onPick, unfurls = [], sticker = null, sendState = null, seen = false, accountName = '', onRetry, onJump, onMore, pinned = false, saved = false, onSave, moreOpen = false, moreItems = [], remind = [], onRemind, poll = null, invite = null, key, id, name = '', initial = '?', avatarColor = 'var(--accent)', time = '', headTime = '', fullTime = '', continuation = false, text = '', reply = null, reactions = [], mine = false, onReact, onAddReaction, onReply, onDelete, onPin, onOpenProfile, devMode = false, messageId = '', userId = '', jumbo = false, compact = false, previews = true, embeds = true } = {}) {
+export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, mentionTexts = [], edited = false, onEdit = null, attachment = null, onJumpReply, quick = QUICK, mention = false, onMention, pickerOpen = false, onUserMenu = null, onPick, unfurls = [], sticker = null, sendState = null, seen = false, accountName = '', onRetry, onJump, onMore, pinned = false, saved = false, onSave, moreOpen = false, moreItems = [], remind = [], onRemind, poll = null, invite = null, key, id, name = '', initial = '?', avatarColor = 'var(--accent)', time = '', headTime = '', fullTime = '', continuation = false, text = '', reply = null, reactions = [], mine = false, onReact, onAddReaction, onReply, onDelete, onPin, onOpenProfile, devMode = false, messageId = '', userId = '', jumbo = false, compact = false, previews = true, embeds = true } = {}) {
     const bodyNodes = poll ? [Game3PollCard(poll)] : invite ? [Game3InviteCard(invite)] : sticker ? [h('img', { key: 'stk', class: 'ds-g3-stk', src: sticker.url, title: sticker.name, alt: sticker.name })] : null;
     const copyText = copyToClipboard;
     const openWho = (e) => { if (e && e.shiftKey && onMention) onMention(); else if (onOpenProfile) onOpenProfile(); };
@@ -117,6 +118,13 @@ export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, 
         row.classList.add('ds-g3-tapped');
     };
     const hold = longPress(onMore ? () => { if (!moreOpen) onMore(); } : null);
+    const onContext = onMore ? (e) => {
+        if (fromTouchHold(e)) { e.preventDefault(); return; }
+        const selection = window.getSelection ? String(window.getSelection()) : '';
+        if ((e.clientX || e.clientY) && (selection || e.target.closest('a,img,video,audio,textarea,input,.ds-g3-mmenu'))) return;
+        e.preventDefault();
+        if (!moreOpen) onMore();
+    } : hold.oncontextmenu;
     const txBlock = bodyNodes || (attachment && !text ? [] : [h('div', { key: 'tx', class: 'ds-g3-tx' + (jumbo ? ' ds-g3-jumbo' : '') }, ...spoilerNodes(text, mentionTexts))]);
     const editedMark = edited ? h('div', { key: 'edited', class: 'ds-g3-edited' }, '(edited)') : null;
     const stamp = continuation ? h('span', { key: 'stamp', class: 'ds-g3-stamp', style: 'left:8px', title: fullTime }, time) : null;
@@ -128,7 +136,7 @@ export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, 
         reactionChips, sendLine) : h('div', { key: 'body', class: 'ds-g3-col' },
             replyLine,
             h('div', { key: 'head', class: 'ds-g3-head' },
-                h('span', { key: 'who', class: 'ds-g3-who', role: 'button', tabindex: '0', title: (accountName ? 'Account name: ' + accountName + ' \u00b7 ' : '') + 'click: profile \u00b7 shift-click: mention', onclick: openWho }, name),
+                h('span', { key: 'who', class: 'ds-g3-who', role: 'button', tabindex: '0', ...menuTrigger(onUserMenu), title: (accountName ? 'Account name: ' + accountName + ' \u00b7 ' : '') + 'click: profile \u00b7 shift-click: mention', onclick: openWho }, name),
                 h('span', { key: 'when', class: 'ds-g3-when', title: fullTime }, headTime || time)),
         ...txBlock, editedMark,
         ...cardNodes(text, previews, unfurls),
@@ -136,19 +144,19 @@ export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, 
         ...attachNodes(attachment),
         reactionChips, sendLine
     );
-    const avatar = continuation ? null : h('div', { key: 'av', class: 'ds-g3-av', role: 'button', tabindex: '0', style: '--ds-g3-av-color:' + avatarColor, onclick: () => onOpenProfile && onOpenProfile() }, initial);
-    if (compact) return h('div', { key, id, class: 'ds-g3-msg ds-g3-ln ds-g3-crow' + (mention ? ' ds-g3-me-mention' : '') + (mine ? ' ds-g3-selfmsg' : ''), ondblclick: onDouble, onclick: onTap, ...hold },
+    const avatar = continuation ? null : h('div', { key: 'av', class: 'ds-g3-av', role: 'button', tabindex: '0', ...menuTrigger(onUserMenu), 'aria-label': name, style: '--ds-g3-av-color:' + avatarColor, onclick: () => onOpenProfile && onOpenProfile() }, initial);
+    if (compact) return h('div', { key, id, class: 'ds-g3-msg ds-g3-ln ds-g3-crow' + (mention ? ' ds-g3-me-mention' : '') + (mine ? ' ds-g3-selfmsg' : ''), ondblclick: onDouble, onclick: onTap, ...hold, oncontextmenu: onContext },
         h('span', { key: 'ct', class: 'ds-g3-ctime', title: fullTime }, time),
         h('div', { key: 'cb', class: 'ds-g3-col' },
             replyLine,
-            h('span', { key: 'cw', class: 'ds-g3-who', role: 'button', tabindex: '0', onclick: openWho }, name + ' '),
+            h('span', { key: 'cw', class: 'ds-g3-who', role: 'button', tabindex: '0', ...menuTrigger(onUserMenu), onclick: openWho }, name + ' '),
             h('span', { key: 'ctx', class: 'ds-g3-tx' + (jumbo ? ' ds-g3-jumbo' : '') }, ...(bodyNodes || spoilerNodes(text, mentionTexts))),
             editedMark,
             ...cardNodes(text, previews, unfurls),
             ...embedNodes(text, embeds), ...playNodes(text, embeds),
             ...attachNodes(attachment)),
         bar, menu, picker);
-    return h('div', { key, id, class: 'ds-g3-msg ds-g3-ln' + (continuation ? ' ds-g3-cont' : '') + (mention ? ' ds-g3-me-mention' : '') + (mine ? ' ds-g3-selfmsg' : ''), ondblclick: onDouble, onclick: onTap, ...hold },
+    return h('div', { key, id, class: 'ds-g3-msg ds-g3-ln' + (continuation ? ' ds-g3-cont' : '') + (mention ? ' ds-g3-me-mention' : '') + (mine ? ' ds-g3-selfmsg' : ''), ondblclick: onDouble, onclick: onTap, ...hold, oncontextmenu: onContext },
         stamp,
         avatar,
         body,

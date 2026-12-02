@@ -28,7 +28,7 @@ function token(t, key, re) {
     if (t.startsWith('~~')) return h('s', { key }, ...inline(t.slice(2, -2), key));
     if (t.startsWith('||')) return h('span', { key, class: 'ds-g3-spoil', role: 'button', tabindex: '0', onclick: (e) => e.currentTarget.classList.add('shown') }, ...inline(t.slice(2, -2), key));
     if (t.startsWith('http')) return h('a', { key, href: t, target: '_blank', rel: 'noopener noreferrer' }, t);
-    return h('span', { key, class: 'ds-g3-mention' }, t);
+    return h('span', { key, class: 'ds-g3-mention', role: 'button', tabindex: '0' }, t);
 }
 
 function scan(text, key, re) {

@@ -199,6 +199,7 @@ export function createMessages(app) {
                 quick, mention: !isYou && (m.mentionsMe != null ? m.mentionsMe : mentionsMe(m.content, myName)),
                 mentionTexts: m.mentionTexts || [],
                 onOpenProfile: () => openProfileFor(app, s, m.userId, username),
+                onUserMenu: app.userMenu && m.userId ? (x, y) => app.userMenu({ id: m.bridgeUser ? '' : String(m.userId), name: username, guest: !!m.bridgeUser, source: 'message' }, x, y) : null,
                 onMention: A.setInput ? () => A.setInput((s.chatInputValue || '') + '@' + username + ' ') : null,
                 time: m.timestamp ? clockOf(m.timestamp, s.h24) : formatTime(m.timestamp), fullTime: m.timestamp ? fullStamp(m.timestamp, s.h24) : '',
                 continuation: !s.gamePrefCompact && continuation, compact: !!s.gamePrefCompact, previews: s.previews !== false, embeds: s.embeds !== false, text: m.media && !m.media.attach && attachmentOf(m) ? '' : m.content || '', reactions, mine: isYou, devMode: !!s.devMode, messageId: m.id, userId: m.userId, jumbo: !!s.jumbo && isJumbo(m.content),

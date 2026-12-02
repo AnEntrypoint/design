@@ -1,6 +1,7 @@
 import * as webjsx from '../../vendor/webjsx/index.js';
 import { Icon } from './shell.js';
 import { game3AvatarBg, game3AvInitial, game3Hue } from './game3-hue.js';
+import { menuTrigger } from './menu-trigger.js';
 import { Game3LinkBars, Game3PeerButton, Game3PeerControls } from './game3-voice-peer.js';
 
 const h = webjsx.createElement;
@@ -12,7 +13,7 @@ const micHint = (muted, activated) => {
     return touch ? 'You are muted. Hold the talk button, or tap the mic to stay open' : 'You are muted. Hold Space or the talk button, or press the mic to stay open';
 };
 
-export function Game3VoiceView({ activated = false, joined = true, connecting = false, onJoin, peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, sharing = false, canShare = true, onScreen = null, textName = 'general', onText, onMic, onCamera, onSettings, mirrorLocal = false, pinned = null, onPin, onFullscreen, onOpenProfile, pttHold = false, pttLive = false, onPttStart, onPttStop, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
+export function Game3VoiceView({ activated = false, joined = true, connecting = false, onJoin, peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, sharing = false, canShare = true, onScreen = null, textName = 'general', onText, onMic, onCamera, onSettings, mirrorLocal = false, pinned = null, onPin, onFullscreen, onOpenProfile, onUserMenu = null, pttHold = false, pttLive = false, onPttStart, onPttStop, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
     const tiles = participants.map((p, i) => {
         const initial = String(p.name || '?').trim().slice(0, 1).toUpperCase();
         const guest = p.via === 'discord';
@@ -23,7 +24,8 @@ export function Game3VoiceView({ activated = false, joined = true, connecting = 
             key: p.id || ('p' + i),
             class: 'ds-g3-vtile' + (p.screen && p.videoKey ? ' screen' : '') + (p.speaking ? ' talk' : '') + (guest ? ' via-discord' : '') + (p.videoKey && p.isLocal && mirrorLocal ? ' mirror' : '') + (p.videoKey && pinned === p.videoKey ? ' pinned' : ''),
             role: open ? 'button' : (guest ? 'group' : null),
-            tabindex: open ? '0' : null,
+            tabindex: open || onUserMenu ? '0' : null,
+            ...menuTrigger(onUserMenu ? (x, y) => onUserMenu(p, x, y) : null),
             'aria-label': guest ? (p.name || 'Discord user') + ', in Discord' + (p.deafened ? ', deafened' : p.muted ? ', muted' : '') + (p.speaking ? ', speaking' : '') : null,
             'data-via': guest ? 'discord' : null,
             onclick: open ? () => onOpenProfile(p) : null,

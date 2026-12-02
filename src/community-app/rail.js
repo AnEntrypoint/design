@@ -7,6 +7,7 @@ import { game3AvatarBg, game3AvInitial } from '../components/game3-hue.js';
 import { Game3ServerMenu } from '../components/game3-server-menu.js';
 import { attempt } from '../best-effort.js';
 import { longPress } from '../components/long-press.js';
+import { menuTrigger, menuPoint, fromTouchHold } from '../components/menu-trigger.js';
 
 const h = webjsx.createElement;
 
@@ -98,7 +99,7 @@ export function createRail(app) {
     const categoryMenu = (s, id) => {
         if (!s.canManage || !A.categoryContext) return {};
         const open = (x, y) => { const el = root.querySelector('.cat-header[data-category="' + CSS.escape(String(id)) + '"]'); const r = el && el.getBoundingClientRect(); if (r) A.categoryContext(id, x || r.left + 16, y || r.bottom); };
-        return { ...longPress(() => open()), oncontextmenu: (e) => { e.preventDefault(); if (!window.matchMedia('(hover: none)').matches) open(e.clientX, e.clientY); } };
+        return { ...longPress(() => open()), oncontextmenu: (e) => { e.preventDefault(); if (!fromTouchHold(e)) open(e.clientX, e.clientY); } };
     };
     const railCategory = (s, g, cur) => {
         const key = s.currentServerId + ':' + g.cat.id;
@@ -121,7 +122,8 @@ export function createRail(app) {
     const peerRowControls = (c, p) => (p.pubkey && st.peerFor === 'rail:' + p.pubkey
         ? [Game3PeerControls({ key: 'vuctl' + c.id + p.pubkey, name: p.name, volume: p.volume, muted: p.localMuted, onVolume: (v) => A.voicePeerVolume(p.pubkey, v), onMute: (on) => A.voicePeerMute(p.pubkey, on) })]
         : []);
-    const vuRowsFor = (c, isVoice, s) => occupantsFor(c, isVoice, s).flatMap((p, i) => [h('div', { key: 'vu' + c.id + (p.id || i), class: 'vu' + (p.speaking ? ' talk' : '') + (p.via === 'discord' ? ' via-discord' : ''), 'data-via': p.via === 'discord' ? 'discord' : null }, p.via === 'discord' && p.avatar ? h('img', { class: 'ds-g3-vu-av ds-g3-vu-img', src: p.avatar, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'ds-g3-vu-av', 'aria-hidden': 'true' }, String(p.name || '?').trim().slice(0, 1).toUpperCase()), h('span', { class: 'ds-g3-vu-nm', title: p.name || '' }, p.name), p.via === 'discord' ? h('span', { class: 'ds-g3-vu-via', title: 'in Discord' }, 'Discord') : null, h('span', { class: 'mo', 'aria-label': 'muted', style: p.muted ? null : 'display:none' }, Icon('g3-micoff', { size: 14 })), ...peerExtras(p)), ...peerRowControls(c, p)]);
+    const occupantMenu = (s, p) => (app.userMenu ? menuTrigger((x, y) => app.userMenu({ id: p.via === 'discord' ? '' : String(p.pubkey || (p.key === 'local' ? s.userId : p.id)), name: p.name, guest: p.via === 'discord', source: 'voice' }, x, y)) : {});
+    const vuRowsFor = (c, isVoice, s) => occupantsFor(c, isVoice, s).flatMap((p, i) => [h('div', { tabindex: '0', ...occupantMenu(s, p), key: 'vu' + c.id + (p.id || i), class: 'vu' + (p.speaking ? ' talk' : '') + (p.via === 'discord' ? ' via-discord' : ''), 'data-via': p.via === 'discord' ? 'discord' : null }, p.via === 'discord' && p.avatar ? h('img', { class: 'ds-g3-vu-av ds-g3-vu-img', src: p.avatar, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'ds-g3-vu-av', 'aria-hidden': 'true' }, String(p.name || '?').trim().slice(0, 1).toUpperCase()), h('span', { class: 'ds-g3-vu-nm', title: p.name || '' }, p.name), p.via === 'discord' ? h('span', { class: 'ds-g3-vu-via', title: 'in Discord' }, 'Discord') : null, h('span', { class: 'mo', 'aria-label': 'muted', style: p.muted ? null : 'display:none' }, Icon('g3-micoff', { size: 14 })), ...peerExtras(p)), ...peerRowControls(c, p)]);
     const railGroup = (label, s, list, cur, isVoice, createType) => {
         const head = h('div', { class: 'group group-header' },
             h('span', {}, Icon('chevron-down-fill', { size: 12 }), label),
@@ -154,6 +156,7 @@ export function createRail(app) {
         const items = convos.map((c) => h('a', {
             key: 'dm' + c.id, href: '#', class: 'ds-g3-dmrow' + (s.activeDmPeer === c.id ? ' active' : '') + (c.unread ? ' unread' : ''), 'aria-label': 'conversation with ' + c.name,
             onclick: (e) => { e.preventDefault(); A.selectDm && A.selectDm(c.id); if (A.closeMobileMenu) A.closeMobileMenu(); },
+            ...menuTrigger(app.userMenu ? (x, y) => app.userMenu({ id: String(c.id), name: c.name, source: 'dm' }, x, y) : null),
         }, h('span', { class: 'ds-g3-dmav', style: '--ds-g3-av-color:' + game3AvatarBg(c.name, c.id) }, game3AvInitial(initial(c.name), c.id), h('span', { class: 'ds-g3-mdot', style: '--ds-g3-dot-color:' + ({ online: '#23a55a', idle: '#f0b232', dnd: '#f23f43', offline: '#80848e' }[c.status] || '#23a55a'), 'aria-label': c.status || 'online' })), h('span', { class: 'ds-g3-dmname' }, c.name), ...(c.unread ? [h('span', { class: 'ds-g3-badge' }, String(c.unread))] : [])));
         return h('div', { key: 'channels', class: 'ca-rail-channels' },
             ...top,
@@ -183,7 +186,7 @@ export function createRail(app) {
             ...longPress(A.channelContext ? () => { const el = root.querySelector('.ca-rail-channels a[data-channel="' + CSS.escape(String(c.id)) + '"]'); const box = el && el.getBoundingClientRect(); A.channelContext(c.id, box ? box.left + 24 : 24, box ? box.bottom : 96); } : null),
             'data-channel': String(c.id),
             onclick: (e) => { e.preventDefault(); A.switchChannel && A.switchChannel(c); },
-            oncontextmenu: (e) => { e.preventDefault(); A.channelContext && A.channelContext(c.id, e.clientX, e.clientY); },
+            oncontextmenu: (e) => { e.preventDefault(); if (!fromTouchHold(e)) A.channelContext && A.channelContext(c.id, ...menuPoint(e)); },
             draggable: canReorder ? 'true' : null,
             ondragstart: canReorder ? (e) => { st.railDragId = c.id; e.dataTransfer.effectAllowed = 'move'; e.currentTarget.classList.add('rail-dragging'); } : null,
             ondragend: canReorder ? (e) => { st.railDragId = null; e.currentTarget.classList.remove('rail-dragging'); } : null,
@@ -208,7 +211,7 @@ export function createRail(app) {
     const serverMenu = (id) => {
         if (!A.serverContext) return {};
         const open = (x, y) => { const el = root.querySelector('.ca-rail-servers a[data-server="' + CSS.escape(String(id)) + '"]'); const r = el && el.getBoundingClientRect(); if (r) A.serverContext(id, x || r.left + 16, y || r.bottom); };
-        return { ...longPress(() => open()), oncontextmenu: (e) => { e.preventDefault(); if (!window.matchMedia('(hover: none)').matches) open(e.clientX, e.clientY); } };
+        return { ...longPress(() => open()), oncontextmenu: (e) => { e.preventDefault(); if (!fromTouchHold(e)) open(e.clientX, e.clientY); } };
     };
     const railServerPill = (sv, s) => {
         const active = sv._home ? s.homeMode : (!s.homeMode && s.currentServerId === sv.id);

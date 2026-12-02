@@ -27,7 +27,7 @@ export function createOverlayApi(app) {
     const { st } = app;
     const render = () => app.render();
     return {
-        contextMenu: { show: (items, x, y) => { st.ctx = { open: true, x: x | 0, y: y | 0, items: Array.isArray(items) ? items : [] }; render(); }, close: () => { st.ctx = { ...st.ctx, open: false }; render(); } },
+        contextMenu: { show: (items, x, y, title) => { st.ctx = { open: true, x: x | 0, y: y | 0, title: title || '', trail: [], items: Array.isArray(items) ? items : [] }; render(); }, close: () => { st.ctx = { ...st.ctx, open: false }; render(); } },
         emojiPicker: { show: (x, y, onSelect) => { st.emoji = { open: true, x: x || 200, y: y || 200, onSelect }; render(); }, close: () => { st.emoji = { ...st.emoji, open: false }; render(); } },
         commandPalette: { show: (items, onSelect) => { st.palette = { open: true, items: items || [], onSelect }; render(); }, close: () => { st.palette = { ...st.palette, open: false }; render(); } },
         render,

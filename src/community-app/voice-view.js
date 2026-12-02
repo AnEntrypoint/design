@@ -27,6 +27,7 @@ export function createVoiceView(app, { rail }) {
                 onPeerVolume: (pk, v) => A.voicePeerVolume(pk, v),
                 onPeerMute: (pk, on) => A.voicePeerMute(pk, on),
                 onOpenProfile: (p) => openProfileFor(app, s, p.isLocal ? s.userId : p.id, p.name),
+                onUserMenu: app.userMenu ? (p, x, y) => app.userMenu({ id: p.via === 'discord' ? '' : String(p.isLocal ? s.userId : p.pubkey || p.id), name: p.name || p.id, guest: p.via === 'discord', videoKey: p.videoKey || null, source: 'voice' }, x, y) : null,
                 micMuted: !!s.micMuted,
                 camera: !!s.cameraOn,
                 onCamera: () => A.toggleCamera && A.toggleCamera(),
