@@ -1643,7 +1643,7 @@
 .vx-adv-reset:disabled { opacity: 0.4; cursor: default; }
 .vx-adv-import { position: relative; display: inline-flex; align-items: center; cursor: pointer; overflow: hidden; }
 .vx-adv-file { position: absolute; inset: 0; opacity: 0; cursor: pointer; inline-size: 100%; }
-@media (max-width: 600px) { .vx-adv-ctl { justify-content: flex-start; } .vx-adv .vx-stg-row { flex-wrap: wrap; } }
+@media (max-width: 600px) { .vx-adv-ctl { justify-content: flex-start; } .vx-adv .vx-stg-row { flex-wrap: wrap; } .vx-adv .vx-stg-icon-blank { display: none; } }
 
 .vx-toggle-row {
   display: flex; align-items: center; justify-content: space-between;

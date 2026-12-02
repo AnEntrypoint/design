@@ -8893,7 +8893,7 @@
 .ds-247420 .vx-adv-reset:disabled { opacity: 0.4; cursor: default; }
 .ds-247420 .vx-adv-import { position: relative; display: inline-flex; align-items: center; cursor: pointer; overflow: hidden; }
 .ds-247420 .vx-adv-file { position: absolute; inset: 0; opacity: 0; cursor: pointer; inline-size: 100%; }
-@media (max-width: 600px) { .ds-247420 .vx-adv-ctl { justify-content: flex-start; } .ds-247420 .vx-adv .vx-stg-row { flex-wrap: wrap; } }
+@media (max-width: 600px) { .ds-247420 .vx-adv-ctl { justify-content: flex-start; } .ds-247420 .vx-adv .vx-stg-row { flex-wrap: wrap; } .ds-247420 .vx-adv .vx-stg-icon-blank { display: none; } }
 
 .ds-247420 .vx-toggle-row {
   display: flex; align-items: center; justify-content: space-between;
