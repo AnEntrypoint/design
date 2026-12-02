@@ -153,7 +153,7 @@ export function createMessages(app) {
         const clear = () => A.setChatSearch && A.setChatSearch('');
         return [
             Game3SearchBar({ key: 'sres', count: found.total, query: found.query, scope: 'in this server', loading: found.loading, onClear: clear }),
-            ...found.results.map((r) => Game3SearchResult({ key: 'sr-' + r.id, channel: r.channel, who: r.who, time: headStamp(r.ts, s.h24), text: r.text, file: r.file, onOpen: () => A.openSearchResult && A.openSearchResult(r.channelId, r.id) })),
+            ...found.results.map((r) => Game3SearchResult({ key: 'sr-' + r.id, channel: r.channel, who: r.who, time: headStamp(r.ts, s.h24), text: r.text, file: r.file, onOpen: () => { st.searchOpen = false; if (A.openSearchResult) A.openSearchResult(r.channelId, r.id); } })),
             ...(found.results.length ? [] : [Game3SearchEmpty({ key: 'sr-none', loading: found.loading })]),
         ];
     };
