@@ -2564,6 +2564,7 @@ export interface VoiceAdvancedModalProps {
     open?: boolean;
     /** @default null */
     advanced?: any;
+    onPreview?: (...args: any[]) => any;
     onClose?: (...args: any[]) => any;
     onSet?: (...args: any[]) => any;
     onReset?: (...args: any[]) => any;

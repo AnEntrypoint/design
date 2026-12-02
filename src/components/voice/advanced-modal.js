@@ -56,7 +56,21 @@ function rowFor(def, values, defaults, adv) {
 
 function deviceRow(label, kind, devices, id, adv) {
     const options = (devices && devices.length ? devices : [{ value: '', label: 'System default' }]).map((d) => ({ value: d.value, label: d.label }));
-    return SettingsRowSelect({ icon: kind === 'input' ? 'mic' : 'speaker', label, ariaLabel: label, value: id == null ? '' : id, options, onChange: (v) => adv.onDevice(kind, v || null) });
+    return SettingsRowSelect({ icon: kind === 'input' ? 'mic' : kind === 'video' ? 'camera' : 'speaker', label, ariaLabel: label, value: id == null ? '' : id, options, onChange: (v) => adv.onDevice(kind, v || null) });
+}
+
+function videoRows(adv, advanced, onPreview) {
+    const hubbed = advanced.room && advanced.room.mode === 'hub';
+    const path = hubbed
+        ? 'The room runs through a hub: your size, rate and cap shape what you upload to it, and the hub re-encodes the picture with its own cap and codec before the others get it.'
+        : 'With direct connections the others receive what you send.';
+    return [
+        deviceRow('Camera device', 'video', advanced.videoDevices, advanced.videoId, adv),
+        SettingsRow({ icon: 'blank', label: 'Camera preview', description: 'Only you see it. Nothing is sent to the room.',
+            action: onPreview ? h('button', { type: 'button', class: 'vx-btn', 'aria-pressed': advanced.preview ? 'true' : 'false', onclick: () => onPreview(!advanced.preview) }, advanced.preview ? 'Stop preview' : 'Preview camera') : null }),
+        advanced.preview ? h('video', { key: 'preview', class: 'vx-adv-preview' + (advanced.values.mirrorPreview ? ' mirror' : ''), 'data-video-peer': 'preview', autoplay: true, playsinline: true, muted: true, 'aria-label': 'your camera preview' }) : null,
+        SettingsRow({ icon: 'blank', label: 'What reaches the others', description: path + ' Discord receives no camera or screen video: the bridge carries audio only.' }),
+    ].filter(Boolean);
 }
 
 function roomSection(advanced, onRoom) {
@@ -77,10 +91,11 @@ function roomSection(advanced, onRoom) {
         SettingsRowToggle({ icon: 'blank', label: 'Room stereo (admin)', checked: policy ? policy.stereo : true, onToggle: (v) => onRoom({ bitrateKbps: policy ? policy.bitrateKbps : (r.bitrateKbps || 128), stereo: v, fec: policy ? policy.fec : true }) }),
         SettingsRowToggle({ icon: 'blank', label: 'Room forward error correction (admin)', checked: policy ? policy.fec : true, onToggle: (v) => onRoom({ bitrateKbps: policy ? policy.bitrateKbps : (r.bitrateKbps || 128), stereo: policy ? policy.stereo : true, fec: v }) }),
     ] : [];
-    return SettingsSection({ title: 'Room quality', children: [SettingsRow({ icon: 'blank', label: 'Effective quality', description: line }), ...adminRows] });
+    const discord = SettingsRow({ icon: 'blank', label: 'If this room is bridged to Discord', description: 'Discord gets audio only. The bridge re-encodes it at no more than the Discord server voice bitrate (96 kbps unless the server is boosted) in 20 ms packets, so a higher bitrate or another packet length here does not reach Discord.' });
+    return SettingsSection({ title: 'Room quality', children: [SettingsRow({ icon: 'blank', label: 'Effective quality', description: line }), discord, ...adminRows] });
 }
 
-export function VoiceAdvancedModal({ open = false, advanced = null, onClose, onSet, onReset, onPeer, onDevice, onProfile, onExport, onImport, onRejoin, onRoom } = {}) {
+export function VoiceAdvancedModal({ open = false, advanced = null, onPreview, onClose, onSet, onReset, onPeer, onDevice, onProfile, onExport, onImport, onRejoin, onRoom } = {}) {
     if (!open || !advanced) return null;
     const adv = { ...advanced, onSet, onReset, onDevice, onPeer };
     if (!restoreEl && typeof document !== 'undefined') restoreEl = document.activeElement;
@@ -100,6 +115,7 @@ export function VoiceAdvancedModal({ open = false, advanced = null, onClose, onS
         children: [
             ...(g.title === 'Capture' ? [deviceRow('Input device', 'input', advanced.inputDevices, advanced.inputId, adv)] : []),
             ...(g.title === 'Playback' ? [deviceRow('Output device', 'output', advanced.outputDevices, advanced.outputId, adv)] : []),
+            ...(g.title === 'Camera' ? videoRows(adv, advanced, onPreview) : []),
             ...g.defs.map((d) => rowFor(d, advanced.values, advanced.defaults, adv)),
         ]
     }));
@@ -130,7 +146,7 @@ export function VoiceAdvancedModal({ open = false, advanced = null, onClose, onS
     },
         h('div', { class: 'vx-modal vx-adv', role: 'dialog', 'aria-modal': 'true', 'aria-label': 'Advanced voice settings', tabindex: '-1' },
             h('div', { class: 'vx-modal-head' },
-                h('h2', { class: 'vx-modal-title' }, 'Advanced voice'),
+                h('h2', { class: 'vx-modal-title' }, 'Advanced voice and video'),
                 h('button', { type: 'button', class: 'vx-modal-x', 'aria-label': 'close', onclick: close }, Icon('x'))
             ),
             h('div', { class: 'vx-modal-body' },

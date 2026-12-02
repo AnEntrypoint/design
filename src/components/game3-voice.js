@@ -12,7 +12,7 @@ const micHint = (muted, activated) => {
     return touch ? 'You are muted, tap the mic to talk' : 'You are muted. Hold Space to talk, or press the mic to stay open';
 };
 
-export function Game3VoiceView({ activated = false, joined = true, connecting = false, onJoin, peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, textName = 'general', onText, onMic, onCamera, onSettings, onOpenProfile, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
+export function Game3VoiceView({ activated = false, joined = true, connecting = false, onJoin, peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, textName = 'general', onText, onMic, onCamera, onSettings, mirrorLocal = false, pinned = null, onPin, onFullscreen, onOpenProfile, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
     const tiles = participants.map((p, i) => {
         const initial = String(p.name || '?').trim().slice(0, 1).toUpperCase();
         const guest = p.via === 'discord';
@@ -21,7 +21,7 @@ export function Game3VoiceView({ activated = false, joined = true, connecting = 
         const adjusting = adjustable && peerOpen === 'tile:' + p.pubkey;
         return h('div', {
             key: p.id || ('p' + i),
-            class: 'ds-g3-vtile' + (p.speaking ? ' talk' : '') + (guest ? ' via-discord' : ''),
+            class: 'ds-g3-vtile' + (p.speaking ? ' talk' : '') + (guest ? ' via-discord' : '') + (p.videoKey && p.isLocal && mirrorLocal ? ' mirror' : '') + (p.videoKey && pinned === p.videoKey ? ' pinned' : ''),
             role: open ? 'button' : (guest ? 'group' : null),
             tabindex: open ? '0' : null,
             'aria-label': guest ? (p.name || 'Discord user') + ', in Discord' + (p.deafened ? ', deafened' : p.muted ? ', muted' : '') + (p.speaking ? ', speaking' : '') : null,
@@ -31,6 +31,9 @@ export function Game3VoiceView({ activated = false, joined = true, connecting = 
         },
             p.videoKey ? h('video', { class: 'ds-g3-vvideo', 'data-video-peer': p.videoKey, autoplay: true, playsinline: true, muted: !!p.isLocal }) : (guest && p.avatar ? h('img', { class: 'ds-g3-vav ds-g3-vav-img', src: p.avatar, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('div', { class: 'ds-g3-vav', style: 'background:' + game3AvatarBg(p.name, p.id) }, game3AvInitial(initial, p.id))),
             h('span', { class: 'ds-g3-vnm' }, p.name || p.id),
+            p.videoKey && onPin ? h('div', { key: 'vtools', class: 'ds-g3-vtools', onclick: (e) => e.stopPropagation(), onkeydown: (e) => e.stopPropagation() },
+                h('button', { type: 'button', 'aria-pressed': pinned === p.videoKey ? 'true' : 'false', 'aria-label': (pinned === p.videoKey ? 'Unpin ' : 'Pin ') + (p.name || p.id), onclick: () => onPin(p.videoKey) }, pinned === p.videoKey ? 'Unpin' : 'Pin'),
+                onFullscreen ? h('button', { type: 'button', 'aria-label': 'Full screen ' + (p.name || p.id), onclick: (e) => onFullscreen(e.currentTarget.closest('.ds-g3-vtile')) }, 'Full screen') : null) : null,
             Game3LinkBars({ key: 'link', link: p.link }),
             adjustable ? Game3PeerButton({ key: 'peerbtn', name: p.name || p.id, muted: p.localMuted, open: adjusting, onToggle: () => onPeerToggle('tile:' + p.pubkey) }) : null,
             adjusting ? Game3PeerControls({ key: 'peerctl', name: p.name || p.id, volume: p.volume, muted: p.localMuted, onVolume: (v) => onPeerVolume(p.pubkey, v), onMute: (on) => onPeerMute(p.pubkey, on) }) : null,

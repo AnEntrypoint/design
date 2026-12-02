@@ -13957,6 +13957,13 @@
 .ds-247420.ds-247420 .ds-g3-inbox-empty { color: #949ba4; font-size: 14px; }
 
 .ds-247420.ds-247420 .ds-g3-vvideo { width: 100%; height: 100%; object-fit: cover; border-radius: var(--r-1); }
+.ds-247420.ds-247420 .ds-g3-vtile.mirror .ds-g3-vvideo, .ds-247420.ds-247420 .vx-adv-preview.mirror { transform: scaleX(-1); }
+.ds-247420.ds-247420 .ds-g3-tiles .ds-g3-vtile.pinned { order: -1; flex-basis: 100%; width: 100%; max-width: 100%; height: auto; aspect-ratio: 16 / 9; max-height: 70vh; }
+.ds-247420.ds-247420 .ds-g3-vtile.pinned .ds-g3-vvideo, .ds-247420.ds-247420 .ds-g3-vtile:fullscreen .ds-g3-vvideo { object-fit: contain; }
+.ds-247420.ds-247420 .ds-g3-vtools { position: absolute; inset-inline-end: var(--space-2); inset-block-end: var(--space-2); display: flex; gap: var(--space-1); }
+.ds-247420.ds-247420 .ds-g3-vtools button { background: #111214; color: #dbdee1; border: 0; border-radius: var(--r-0); padding: var(--space-1) var(--space-2); font-size: var(--fs-micro); cursor: pointer; }
+.ds-247420.ds-247420 .ds-g3-vtools button:hover, .ds-247420.ds-247420 .ds-g3-vtools button:focus-visible { background: #404249; color: #fff; }
+.ds-247420.ds-247420 .vx-adv-preview { display: block; inline-size: 100%; max-block-size: 240px; background: #060607; object-fit: contain; }
 .ds-247420.ds-247420 .ds-g3-vcbtn.on { color: #23a55a; }
 
 .ds-247420.ds-247420 .ds-g3-mcat { line-height: 18px; }
