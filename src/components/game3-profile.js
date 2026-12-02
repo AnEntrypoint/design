@@ -17,7 +17,7 @@ const birthdayText = (b) => {
 
 const safeHref = (u) => { try { const x = new URL(String(u)); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : ''; } catch { return ''; } };
 
-export function Game3ProfileBody({ member, npub = '', note = '', onCopyNpub, onNote, isSelf = false, devMode = false, onMessage, onSettings, preview = false, key } = {}) {
+export function Game3ProfileBody({ member, npub = '', note = '', onCopyNpub, onNote, isSelf = false, devMode = false, onMessage, onActions, onSettings, preview = false, key } = {}) {
     const name = member.name || member.identity || 'user';
     const status = member.status || 'online';
     const [statusName, dot] = STATUS[status] || STATUS.online;
@@ -60,13 +60,14 @@ export function Game3ProfileBody({ member, npub = '', note = '', onCopyNpub, onN
                 preview ? null : isSelf
                     ? h('div', { class: 'ds-g3-btnp', role: 'button', tabindex: '0', onclick: () => onSettings && onSettings() }, '\u2699\uFE0F Edit settings')
                     : h('div', { class: 'ds-g3-btnp', role: 'button', tabindex: '0', onclick: () => onMessage && onMessage(member) }, '\u{1F4AC} Message @' + name),
+                ...(!preview && !isSelf && onActions && member.identity ? [h('button', { key: 'acts', type: 'button', class: 'ds-g3-btnp ds-g3-btnp-alt', onclick: (e) => { const r = e.currentTarget.getBoundingClientRect(); onActions(member, r.left, r.top); } }, 'Member actions')] : []),
                 ...(preview ? [] : [h('div', { key: 'hint', class: 'ds-g3-pc-hint' }, 'start a chat from Message, or mention them in a channel with @' + name)]),
                 ...(!preview && devMode && member.identity ? [h('div', { class: 'ds-g3-btnp ds-g3-btnp-alt', role: 'button', tabindex: '0', onclick: () => navigator.clipboard && navigator.clipboard.writeText(member.identity) }, 'Copy User ID')] : []))));
 }
 
-export function Game3ProfileCard({ member, npub = '', note = '', onCopyNpub, onNote, isSelf = false, devMode = false, onClose, onMessage, onSettings, key } = {}) {
+export function Game3ProfileCard({ member, npub = '', note = '', onCopyNpub, onNote, isSelf = false, devMode = false, onClose, onMessage, onActions, onSettings, key } = {}) {
     if (!member) return null;
     const name = member.name || member.identity || 'user';
     return h('div', { key, class: 'ds-g3-scrim', role: 'dialog', 'aria-modal': 'true', 'aria-label': name + ' profile', onclick: (e) => { if (e.target === e.currentTarget && onClose) onClose(); } },
-        Game3ProfileBody({ member, npub, note, onCopyNpub, onNote, isSelf, devMode, onMessage, onSettings }));
+        Game3ProfileBody({ member, npub, note, onCopyNpub, onNote, isSelf, devMode, onMessage, onActions, onSettings }));
 }

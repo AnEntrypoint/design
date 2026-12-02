@@ -10,8 +10,10 @@ const release = (el) => {
     clearTimeout(held.timer);
     el._dsHold = null;
     if (!held.fired) return;
-    document.addEventListener('click', swallow, { capture: true, once: true });
-    setTimeout(() => document.removeEventListener('click', swallow, true), CLICK_AFTER_MS);
+    for (const type of ['mousedown', 'click']) {
+        document.addEventListener(type, swallow, { capture: true, once: true });
+        setTimeout(() => document.removeEventListener(type, swallow, true), CLICK_AFTER_MS);
+    }
 };
 
 let dismissing = false;

@@ -76,6 +76,7 @@ export function mountCommunityApp(root, adapter = {}) {
                 ...(s.homeMode || chType.traits?.members === false ? [] : [Game3MemberList({
                     categories: (s.memberCategories || []).map((c) => ({ ...c, members: (c.members || []).map((m) => ({ ...m, accountName: (s.accountNames || {})[m.identity] || '' })) })), apps: s.memberApps || [], open: !!s.memberListOpen, userId: s.userId,
                     onSelectMember: (m) => { st.card = { open: true, member: m }; render(); },
+                    onMemberMenu: A.memberMenu ? (m, x, y) => A.memberMenu(m.identity, m.name, x, y) : null,
                 })]),
                     ),
                 ),
