@@ -1,3 +1,4 @@
+import { Icon } from '../components/shell.js';
 import * as webjsx from '../../vendor/webjsx/index.js';
 import { messageKindFor, messageProps } from '../modules/index.js';
 import { Game3Message, isJumbo } from '../components/game3-message.js';
@@ -6,7 +7,7 @@ import { Game3DayDivider } from '../components/game3-day.js';
 import { Game3SystemLine } from '../components/game3-system.js';
 import { Game3NewDivider } from '../components/game3-newdiv.js';
 import { Game3NewBar } from '../components/game3-newbar.js';
-import { Game3SearchBar } from '../components/game3-search.js';
+import { Game3SearchBar, Game3SearchResult, Game3SearchEmpty } from '../components/game3-search.js';
 import { EMOJI } from '../game3-data.js';
 import { openProfileFor } from './profile-open.js';
 import { ignoreFailure } from '../best-effort.js';
@@ -111,6 +112,7 @@ export function createMessages(app) {
     };
     const dayLabel = (ts) => (ts ? new Date(ts).toLocaleDateString([], { month: 'long', day: 'numeric', year: 'numeric' }) : '');
     const withDividers = (s, rows) => {
+        if (s.search) return rows;
         const msgs = s.messages || [];
         let prev = '';
         return rows.flatMap((r, i) => {
@@ -127,6 +129,8 @@ export function createMessages(app) {
         const items = [
             A.reactToMessage ? { key: 'react', label: 'Add Reaction', glyph: '😀', onClick: (e) => { st.moreFor = null; openPicker(e); } } : null,
             { key: 'reply', label: 'Reply', glyph: '↩', onClick: () => { close(); if (A.startReply) A.startReply({ id: m.id, username, text: m.content }); } },
+            A.replyInThread && s.canThread && m.id ? { key: 'thread', label: 'Reply in Thread', glyph: Icon('thread', { size: 16 }), onClick: () => { close(); A.replyInThread({ id: m.id, username, text: m.content || '' }); } } : null,
+            A.copyMessageLink && !s.homeMode && m.id && !m.send ? { key: 'link', label: 'Copy Message Link', glyph: Icon('link', { size: 16 }), onClick: () => { close(); A.copyMessageLink(m.id); } } : null,
             { key: 'mention', label: 'Mention @' + username, glyph: '@', onClick: () => { close(); if (A.setInput) A.setInput((s.chatInputValue || '') + '@' + username + ' '); } },
             { key: 'copy', label: 'Copy Text', glyph: '📋', onClick: () => { close(); if (navigator.clipboard) navigator.clipboard.writeText(m.content || '').catch(ignoreFailure); } },
             A.markUnread ? { key: 'unread', label: 'Mark Unread', glyph: '🔵', onClick: () => { st.moreFor = null; A.markUnread(m.id); render(); } } : null,
@@ -143,11 +147,22 @@ export function createMessages(app) {
         if (!fresh.length || s.chatSearch || s.homeMode) return null;
         return Game3NewBar({ key: 'newbar', count: fresh.length, since: clockOf(s.newAt * 1000, s.h24), onJump: () => { const el = root.querySelector('#newline'); if (el) el.scrollIntoView({ block: 'center' }); }, onRead: A.markChannelRead ? () => A.markChannelRead() : null });
     };
+    const searchRows = (s) => {
+        const found = s.search;
+        const clear = () => A.setChatSearch && A.setChatSearch('');
+        return [
+            Game3SearchBar({ key: 'sres', count: found.total, query: found.query, scope: 'in this server', loading: found.loading, onClear: clear }),
+            ...found.results.map((r) => Game3SearchResult({ key: 'sr-' + r.id, channel: r.channel, who: r.who, time: headStamp(r.ts, s.h24), text: r.text, file: r.file, onOpen: () => A.openSearchResult && A.openSearchResult(r.channelId, r.id) })),
+            ...(found.results.length ? [] : [Game3SearchEmpty({ key: 'sr-none', loading: found.loading })]),
+        ];
+    };
     const game3Rows = (s) => {
+        if (s.search) return searchRows(s);
         const msgs = s.messages || [];
         const selfId = s.userId;
         const newIndex = s.newAt ? msgs.findIndex((m) => m.type !== 'system' && String(m.userId) !== String(selfId) && m.timestamp / 1000 > s.newAt) : -1;
-        const quick = [...new Set([...(st.recentEmoji || []), '\u{1F44D}', '\u{2764}\u{FE0F}', '\u{1F602}'])].slice(0, 3);
+        const recent = s.recentEmoji || [];
+        const quick = [...new Set([...recent, '\u{1F44D}', '\u{2764}\u{FE0F}', '\u{1F602}'])].slice(0, 3);
         const myName = s.currentUser && (s.currentUser.displayName || s.currentUser.username || s.currentUser.name);
         const rows = msgs.map((m, i) => {
             if (m.type === 'system') {
@@ -163,11 +178,12 @@ export function createMessages(app) {
             const continuation = !!prev && prev.type !== 'system' && String(prev.userId) === String(m.userId) && ((prev.bridgeUser && prev.bridgeUser.name) || '') === ((m.bridgeUser && m.bridgeUser.name) || '') && ((prev.bridgeUser && prev.bridgeUser.picture) || '') === ((m.bridgeUser && m.bridgeUser.picture) || '') && !(m.timestamp && prev.timestamp && m.timestamp - prev.timestamp >= 7 * 60e3);
             const nameFor = (u) => (String(u) === String(selfId) ? 'You' : ((A.resolveProfile && A.resolveProfile(u)) || 'someone'));
             const reactions = Array.isArray(m.reactions) ? m.reactions.map(r => ({ emoji: r.emoji, count: r.count != null ? r.count : (r.users ? r.users.length : 1), you: !!(r.you || (r.users && selfId && r.users.includes(selfId))), who: r.users ? r.users.map(nameFor) : null })) : [];
-            const remember = (emoji) => { if (EMOJI.includes(emoji)) st.recentEmoji = [emoji, ...(st.recentEmoji || []).filter((x) => x !== emoji)].slice(0, 3); };
+            const remember = (emoji) => { if (EMOJI.includes(emoji) && A.noteEmoji) A.noteEmoji(emoji); };
             const react = (emoji) => { remember(emoji); if (A.reactToMessage) A.reactToMessage(m.id, m.userId, emoji); };
             const openPicker = () => {
                 if (!A.reactToMessage) return;
                 st.reactPickFor = st.reactPickFor === m.id ? null : m.id;
+                st.emojiQuery = '';
                 st.moreFor = null;
                 render();
             };
@@ -196,10 +212,11 @@ export function createMessages(app) {
                 saved: (s.savedIds || []).includes(m.id),
                 onSave: A.toggleSave ? () => A.toggleSave({ id: m.id, who: username, text: m.content || '' }) : null,
                 pickerOpen: st.reactPickFor === m.id,
+                recentEmoji: recent, emojiQuery: st.emojiQuery, onEmojiQuery: (q) => { st.emojiQuery = q; render(); },
                 onPick: (em) => { st.reactPickFor = null; react(em); render(); },
                 sendState: m.send || null, seen: !!m.seen, accountName: (s.accountNames || {})[m.userId] || '',
                 onRetry: () => A.retrySend && A.retrySend(m.id),
-                onJump: s.chatSearch ? () => { if (A.setChatSearch) A.setChatSearch(''); setTimeout(() => { const el = root.querySelector('#m-' + m.id); if (el) el.scrollIntoView({ block: 'center' }); }, 600); } : null,
+                onJump: s.chatSearch ? () => { if (A.setChatSearch) A.setChatSearch(''); setTimeout(() => { if (A.jumpToMessage) A.jumpToMessage(m.id); }, 600); } : null,
                 onMore: () => { st.moreFor = st.moreFor === m.id ? null : m.id; render(); },
                 moreOpen: st.moreFor === m.id,
                 moreItems: moreItemsFor(m, s, username, openPicker),

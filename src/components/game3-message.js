@@ -1,5 +1,5 @@
 import { Game3PollCard } from './game3-poll.js';
-import { EMOJI } from '../game3-data.js';
+import { Game3EmojiPicker } from './game3-emoji.js';
 import { renderMarkdown } from './game3-markdown.js';
 import { Game3InviteCard } from './game3-invite.js';
 import * as webjsx from '../../vendor/webjsx/index.js';
@@ -54,7 +54,7 @@ const attachNodes = (a) => {
 
 const spoilerNodes = (text, mentions) => renderMarkdown(text, { mentions });
 
-export function Game3Message({ mentionTexts = [], edited = false, onEdit = null, attachment = null, onJumpReply, quick = QUICK, mention = false, onMention, pickerOpen = false, onPick, unfurls = [], sticker = null, sendState = null, seen = false, accountName = '', onRetry, onJump, onMore, pinned = false, saved = false, onSave, moreOpen = false, moreItems = [], remind = [], onRemind, poll = null, invite = null, key, id, name = '', initial = '?', avatarColor = 'var(--accent)', time = '', headTime = '', fullTime = '', continuation = false, text = '', reply = null, reactions = [], mine = false, onReact, onAddReaction, onReply, onDelete, onPin, onOpenProfile, devMode = false, messageId = '', userId = '', jumbo = false, compact = false, previews = true, embeds = true } = {}) {
+export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, mentionTexts = [], edited = false, onEdit = null, attachment = null, onJumpReply, quick = QUICK, mention = false, onMention, pickerOpen = false, onPick, unfurls = [], sticker = null, sendState = null, seen = false, accountName = '', onRetry, onJump, onMore, pinned = false, saved = false, onSave, moreOpen = false, moreItems = [], remind = [], onRemind, poll = null, invite = null, key, id, name = '', initial = '?', avatarColor = 'var(--accent)', time = '', headTime = '', fullTime = '', continuation = false, text = '', reply = null, reactions = [], mine = false, onReact, onAddReaction, onReply, onDelete, onPin, onOpenProfile, devMode = false, messageId = '', userId = '', jumbo = false, compact = false, previews = true, embeds = true } = {}) {
     const bodyNodes = poll ? [Game3PollCard(poll)] : invite ? [Game3InviteCard(invite)] : sticker ? [h('img', { key: 'stk', class: 'ds-g3-stk', src: sticker.url, title: sticker.name, alt: sticker.name })] : null;
     const copyText = copyToClipboard;
     const openWho = (e) => { if (e && e.shiftKey && onMention) onMention(); else if (onOpenProfile) onOpenProfile(); };
@@ -92,7 +92,7 @@ export function Game3Message({ mentionTexts = [], edited = false, onEdit = null,
         moreItems.map((it) => h('div', { key: it.key, role: 'menuitem', tabindex: '0', onclick: (e) => it.onClick(e) }, it.label, h('span', {}, it.glyph))),
         remind.length ? h('div', { key: 'sep', class: 'ds-g3-msep' }, 'Remind me about this') : null,
         remind.length ? h('div', { key: 'rm', class: 'ds-g3-rmrow' }, remind.map(([mn, lab]) => h('b', { key: 'r' + mn, role: 'button', tabindex: '0', onclick: () => onRemind && onRemind(mn) }, lab))) : null) : null;
-    const picker = pickerOpen ? h('div', { key: 'rxpick', class: 'ds-g3-epick ds-g3-rxpick', 'data-ds-float': '1' }, EMOJI.map((e) => h('span', { key: e, role: 'button', tabindex: '0', onclick: () => onPick && onPick(e) }, e))) : null;
+    const picker = pickerOpen ? Game3EmojiPicker({ key: 'rxpick', extra: 'ds-g3-rxpick', float: true, recent: recentEmoji, query: emojiQuery, onQuery: onEmojiQuery, onPick: (e) => onPick && onPick(e) }) : null;
     const onDouble = onReply ? (e) => {
         if (e.target.closest && e.target.closest('a,button,.ds-g3-rx,.ds-g3-bar,.ds-g3-pollo,.ds-g3-who,img')) return;
         const sel = window.getSelection && window.getSelection();

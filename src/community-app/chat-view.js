@@ -96,7 +96,7 @@ export function createChatView(app, { messages, rail }) {
         const typingUsers = s.typingUsers || [];
         const typingText = typingUsers.length === 0 ? '' : typingUsers.length === 1 ? typingUsers[0] + ' is typing\u2026' : typingUsers.length === 2 ? typingUsers[0] + ' and ' + typingUsers[1] + ' are typing\u2026' : 'Several people are typing\u2026';
         return Chat({
-            title: ch.name || 'general', sub, locked, emptySub, messages: mapMessages(s), rows: [game3NewBar(s)].filter(Boolean).concat((s.homeMode && s.activeDmPeer ? [Game3DmWelcome({ key: 'dmwelcome', name: ch.name || '', initial: initial(ch.name || ''), color: game3AvatarBg(ch.name || '') })] : s.homeMode || s.chatSearch ? [] : [historyHead(s, ch)]).concat(withDividers(s, game3Rows(s)))), header: null,
+            title: ch.name || 'general', sub, locked, emptySub, messages: s.search ? [] : mapMessages(s), rows: [game3NewBar(s)].filter(Boolean).concat((s.homeMode && s.activeDmPeer ? [Game3DmWelcome({ key: 'dmwelcome', name: ch.name || '', initial: initial(ch.name || ''), color: game3AvatarBg(ch.name || '') })] : s.homeMode || s.search ? [] : [historyHead(s, ch)]).concat(withDividers(s, game3Rows(s)))), header: null,
             composer: h('div', { class: 'cm-composer-wrap' }, Game3Composer({ nope: s.composerLockedNope ? 'You do not have permission to send messages in this channel.' : '', mentions: mentionNames(s), stickersAvailable: !!s.stickerBase && !s.composerLockedReason, stickerPop: st.stickersOpen && !!s.stickerBase, stickerBase: s.stickerBase || '', stickerTitle: (((s.servers || []).find((sv) => sv.id === s.currentServerId) || {}).name || 'Zellous'), onStickers: s.homeMode ? null : () => { st.stickersOpen = !st.stickersOpen; st.emojisOpen = false; render(); }, onStickerPick: (id) => { st.stickersOpen = false; if (A.send) A.send(stickerText(id)); render(); }, typing: typingText,
                 value: s.chatInputValue || '',
                 placeholder: s.composerLockedReason ? s.composerLockedReason : (s.homeMode ? 'Message @' + (ch.name || 'someone') : 'Message #' + (ch.name || 'general')),
@@ -115,9 +115,10 @@ export function createChatView(app, { messages, rail }) {
                 stages: st.stages,
                 onStageSend: sendStages,
                 onStageCancel: (id) => st.stageCancel(id),
-                onEmoji: () => { st.emojisOpen = !st.emojisOpen; st.stickersOpen = false; render(); },
+                onEmoji: () => { st.emojisOpen = !st.emojisOpen; st.emojiQuery = ''; st.stickersOpen = false; render(); },
+                emojiRecent: s.recentEmoji || [], emojiQuery: st.emojiQuery, onEmojiQuery: (q) => { st.emojiQuery = q; render(); },
                 emojiPop: st.emojisOpen,
-                onEmojiPick: (em) => { if (A.setInput) A.setInput((s.chatInputValue || '') + em); },
+                onEmojiPick: (em) => { if (A.noteEmoji) A.noteEmoji(em); if (A.setInput) A.setInput((s.chatInputValue || '') + em); },
                 disabled: !!s.composerLockedReason, disabledReason: s.composerLockedReason || undefined,
             })),
         });

@@ -69,6 +69,13 @@ export function makeThreadAutoScroll(getCount, onUpdate) {
             if (!state.stick || hasSelectionInside(el) || el.querySelector('[data-ds-float]')) return;
             toBottom();
         };
+        const onReveal = (e) => {
+            e.target.scrollIntoView({ block: 'center', behavior: 'instant' });
+            state.stick = false;
+            anchor = anchorOf(el);
+            notify();
+        };
+        el.addEventListener('ds-reveal', onReveal);
         el.addEventListener('scroll', onScroll, { passive: true });
         el.addEventListener('load', onMutate, true);
         el.addEventListener('loadedmetadata', onMutate, true);
@@ -77,6 +84,6 @@ export function makeThreadAutoScroll(getCount, onUpdate) {
         const mo = new MutationObserver(onMutate);
         mo.observe(el, { childList: true, subtree: true });
         toBottom();
-        return () => { mo.disconnect(); if (ro) ro.disconnect(); el.removeEventListener('scroll', onScroll); el.removeEventListener('load', onMutate, true); el.removeEventListener('loadedmetadata', onMutate, true); el._dsAutoScroll = null; };
+        return () => { mo.disconnect(); if (ro) ro.disconnect(); el.removeEventListener('scroll', onScroll); el.removeEventListener('ds-reveal', onReveal); el.removeEventListener('load', onMutate, true); el.removeEventListener('loadedmetadata', onMutate, true); el._dsAutoScroll = null; };
     };
 }

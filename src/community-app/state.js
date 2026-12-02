@@ -29,6 +29,7 @@ export function createApp(root, adapter) {
             renaming: null,
             statusPreset: 'never',
             reactPickFor: null,
+            emojiQuery: '',
             soundToast: null,
             railDragId: null,
             lastSwitcherKey: 0,

@@ -1,6 +1,7 @@
 import * as webjsx from '../../vendor/webjsx/index.js';
 import { Icon } from './shell.js';
-import { CMDS, EMOJI_NAMES, EMOJI, STICKERS } from '../game3-data.js';
+import { CMDS, EMOJI_NAMES, STICKERS } from '../game3-data.js';
+import { Game3EmojiPicker } from './game3-emoji.js';
 
 const h = webjsx.createElement;
 
@@ -27,7 +28,7 @@ const acOptions = (value, mentions, channels) => {
     return f.length ? { head: 'Members', items: f.map((p) => ({ key: (p.pubkey || '') + p.name, label: p.name, small: p.note || null, insert: '@' + p.name, person: p })) } : null;
 };
 
-export function Game3Composer({ channels = [], onMentionPick, editing = false, onCancelEdit, mentions = [], typing = null, value = '', placeholder = '', maxLength = 4000, disabled = false, disabledReason, replyTo = null, onCancelReply, onInput, onSend, onKeyDown, onAttach, onEmoji, onStickers, stickersAvailable = false, nope = '', emojiPop = false, onEmojiPick, stickerPop = false, stickerBase = '', stickerTitle = '', onStickerPick, stages = [], onStageSend, onStageCancel, onPasteFiles, key } = {}) {
+export function Game3Composer({ emojiRecent = [], emojiQuery = '', onEmojiQuery, channels = [], onMentionPick, editing = false, onCancelEdit, mentions = [], typing = null, value = '', placeholder = '', maxLength = 4000, disabled = false, disabledReason, replyTo = null, onCancelReply, onInput, onSend, onKeyDown, onAttach, onEmoji, onStickers, stickersAvailable = false, nope = '', emojiPop = false, onEmojiPick, stickerPop = false, stickerBase = '', stickerTitle = '', onStickerPick, stages = [], onStageSend, onStageCancel, onPasteFiles, key } = {}) {
     const count = maxLength && value ? value.length + ' / ' + maxLength : null;
     const submit = (ta) => {
         const v = ta.value;
@@ -47,7 +48,7 @@ export function Game3Composer({ channels = [], onMentionPick, editing = false, o
             h('div', { class: 'ds-g3-ac-h' }, ac.head),
             ac.items.map((it) => h('div', { key: it.key, class: 'ds-g3-ac-it', role: 'option', onclick: (e) => apply(it.insert, e.currentTarget.closest('.ds-g3-comp'), it.person) },
                 it.glyph ? h('span', { class: 'ds-g3-ac-glyph' }, it.glyph) : null, it.label, it.small ? h('small', {}, it.small) : null))) : null,
-        emojiPop ? h('div', { key: 'cpick', class: 'ds-g3-cpick ds-g3-epick' }, EMOJI.map((e) => h('span', { key: e, role: 'button', tabindex: '0', onclick: (ev) => { if (onEmojiPick) onEmojiPick(e); const ta = ev.currentTarget.closest('.ds-g3-comp').querySelector('textarea'); setTimeout(() => ta && ta.focus(), 0); } }, e))) : null,
+        emojiPop ? Game3EmojiPicker({ key: 'cpick', extra: 'ds-g3-cpick', recent: emojiRecent, query: emojiQuery, onQuery: onEmojiQuery, onPick: (emoji, ev) => { const ta = ev.currentTarget.closest('.ds-g3-comp').querySelector('textarea'); if (onEmojiPick) onEmojiPick(emoji); setTimeout(() => ta && ta.focus(), 0); } }) : null,
         stickerPop ? h('div', { key: 'stkpop', class: 'ds-g3-stkpop' },
             h('div', { class: 'ds-g3-stk-h' }, 'Stickers · ' + stickerTitle),
             h('div', { class: 'ds-g3-stkgrid' }, STICKERS.map((x) => h('img', { key: x.id, src: stickerBase + x.id + '.webp', title: x.name, alt: x.name, loading: 'lazy', onclick: () => onStickerPick && onStickerPick(x.id) })))) : null,
