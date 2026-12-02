@@ -10,6 +10,7 @@ import { fileIconName } from './chat-message-parts/inline.js';
 import { fmtFileSize } from './files.js';
 
 const h = webjsx.createElement;
+const hostOf = (u) => { try { return new URL(u).hostname; } catch { return u; } };
 const QUICK = ['\u{1F44D}', '\u{2764}\u{FE0F}', '\u{1F602}'];
 const copyToClipboard = (value) => { if (navigator.clipboard) navigator.clipboard.writeText(String(value || '')).catch(ignoreFailure); };
 
@@ -21,11 +22,15 @@ export function isJumbo(text) {
 
 
 
-const CARD_IMAGE_RE = /\.(?:png|jpe?g|gif|webp)(?:\?|$)/i;
+const CARD_IMAGE_RE = /\.(?:png|jpe?g|gif|webp|mp4|webm|m4v|ogv|mov|mp3|wav|ogg|oga|m4a|flac|opus)(?:\?|$)/i;
+const PLAY_RE = /https?:\/\/[^\s<>"']+\.(mp4|webm|m4v|ogv|mov|mp3|wav|ogg|oga|m4a|flac|opus)(?:\?[^\s<>"']*)?(?=$|[\s<>"'])/gi;
+const VIDEO_TYPES = new Set(['mp4', 'webm', 'm4v', 'ogv', 'mov']);
+const playerNode = (src, video, key) => h(video ? 'video' : 'audio', { key, class: video ? 'ds-g3-video' : 'ds-g3-audio', src, controls: 'controls', preload: 'metadata', playsinline: 'playsinline', 'aria-label': (video ? 'video ' : 'audio ') + decodeURIComponent(src.split('?')[0].split('/').pop() || 'file') });
+const playNodes = (value, on) => on === false ? [] : [...new Map([...String(value || '').matchAll(PLAY_RE)].map((m) => [m[0], m[1].toLowerCase()]))].slice(0, 3).map(([u, ext], i) => playerNode(u, VIDEO_TYPES.has(ext), 'play' + i));
 const YT_RE = /(?:youtube\.com\/(?:watch\?v=|shorts\/)|youtu\.be\/)([\w-]{11})/;
 const cardNodes = (value, on, unfurls = []) => on === false ? [] : [...new Set(String(value || '').match(/https?:\/\/[^\s<>"'|]+/gi) || [])].filter((u) => !CARD_IMAGE_RE.test(u)).slice(0, 3).map((u, i) => {
     const rich = unfurls.find((p) => p.url === u);
-    if (rich) return h('a', { key: 'card' + i, class: 'ds-g3-lcard' + (rich.image && !YT_RE.test(u) ? ' ds-g3-side' : ''), href: u, target: '_blank', rel: 'noopener noreferrer' },
+    if (rich) return h('a', { key: 'card' + i, class: 'ds-g3-lcard' + (rich.image && !YT_RE.test(u) ? ' ds-g3-side' : ''), title: 'Opens ' + hostOf(u), href: u, target: '_blank', rel: 'noopener noreferrer' },
         h('span', { key: 'lb', class: 'ds-g3-lbody' },
             h('span', { key: 'ls', class: 'ds-g3-lsite' }, (() => { try { return new URL(u).hostname.replace(/^www\./, ''); } catch (e) { return u; } })()),
             h('span', { key: 'lt', class: 'ds-g3-ltitle ds-g3-real' }, rich.title || u),
@@ -34,7 +39,7 @@ const cardNodes = (value, on, unfurls = []) => on === false ? [] : [...new Set(S
     let host = '', path = '';
     try { const x = new URL(u); host = x.hostname.replace(/^www\./, ''); path = decodeURIComponent(x.pathname + x.search).slice(0, 80); } catch (e) { return null; }
     const yt = YT_RE.exec(u);
-    return h('a', { key: 'card' + i, class: 'ds-g3-lcard', href: u, target: '_blank', rel: 'noopener' },
+    return h('a', { key: 'card' + i, class: 'ds-g3-lcard', title: 'Opens ' + hostOf(u), href: u, target: '_blank', rel: 'noopener' },
         h('span', { key: 'lb', class: 'ds-g3-lbody' },
             h('span', { key: 'ls', class: 'ds-g3-lsite' }, host),
             h('span', { key: 'lt', class: 'ds-g3-ltitle' }, yt ? 'YouTube video' : (path.length > 1 ? path : host))),
@@ -46,6 +51,7 @@ const embedNodes = (value, on) => on === false ? [] : [...new Set(String(value |
 const attachOk = (u) => typeof u === 'string' && (/^https:\/\//.test(u) || (typeof location !== 'undefined' && u.startsWith('blob:' + location.origin + '/')));
 const attachNodes = (a) => {
     if (!a || !attachOk(a.src)) return a ? [h('span', { key: 'att', class: 'ds-g3-fchip ds-g3-fchip-bad' }, a.name || 'attachment blocked')] : [];
+    if (a.kind === 'video' || a.kind === 'audio') return [playerNode(a.src, a.kind === 'video', 'attp'), ...attachNodes({ ...a, kind: 'file' }).map((n) => n)];
     if (a.kind === 'image') return [h('img', { key: 'att', class: 'ds-g3-pic', src: a.src, alt: a.name || 'picture', title: a.name || '', loading: 'lazy' })];
     return [h('a', { key: 'att', class: 'ds-g3-fchip', href: a.src, download: a.name || true, rel: 'noopener', 'aria-label': 'download file: ' + (a.name || 'attachment') + (a.label ? ' (' + a.label + ')' : '') },
         Icon(fileIconName(a.name), { size: 28 }),
@@ -76,17 +82,17 @@ export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, 
             h('b', {}, '@' + (reply.name || 'someone')), h('span', {}, String(reply.text || '').slice(0, 90)))
         : null;
     const bar = h('div', { class: 'ds-g3-bar', key: 'bar', role: 'group', 'aria-label': 'message actions' },
-        quick.map((e) => h('span', { key: 'q' + e, role: 'button', tabindex: '0', title: 'react ' + e, onclick: () => onReact && onReact(e) }, e)),
-        h('span', { key: 'add', role: 'button', tabindex: '0', title: 'Add Reaction', onclick: (e) => onAddReaction && onAddReaction(e) }, Icon('ref-smile', { size: 20 })),
-        h('span', { key: 'reply', role: 'button', tabindex: '0', title: 'Reply', onclick: () => onReply && onReply() }, Icon('ref-reply', { size: 20 })),
-        onPin ? h('span', { key: 'pin', role: 'button', tabindex: '0', title: pinned ? 'Unpin Message' : 'Pin Message', style: pinned ? 'color:#f0b232' : null, onclick: () => onPin() }, Icon('ref-pins', { size: 24 })) : null,
-        onSave ? h('span', { key: 'save', role: 'button', tabindex: '0', title: saved ? 'Remove from Saved' : 'Save for Later', style: saved ? 'color:#5865f2' : null, onclick: () => onSave() }, '🔖') : null,
-        mine && onEdit ? h('span', { key: 'edit', role: 'button', tabindex: '0', title: 'Edit', 'aria-label': 'edit message', onclick: () => onEdit() }, Icon('pencil', { size: 18 })) : null,
-        mine ? h('span', { key: 'del', role: 'button', tabindex: '0', title: 'Delete (hold Shift to delete at once)', 'aria-label': 'delete message', onclick: (e) => onDelete && onDelete(e) }, Icon('ref-trash', { size: 18 })) : null,
-        devMode ? h('span', { key: 'cid', role: 'button', tabindex: '0', title: 'Copy Message ID', onclick: () => copyText(messageId) }, Icon('ref-copy', { size: 18 })) : null,
-        devMode ? h('span', { key: 'cuid', role: 'button', tabindex: '0', title: 'Copy User ID', onclick: () => copyText(userId) }, Icon('clipboard', { size: 18 })) : null,
-        onJump ? h('span', { key: 'jump', role: 'button', tabindex: '0', title: 'Jump', onclick: () => onJump() }, '↪') : null,
-        onMore ? h('span', { key: 'more', role: 'button', tabindex: '0', title: 'More', onclick: () => onMore() }, '⋯') : null
+        quick.map((e) => h('button', { key: 'q' + e, type: 'button', title: 'react ' + e, 'aria-label': 'react ' + e, onclick: () => onReact && onReact(e) }, e)),
+        h('button', { key: 'add', type: 'button', title: 'Add Reaction', 'aria-label': 'Add Reaction', onclick: (e) => onAddReaction && onAddReaction(e) }, Icon('ref-smile', { size: 20 })),
+        h('button', { key: 'reply', type: 'button', title: 'Reply', 'aria-label': 'Reply', onclick: () => onReply && onReply() }, Icon('ref-reply', { size: 20 })),
+        onPin ? h('button', { key: 'pin', type: 'button', title: pinned ? 'Unpin Message' : 'Pin Message', 'aria-label': pinned ? 'Unpin Message' : 'Pin Message', class: pinned ? 'ds-g3-on-pin' : null, 'aria-pressed': pinned ? 'true' : 'false', onclick: () => onPin() }, Icon('ref-pins', { size: 24 })) : null,
+        onSave ? h('button', { key: 'save', type: 'button', title: saved ? 'Remove from Saved' : 'Save for Later', 'aria-label': saved ? 'Remove from Saved' : 'Save for Later', class: saved ? 'ds-g3-on-save' : null, 'aria-pressed': saved ? 'true' : 'false', onclick: () => onSave() }, '🔖') : null,
+        mine && onEdit ? h('button', { key: 'edit', type: 'button', title: 'Edit', 'aria-label': 'edit message', onclick: () => onEdit() }, Icon('pencil', { size: 18 })) : null,
+        mine ? h('button', { key: 'del', type: 'button', title: 'Delete (hold Shift to delete at once)', 'aria-label': 'delete message', onclick: (e) => onDelete && onDelete(e) }, Icon('ref-trash', { size: 18 })) : null,
+        devMode ? h('button', { key: 'cid', type: 'button', title: 'Copy Message ID', 'aria-label': 'Copy Message ID', onclick: () => copyText(messageId) }, Icon('ref-copy', { size: 18 })) : null,
+        devMode ? h('button', { key: 'cuid', type: 'button', title: 'Copy User ID', 'aria-label': 'Copy User ID', onclick: () => copyText(userId) }, Icon('clipboard', { size: 18 })) : null,
+        onJump ? h('button', { key: 'jump', type: 'button', title: 'Jump', 'aria-label': 'Jump', onclick: () => onJump() }, '↪') : null,
+        onMore ? h('button', { key: 'more', type: 'button', title: 'More', 'aria-label': 'More', onclick: () => onMore() }, '⋯') : null
     );
     const menu = moreOpen ? h('div', { key: 'mm', class: 'ds-g3-mmenu', role: 'menu', 'data-ds-float': '1' },
         moreItems.map((it) => h('div', { key: it.key, role: 'menuitem', tabindex: '0', onclick: (e) => it.onClick(e) }, it.label, h('span', {}, it.glyph))),
@@ -113,7 +119,7 @@ export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, 
     const body = continuation ? h('div', { key: 'body', class: 'ds-g3-tx-wrap' },
         ...txBlock, editedMark,
         ...cardNodes(text, previews, unfurls),
-        ...embedNodes(text, embeds),
+        ...embedNodes(text, embeds), ...playNodes(text, embeds),
         ...attachNodes(attachment),
         reactionChips, sendLine) : h('div', { key: 'body', class: 'ds-g3-col' },
             replyLine,
@@ -122,7 +128,7 @@ export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, 
                 h('span', { key: 'when', class: 'ds-g3-when', title: fullTime }, headTime || time)),
         ...txBlock, editedMark,
         ...cardNodes(text, previews, unfurls),
-        ...embedNodes(text, embeds),
+        ...embedNodes(text, embeds), ...playNodes(text, embeds),
         ...attachNodes(attachment),
         reactionChips, sendLine
     );
@@ -135,7 +141,7 @@ export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, 
             h('span', { key: 'ctx', class: 'ds-g3-tx' + (jumbo ? ' ds-g3-jumbo' : '') }, ...(bodyNodes || spoilerNodes(text, mentionTexts))),
             editedMark,
             ...cardNodes(text, previews, unfurls),
-            ...embedNodes(text, embeds),
+            ...embedNodes(text, embeds), ...playNodes(text, embeds),
             ...attachNodes(attachment)),
         bar, menu, picker);
     return h('div', { key, id, class: 'ds-g3-msg ds-g3-ln' + (continuation ? ' ds-g3-cont' : '') + (mention ? ' ds-g3-me-mention' : '') + (mine ? ' ds-g3-selfmsg' : ''), ondblclick: onDouble, onclick: onTap },

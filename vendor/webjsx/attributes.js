@@ -42,6 +42,10 @@ function setPropOrFallback(el, key, value) {
     }
 }
 function updatePropOrAttr(el, key, value) {
+    if ((value === undefined || value === null) && !(key in el)) {
+        el.removeAttribute(key === "className" ? "class" : key);
+        return;
+    }
     if (el instanceof HTMLElement) {
         if (key in el) {
             // Fast path: property exists on HTMLElement

@@ -17,7 +17,7 @@ const birthdayText = (b) => {
 
 const safeHref = (u) => { try { const x = new URL(String(u)); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : ''; } catch { return ''; } };
 
-export function Game3ProfileBody({ member, isSelf = false, devMode = false, onMessage, onSettings, preview = false, key } = {}) {
+export function Game3ProfileBody({ member, npub = '', note = '', onCopyNpub, onNote, isSelf = false, devMode = false, onMessage, onSettings, preview = false, key } = {}) {
     const name = member.name || member.identity || 'user';
     const status = member.status || 'online';
     const [statusName, dot] = STATUS[status] || STATUS.online;
@@ -46,8 +46,8 @@ export function Game3ProfileBody({ member, isSelf = false, devMode = false, onMe
                 ...(member.location ? lbl('Location', member.location, 'loc') : []),
                 ...(bday ? lbl('Birthday', bday, 'bd') : []),
                 ...(site || links.length ? [h('div', { key: 'll', class: 'ds-g3-pc-lbl' }, 'Links'), h('div', { key: 'vl', class: 'ds-g3-pc-val' },
-                    ...(site ? [h('a', { key: 'site', class: 'ds-g3-pc-link', href: site, target: '_blank', rel: 'noopener noreferrer nofollow' }, site.replace(/^https?:\/\//, ''))] : []),
-                    ...links.map((l, i) => h('a', { key: 'k' + i, class: 'ds-g3-pc-link', href: l.href, target: '_blank', rel: 'noopener noreferrer nofollow' }, l.label)))] : []),
+                    ...(site ? [h('a', { key: 'site', class: 'ds-g3-pc-link', title: 'Opens ' + new URL(site).hostname, href: site, target: '_blank', rel: 'noopener noreferrer nofollow' }, site.replace(/^https?:\/\//, ''))] : []),
+                    ...links.map((l, i) => h('a', { key: 'k' + i, class: 'ds-g3-pc-link', title: 'Opens ' + new URL(l.href).hostname, href: l.href, target: '_blank', rel: 'noopener noreferrer nofollow' }, l.label)))] : []),
                 ...(member.nip05 ? lbl('NIP-05', (member.nip05Verified ? '✓ ' : '') + member.nip05 + (member.nip05Verified ? '' : member.nip05Verified === false ? ' (not verified)' : ' (not checked)'), 'n5') : []),
                 ...(preview ? [] : lbl('Member Since', member.joinedAt || (member.stats && member.stats.firstSeen) ? new Date(member.joinedAt || member.stats.firstSeen).toLocaleDateString() : 'today', 'm')),
                 ...(preview ? [] : lbl('Level', '⭐ level ' + ((member.stats && member.stats.level) || 0) + ' · ' + ((member.stats && member.stats.xp) || 0) + ' XP', 'lv')),
@@ -55,6 +55,8 @@ export function Game3ProfileBody({ member, isSelf = false, devMode = false, onMe
                     h('div', { key: 'lr', class: 'ds-g3-pc-lbl' }, 'Roles'),
                     h('div', { key: 'rr' }, ...roles.map((r, i) => h('span', { key: 'r' + i, class: 'ds-g3-role' }, h('i', { style: 'background:' + (r.color || '#949ba4') }), r.name)), h('span', { class: 'ds-g3-role' }, h('i', { style: 'background:#949ba4' }), 'member')),
                 ]),
+                ...(!preview && npub ? [h('div', { key: 'npl', class: 'ds-g3-pc-lbl' }, 'Public Key'), h('div', { key: 'npv', class: 'ds-g3-pc-val ds-g3-pc-npub' }, h('span', {}, npub.slice(0, 16) + '…' + npub.slice(-6)), h('button', { type: 'button', class: 'ds-g3-pc-copy', onclick: () => onCopyNpub && onCopyNpub() }, 'Copy npub'))] : []),
+                ...(!preview && !isSelf && npub && onNote ? [h('label', { key: 'ntl', class: 'ds-g3-pc-lbl', for: 'ds-g3-pc-note' }, 'Note (only you see it)'), h('textarea', { key: 'ntv', id: 'ds-g3-pc-note', class: 'ds-g3-pc-note', maxlength: '500', rows: '2', placeholder: 'Click to add a note', value: note, onchange: (e) => onNote(e.target.value) })] : []),
                 preview ? null : isSelf
                     ? h('div', { class: 'ds-g3-btnp', role: 'button', tabindex: '0', onclick: () => onSettings && onSettings() }, '\u2699\uFE0F Edit settings')
                     : h('div', { class: 'ds-g3-btnp', role: 'button', tabindex: '0', onclick: () => onMessage && onMessage(member) }, '\u{1F4AC} Message @' + name),
@@ -62,9 +64,9 @@ export function Game3ProfileBody({ member, isSelf = false, devMode = false, onMe
                 ...(!preview && devMode && member.identity ? [h('div', { class: 'ds-g3-btnp ds-g3-btnp-alt', role: 'button', tabindex: '0', onclick: () => navigator.clipboard && navigator.clipboard.writeText(member.identity) }, 'Copy User ID')] : []))));
 }
 
-export function Game3ProfileCard({ member, isSelf = false, devMode = false, onClose, onMessage, onSettings, key } = {}) {
+export function Game3ProfileCard({ member, npub = '', note = '', onCopyNpub, onNote, isSelf = false, devMode = false, onClose, onMessage, onSettings, key } = {}) {
     if (!member) return null;
     const name = member.name || member.identity || 'user';
     return h('div', { key, class: 'ds-g3-scrim', role: 'dialog', 'aria-modal': 'true', 'aria-label': name + ' profile', onclick: (e) => { if (e.target === e.currentTarget && onClose) onClose(); } },
-        Game3ProfileBody({ member, isSelf, devMode, onMessage, onSettings }));
+        Game3ProfileBody({ member, npub, note, onCopyNpub, onNote, isSelf, devMode, onMessage, onSettings }));
 }

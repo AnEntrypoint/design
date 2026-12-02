@@ -11,10 +11,11 @@ const COPY = {
     mentionsonly: ['Only ping for mentions', 'stay quiet unless someone @s you or says an alert word'],
     desktop: ['Desktop notifications', 'mentions, direct messages and alert words while this tab is in the background'],
     motion: ['Reduced motion', 'stops animations: typing dots, the radio bars, flashes'],
+    contrast: ['Higher contrast', 'brighter text and clearer edges'],
     ulinks: ['Always underline links', 'easier to tell links from text'],
     rolecolors: ['Show role colours on names', 'off: every name in the chat is plain'],
     previews: ['Link previews', 'a card under links, with YouTube thumbnails'],
-    embeds: ['Show pictures from links', 'image links show the picture itself'],
+    embeds: ['Show pictures and media from links', 'direct picture, video and audio links show inline'],
     jumbo: ['Big emoji', 'a message of only emoji shows them large'],
     spoilers: ['Always reveal spoilers', 'no click needed on ||hidden|| text'],
     h24: ['24-hour time', '13:37 instead of 1:37 PM'],
@@ -25,7 +26,7 @@ const COPY = {
 };
 
 const GROUPS = {
-    access: ['motion', 'ulinks', 'rolecolors'],
+    access: ['motion', 'contrast', 'ulinks', 'rolecolors'],
     voice: ['vcsounds', 'sbsounds'],
     notif: ['desktop', 'sound', 'mentionsonly'],
     media: ['previews', 'embeds', 'jumbo', 'spoilers'],
@@ -83,7 +84,9 @@ const dndRow = (account, acts) => {
         h('div', { class: 'ds-g3-sw2', 'aria-hidden': 'true' }));
 };
 
-const paneSet = ({ devInfo = null, onDevReset, onDevFilter, onDevRefresh, toggles = {}, micOn = true, onMic, keywords = '', mutedChannels = [], onUnmute, compact = false, onCompact, onKeywords, theme = 'ink', onTheme, onToggle, onReset, account = null, acts = {} }) => {
+const TEXT_SCALES = [['100', 'Normal text, 100 percent'], ['115', 'Larger text, 115 percent'], ['130', 'Largest text, 130 percent']];
+
+const paneSet = ({ textScale = '100', onTextScale, devInfo = null, onDevReset, onDevFilter, onDevRefresh, toggles = {}, micOn = true, onMic, keywords = '', mutedChannels = [], onUnmute, compact = false, onCompact, onKeywords, theme = 'ink', onTheme, onToggle, onReset, account = null, acts = {} }) => {
     const group = (g, zellousOnly) => GROUPS[g].filter((k) => zellousOnly === undefined || ZELLOUS_ONLY.has(k) === zellousOnly).map((k) => toggleRow(k, !!toggles[k], onToggle));
     return {
         appearance: () => [
@@ -95,7 +98,9 @@ const paneSet = ({ devInfo = null, onDevReset, onDevFilter, onDevRefresh, toggle
             h('div', { key: 'cz', class: 'ds-g3-radio' + (!compact ? ' on' : ''), role: 'radio', tabindex: '0', 'aria-checked': !compact ? 'true' : 'false', onclick: () => onCompact && onCompact(false) }, h('i', { 'aria-hidden': 'true' }), 'Cozy: modern, beautiful, and easy on your eyes.'),
             h('div', { key: 'cp', class: 'ds-g3-radio' + (compact ? ' on' : ''), role: 'radio', tabindex: '0', 'aria-checked': compact ? 'true' : 'false', onclick: () => onCompact && onCompact(true) }, h('i', { 'aria-hidden': 'true' }), 'Compact: fit more messages on screen at one time.'),
         ],
-        access: () => [h('h2', { key: 'h' }, 'Accessibility'), ...group('access')],
+        access: () => [h('h2', { key: 'h' }, 'Accessibility'), h('h6', { key: 'tsh' }, 'Text Size'),
+            ...TEXT_SCALES.map(([value, label]) => h('div', { key: 'ts' + value, class: 'ds-g3-radio' + (textScale === value ? ' on' : ''), role: 'radio', tabindex: '0', 'data-text-scale': value, 'aria-checked': textScale === value ? 'true' : 'false', onclick: () => onTextScale && onTextScale(value) }, h('i', { 'aria-hidden': 'true' }), label)),
+            ...group('access')],
         voice: () => [
             h('h2', { key: 'h' }, 'Voice & Audio'),
             toggleRow('mic', micOn, () => onMic && onMic()),

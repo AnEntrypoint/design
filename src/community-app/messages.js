@@ -43,7 +43,7 @@ export function createMessages(app) {
     const attachmentOf = (m) => {
         if (!m.media || !m.media.attach) return null;
         const p = mediaPartFor(m);
-        return p ? { kind: p.kind === 'image' ? 'image' : 'file', src: p.src, name: p.name || p.alt, size: p.size, label: p.kindLabel } : null;
+        return p ? { kind: p.kind, src: p.src, name: p.name || p.alt, size: p.size, label: p.kindLabel } : null;
     };
     const CODE_FENCE_RE = /^```([a-zA-Z0-9_+-]*)\n([\s\S]*?)\n?```\s*$/;
     const partsFromMessage = (m) => {
