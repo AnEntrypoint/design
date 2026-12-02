@@ -4,6 +4,16 @@ export function hasSelectionInside(el) {
 }
 
 const STICK_THRESHOLD_PX = 80;
+const ROWS = '.ds-g3-msg, .chat-msg';
+
+function anchorOf(el) {
+    const top = el.getBoundingClientRect().top;
+    for (const node of el.querySelectorAll(ROWS)) {
+        const box = node.getBoundingClientRect();
+        if (box.bottom > top) return { node, offset: box.top - top, first: el.querySelector(ROWS) };
+    }
+    return null;
+}
 
 export function makeThreadAutoScroll(getCount, onUpdate) {
     return (el) => {
@@ -20,19 +30,29 @@ export function makeThreadAutoScroll(getCount, onUpdate) {
             if (state.stick !== told) { told = state.stick; el.dispatchEvent(new CustomEvent('ds-thread-stick', { bubbles: true, detail: { stick: state.stick } })); }
             if (state.onUpdate) state.onUpdate(state);
         };
-        const toBottom = () => { el.scrollTop = el.scrollHeight; };
+        const toBottom = () => { el.scrollTo({ top: el.scrollHeight, behavior: 'instant' }); };
         state.toBottom = toBottom;
+        let anchor = null;
+        const keepPlace = () => {
+            if (state.stick || !anchor || !anchor.node.isConnected) return;
+            const moved = anchor.node.getBoundingClientRect().top - el.getBoundingClientRect().top - anchor.offset;
+            if (Math.abs(moved) > 1) el.scrollTo({ top: el.scrollTop + moved, behavior: 'instant' });
+        };
         const onScroll = () => {
             const stick = el.scrollHeight - el.scrollTop - el.clientHeight < STICK_THRESHOLD_PX;
             const changed = stick !== state.stick;
             state.stick = stick;
             if (stick) state.pending = 0;
+            anchor = stick ? null : anchorOf(el);
             if (changed || !stick) notify();
         };
         const onMutate = () => {
             const count = Number(state.getCount()) || 0;
+            const prepended = !!anchor && !!anchor.first && anchor.first.isConnected && el.querySelector(ROWS) !== anchor.first;
+            keepPlace();
             if (count < state.last) { state.stick = true; state.pending = 0; }
-            else if (count > state.last && !state.stick) state.pending += count - state.last;
+            else if (count > state.last && !state.stick && !prepended) state.pending += count - state.last;
+            anchor = state.stick ? null : anchorOf(el);
             state.last = count;
             notify();
             if (!state.stick || hasSelectionInside(el) || el.querySelector('[data-ds-float]')) return;

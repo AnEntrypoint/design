@@ -6,6 +6,7 @@ import { game3AvatarBg } from '../components/game3-hue.js';
 import { Game3Welcome, Game3DmWelcome } from '../components/game3-welcome.js';
 import { stickerText } from '../game3-data.js';
 import { Game3Composer } from '../components/game3-composer.js';
+import { Game3HistoryShimmer, Game3OlderSentinel } from '../components/game3-history.js';
 
 const h = webjsx.createElement;
 const MESSAGE_LIMIT = 4000;
@@ -69,6 +70,14 @@ export function createChatView(app, { messages, rail }) {
         }
     };
 
+    const historyHead = (s, ch) => {
+        const hist = s.history;
+        const count = (s.messages || []).length;
+        if (hist && hist.loading && !count) return Game3HistoryShimmer({ key: 'shimmer' });
+        if (hist && !hist.complete && A.loadOlder) return Game3OlderSentinel({ key: 'older-' + count + (hist.olderLoading ? '-busy' : ''), loading: hist.olderLoading || hist.loading, onLoad: () => A.loadOlder() });
+        return Game3Welcome({ key: 'welcome', name: ch.name || 'general', glyph: channelType(ch.type).welcomeGlyph || 'hash', hint: ch.name === 'general' });
+    };
+
     const chatView = (s) => {
         const ch = s.currentChannel || {};
         const sub = s.homeMode ? 'encrypted' : channelType(ch.type).headerSub;
@@ -84,7 +93,7 @@ export function createChatView(app, { messages, rail }) {
         const typingUsers = s.typingUsers || [];
         const typingText = typingUsers.length === 0 ? '' : typingUsers.length === 1 ? typingUsers[0] + ' is typing\u2026' : typingUsers.length === 2 ? typingUsers[0] + ' and ' + typingUsers[1] + ' are typing\u2026' : 'Several people are typing\u2026';
         return Chat({
-            title: ch.name || 'general', sub, locked, emptySub, messages: mapMessages(s), rows: [game3NewBar(s)].filter(Boolean).concat((s.homeMode && s.activeDmPeer ? [Game3DmWelcome({ key: 'dmwelcome', name: ch.name || '', initial: initial(ch.name || ''), color: game3AvatarBg(ch.name || '') })] : s.homeMode || s.chatSearch ? [] : [Game3Welcome({ key: 'welcome', name: ch.name || 'general', glyph: channelType(ch.type).welcomeGlyph || 'hash', hint: ch.name === 'general' })]).concat(withDividers(s, game3Rows(s)))), header: null,
+            title: ch.name || 'general', sub, locked, emptySub, messages: mapMessages(s), rows: [game3NewBar(s)].filter(Boolean).concat((s.homeMode && s.activeDmPeer ? [Game3DmWelcome({ key: 'dmwelcome', name: ch.name || '', initial: initial(ch.name || ''), color: game3AvatarBg(ch.name || '') })] : s.homeMode || s.chatSearch ? [] : [historyHead(s, ch)]).concat(withDividers(s, game3Rows(s)))), header: null,
             composer: h('div', { class: 'cm-composer-wrap' }, Game3Composer({ nope: s.composerLockedNope ? 'You do not have permission to send messages in this channel.' : '', mentions: mentionNames(s), stickersAvailable: !!s.stickerBase && !s.composerLockedReason, stickerPop: st.stickersOpen && !!s.stickerBase, stickerBase: s.stickerBase || '', stickerTitle: (((s.servers || []).find((sv) => sv.id === s.currentServerId) || {}).name || 'Zellous'), onStickers: s.homeMode ? null : () => { st.stickersOpen = !st.stickersOpen; st.emojisOpen = false; render(); }, onStickerPick: (id) => { st.stickersOpen = false; if (A.send) A.send(stickerText(id)); render(); }, typing: typingText,
                 value: s.chatInputValue || '',
                 placeholder: s.composerLockedReason ? s.composerLockedReason : (s.homeMode ? 'Message @' + (ch.name || 'someone') : 'Message #' + (ch.name || 'general')),
