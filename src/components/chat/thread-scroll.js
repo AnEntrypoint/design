@@ -5,6 +5,16 @@ export function hasSelectionInside(el) {
 
 const STICK_THRESHOLD_PX = 80;
 const ROWS = '.ds-g3-msg, .chat-msg';
+const LOOKAHEAD_PX = 240;
+const AUTO_LOAD_GAP_MS = 600;
+
+function loadWhenNearTop(el, state) {
+    if (el.scrollTop > LOOKAHEAD_PX) return;
+    const button = el.querySelector('.ds-g3-older-btn');
+    if (!button || Date.now() - (state.askedAt || 0) < AUTO_LOAD_GAP_MS) return;
+    state.askedAt = Date.now();
+    button.click();
+}
 
 function anchorOf(el) {
     const top = el.getBoundingClientRect().top;
@@ -44,6 +54,7 @@ export function makeThreadAutoScroll(getCount, onUpdate) {
             state.stick = stick;
             if (stick) state.pending = 0;
             anchor = stick ? null : anchorOf(el);
+            loadWhenNearTop(el, state);
             if (changed || !stick) notify();
         };
         const onMutate = () => {
@@ -53,6 +64,7 @@ export function makeThreadAutoScroll(getCount, onUpdate) {
             if (count < state.last) { state.stick = true; state.pending = 0; }
             else if (count > state.last && !state.stick && !prepended) state.pending += count - state.last;
             anchor = state.stick ? null : anchorOf(el);
+            requestAnimationFrame(() => { if (el.isConnected) loadWhenNearTop(el, state); });
             state.last = count;
             notify();
             if (!state.stick || hasSelectionInside(el) || el.querySelector('[data-ds-float]')) return;

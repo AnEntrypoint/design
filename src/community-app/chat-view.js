@@ -74,7 +74,10 @@ export function createChatView(app, { messages, rail }) {
         const hist = s.history;
         const count = (s.messages || []).length;
         if (hist && hist.loading && !count) return Game3HistoryShimmer({ key: 'shimmer' });
-        if (hist && !hist.complete && A.loadOlder) return Game3OlderSentinel({ key: 'older-' + count + (hist.olderLoading ? '-busy' : ''), loading: hist.olderLoading || hist.loading, onLoad: () => A.loadOlder() });
+        if (hist && !hist.complete && A.loadOlder) {
+            const busy = hist.olderLoading || hist.loading;
+            return Game3OlderSentinel({ key: 'older-' + count + (busy ? '-busy' : ''), loading: busy, onLoad: () => A.loadOlder() });
+        }
         return Game3Welcome({ key: 'welcome', name: ch.name || 'general', glyph: channelType(ch.type).welcomeGlyph || 'hash', hint: ch.name === 'general' });
     };
 

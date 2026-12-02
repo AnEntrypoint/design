@@ -13136,7 +13136,7 @@
 .ds-247420.ds-247420 .ds-g3-shortcuts-head { display: flex; justify-content: space-between; align-items: center; gap: var(--space-3); }
 .ds-247420.ds-247420 .ds-g3-shortcuts-x { background: none; border: 0; color: inherit; cursor: pointer; min-block-size: 32px; min-inline-size: 32px; }
 .ds-247420.ds-247420 .ds-g3-shortcuts .ds-shortcut-row { display: flex; justify-content: space-between; flex-direction: row-reverse; gap: var(--space-3); padding: var(--space-1) 0; }
-.ds-247420.ds-247420 .ds-g3-older { display: flex; justify-content: center; padding: var(--space-3); color: var(--fg-3); font-size: var(--fs-tiny); }
+.ds-247420.ds-247420 .ds-g3-older { display: flex; justify-content: center; align-items: center; flex: none; block-size: 56px; color: var(--fg-3); font-size: var(--fs-tiny); }
 .ds-247420.ds-247420 .ds-g3-older-btn { background: none; border: 1px solid var(--fg-3); border-radius: var(--r-1); color: inherit; font: inherit; cursor: pointer; min-block-size: 32px; padding: var(--space-1) var(--space-3); }
 .ds-247420.ds-247420 .ds-g3-shimmer { display: flex; flex-direction: column; gap: var(--space-4); padding: var(--space-4); }
 .ds-247420.ds-247420 .ds-g3-shimmer-row { display: flex; gap: var(--space-3); animation: ds-g3-shimmer 1.4s ease-in-out infinite; }
