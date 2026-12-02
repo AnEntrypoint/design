@@ -607,6 +607,10 @@ html.ds-247420 .ds-g3-fr-about { flex: 1; min-width: 0; display: flex; flex-dire
 html.ds-247420 .ds-g3-fr-about span, html.ds-247420 .ds-g3-fr-joined { font-size: var(--fs-xs); color: #949ba4; }
 @media (hover: none) { html.ds-247420 .ds-g3-msg { -webkit-touch-callout: none; user-select: none; } }
 html.ds-247420, html.ds-247420 body { overscroll-behavior: none; }
+@media (hover: none) { html.ds-247420 .ds-g3-msg:not(.ds-g3-tapped):not(:has(:focus-visible)) > .ds-g3-bar { display: none; } }
+@media (max-width: 640px) { html.ds-247420 .ds-g3-bar button[aria-label^="react "] { display: none; } }
+html.ds-247420 .ds-g3-mmenu > .ds-g3-mdanger { color: #f23f43; }
+html.ds-247420 .ds-g3-mmenu > .ds-g3-mdanger:hover { background: #da373c; color: #fff; }
 @media (max-width: 900px) and (hover: none) { html.ds-247420 .ds-g3-msg:has(> .ds-g3-mmenu) > .ds-g3-bar, html.ds-247420 body:has(.ds-g3-mmenu) .ds-g3-toast:not(.error) { display: none; } html.ds-247420 .ds-g3-msg .ds-g3-mmenu { position: fixed; top: auto; bottom: var(--space-2); inset-inline: var(--space-2); width: auto; max-height: 70dvh; overflow-y: auto; z-index: var(--z-popover, var(--z-raised)); } }
 html.ds-247420 .ds-g3-voice.ds-g3-voice-out { align-items: center; justify-content: center; gap: var(--space-4, var(--space-2-75)); }
 html.ds-247420 .ds-g3-voice-note { color: #dbdee1; font-size: var(--fs-sm); text-align: center; padding: 0 var(--space-2-75); }

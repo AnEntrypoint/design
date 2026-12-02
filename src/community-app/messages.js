@@ -89,10 +89,13 @@ export function createMessages(app) {
             { key: 'reply', label: 'Reply', glyph: '↩', onClick: () => { close(); if (A.startReply) A.startReply({ id: m.id, username, text: m.content }); } },
             A.replyInThread && s.canThread && m.id ? { key: 'thread', label: 'Reply in Thread', glyph: Icon('thread', { size: 16 }), onClick: () => { close(); A.replyInThread({ id: m.id, username, text: m.content || '' }); } } : null,
             A.copyMessageLink && !s.homeMode && m.id && !m.send ? { key: 'link', label: 'Copy Message Link', glyph: Icon('link', { size: 16 }), onClick: () => { close(); A.copyMessageLink(m.id); } } : null,
+            m.userId && String(m.userId) === String(s.userId) && A.startEdit && !m.poll && !m.sticker && !m.media ? { key: 'edit', label: 'Edit Message', glyph: Icon('pencil', { size: 16 }), onClick: () => { close(); A.startEdit({ id: m.id, content: m.content }); } } : null,
+            A.pinMessage && m.id ? { key: 'pin', label: (s.pins || []).some((p) => p.id === m.id) ? 'Unpin Message' : 'Pin Message', glyph: Icon('ref-pins', { size: 16 }), onClick: () => { close(); A.pinMessage(m.id); } } : null,
             { key: 'mention', label: 'Mention @' + username, glyph: '@', onClick: () => { close(); if (A.setInput) A.setInput((s.chatInputValue || '') + '@' + username + ' '); } },
             { key: 'copy', label: 'Copy Text', glyph: '📋', onClick: () => { close(); if (navigator.clipboard) navigator.clipboard.writeText(m.content || '').catch(ignoreFailure); } },
             A.markUnread ? { key: 'unread', label: 'Mark Unread', glyph: '🔵', onClick: () => { st.moreFor = null; A.markUnread(m.id); render(); } } : null,
             A.toggleSave ? { key: 'save', label: saved ? 'Remove from Saved' : 'Save for Later', glyph: '🔖', onClick: () => { close(); A.toggleSave({ id: m.id, who: username, text: m.content || '' }); } } : null,
+            m.userId && String(m.userId) === String(s.userId) && A.deleteMessage ? { key: 'delete', label: 'Delete Message', glyph: Icon('ref-trash', { size: 16 }), danger: true, onClick: (e) => { close(); A.deleteMessage(m.id, { fast: !!(e && e.shiftKey) }); } } : null,
             s.devMode ? { key: 'cid', label: 'Copy Message ID', glyph: '🆔', onClick: () => { close(); if (navigator.clipboard) navigator.clipboard.writeText(String(m.id)).catch(ignoreFailure); } } : null,
         ].filter(Boolean);
         return items;

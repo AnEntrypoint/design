@@ -14,14 +14,20 @@ const release = (el) => {
     setTimeout(() => document.removeEventListener('click', swallow, true), CLICK_AFTER_MS);
 };
 
+let dismissing = false;
+const dismissTapped = (e) => {
+    document.querySelectorAll('.ds-g3-tapped').forEach((x) => { if (!x.contains(e.target)) x.classList.remove('ds-g3-tapped'); });
+};
+
 export function longPress(onHold) {
     if (!onHold) return {};
+    if (!dismissing) { dismissing = true; document.addEventListener('pointerdown', dismissTapped, true); }
     return {
         onpointerdown: (e) => {
             if (e.pointerType !== 'touch' || (e.target.closest && e.target.closest('a,button,input,textarea,video,audio'))) return;
             const el = e.currentTarget;
             const held = { x: e.clientX, y: e.clientY, fired: false };
-            held.timer = setTimeout(() => { held.fired = true; el.classList.add('ds-g3-tapped'); onHold(); }, HOLD_MS);
+            held.timer = setTimeout(() => { held.fired = true; document.querySelectorAll('.ds-g3-tapped').forEach((x) => x.classList.remove('ds-g3-tapped')); onHold(); }, HOLD_MS);
             el._dsHold = held;
         },
         onpointermove: (e) => {

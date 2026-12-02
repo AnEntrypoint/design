@@ -98,7 +98,7 @@ export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, 
         onMore ? h('button', { key: 'more', type: 'button', title: 'More', 'aria-label': 'More', onclick: () => onMore() }, '⋯') : null
     );
     const menu = moreOpen ? h('div', { key: 'mm', class: 'ds-g3-mmenu', role: 'menu', 'data-ds-float': '1' },
-        moreItems.map((it) => h('div', { key: it.key, role: 'menuitem', tabindex: '0', onclick: (e) => it.onClick(e) }, it.label, h('span', {}, it.glyph))),
+        moreItems.map((it) => h('div', { key: it.key, class: it.danger ? 'ds-g3-mdanger' : null, role: 'menuitem', tabindex: '0', onclick: (e) => it.onClick(e) }, it.label, h('span', {}, it.glyph))),
         remind.length ? h('div', { key: 'sep', class: 'ds-g3-msep' }, 'Remind me about this') : null,
         remind.length ? h('div', { key: 'rm', class: 'ds-g3-rmrow' }, remind.map(([mn, lab]) => h('b', { key: 'r' + mn, role: 'button', tabindex: '0', onclick: () => onRemind && onRemind(mn) }, lab))) : null) : null;
     const picker = pickerOpen ? Game3EmojiPicker({ key: 'rxpick', extra: 'ds-g3-rxpick', float: true, recent: recentEmoji, query: emojiQuery, onQuery: onEmojiQuery, onPick: (e) => onPick && onPick(e) }) : null;
