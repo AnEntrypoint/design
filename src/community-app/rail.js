@@ -6,6 +6,7 @@ import { channelType, railGroups, groupOf, surfaceForChannel, railSections, rail
 import { game3AvatarBg, game3AvInitial } from '../components/game3-hue.js';
 import { Game3ServerMenu } from '../components/game3-server-menu.js';
 import { attempt } from '../best-effort.js';
+import { longPress } from '../components/long-press.js';
 
 const h = webjsx.createElement;
 
@@ -77,12 +78,18 @@ export function createRail(app) {
     const collapsedCats = attempt(() => new Set(JSON.parse(localStorage.getItem('ds-ca-collapsed') || '[]')), new Set());
     const toggleCat = (key) => { if (collapsedCats.has(key)) collapsedCats.delete(key); else collapsedCats.add(key); attempt(() => localStorage.setItem('ds-ca-collapsed', JSON.stringify([...collapsedCats]))); render(); };
     const bareId = (id) => String(id == null ? '' : id).replace(/^room-/, '');
+    const underParents = (list) => {
+        const ids = new Set(list.map((c) => c.id));
+        const child = (c) => !!c.parentChannelId && ids.has(c.parentChannelId);
+        return list.filter((c) => !child(c)).flatMap((p) => [p, ...list.filter((c) => child(c) && c.parentChannelId === p.id)]);
+    };
+    const groupFor = (c, list) => groupOf((c.parentChannelId && list.find((p) => p.id === c.parentChannelId)) || c);
     const categoryLayout = (s) => {
         const cats = (s.categories || []).filter((k) => k && k.id != null);
         if (!cats.some((k) => k.id !== 'general' && k.id !== 'voice')) return null;
         const ids = new Set(cats.map((k) => bareId(k.id)));
         const byPos = (a, b) => (a.position || 0) - (b.position || 0);
-        const chans = [...(s.channels || [])].filter((c) => c.type !== 'category' && (c.categoryId || !ids.has(bareId(c.id)))).sort(byPos);
+        const chans = underParents([...(s.channels || [])].filter((c) => c.type !== 'category' && (c.categoryId || !ids.has(bareId(c.id)))).sort(byPos));
         const groups = [...cats].sort(byPos).map((cat) => ({ cat, list: chans.filter((c) => c.categoryId != null && bareId(c.categoryId) === bareId(cat.id)) })).filter((g) => g.list.length);
         const loose = chans.filter((c) => !groups.some((g) => g.list.includes(c)));
         return { groups, loose };
@@ -120,10 +127,10 @@ export function createRail(app) {
     const railSurfaceRows = (s) => railSurfaces().map((x) => x.rail.row({ s, A, h }));
     const railChannelsView = (s, bottom = [], top = []) => {
         if (s.homeMode) return dmRailView(s, bottom, top);
-        const channels = [...(s.channels || [])].sort((a, b) => (a.position || 0) - (b.position || 0));
+        const channels = underParents([...(s.channels || [])].sort((a, b) => (a.position || 0) - (b.position || 0)));
         const cur = s.currentChannel || {};
         const layout = categoryLayout(s);
-        const groupRows = layout ? [...layout.loose.flatMap((c) => { const v = groupOf(c) === 'voice'; return [railPill(c, cur, v, s), ...vuRowsFor(c, v, s)]; }), ...layout.groups.flatMap((g) => railCategory(s, g, cur))] : railGroups().flatMap((g) => { const list = channels.filter((c) => groupOf(c) === g.id); return list.length || g.always ? railGroup(g.label, s, list, cur, g.voice, g.createType) : []; });
+        const groupRows = layout ? [...layout.loose.flatMap((c) => { const v = groupOf(c) === 'voice'; return [railPill(c, cur, v, s), ...vuRowsFor(c, v, s)]; }), ...layout.groups.flatMap((g) => railCategory(s, g, cur))] : railGroups().flatMap((g) => { const list = channels.filter((c) => groupFor(c, channels) === g.id); return list.length || g.always ? railGroup(g.label, s, list, cur, g.voice, g.createType) : []; });
         return h('div', { key: 'channels', class: 'ca-rail-channels' },
             ...top,
             railServerHead(s),
@@ -163,9 +170,11 @@ export function createRail(app) {
         const muted = !!c.muted && !inVoice;
         const pings = muted ? 0 : (c.pingCount || 0);
         return h('a', {
-            href: '#', class: [active ? 'active' : '', c.unreadCount && !muted ? 'unread' : '', c.muted ? 'muted' : ''].filter(Boolean).join(' '), 'aria-label': (c.name || c.id) + (inVoice ? ' (in voice)' : ''),
+            href: '#', class: [active ? 'active' : '', c.parentChannelId ? 'ds-g3-thread' : '', c.unreadCount && !muted ? 'unread' : '', c.muted ? 'muted' : ''].filter(Boolean).join(' '), 'aria-label': (c.name || c.id) + (inVoice ? ' (in voice)' : ''),
             title: canReorder ? ((c.name || c.id) + ': drag, or hold Alt and press the arrow keys, to reorder') : (c.name || c.id),
             'aria-keyshortcuts': canReorder ? 'Alt+ArrowUp Alt+ArrowDown' : null,
+            ...longPress(A.channelContext ? () => { const el = root.querySelector('.ca-rail-channels a[data-channel="' + CSS.escape(String(c.id)) + '"]'); const box = el && el.getBoundingClientRect(); A.channelContext(c.id, box ? box.left + 24 : 24, box ? box.bottom : 96); } : null),
+            'data-channel': String(c.id),
             onclick: (e) => { e.preventDefault(); A.switchChannel && A.switchChannel(c); },
             oncontextmenu: (e) => { e.preventDefault(); A.channelContext && A.channelContext(c.id, e.clientX, e.clientY); },
             draggable: canReorder ? 'true' : null,
@@ -205,8 +214,8 @@ export function createRail(app) {
     const railOrder = (s) => {
         const layout = categoryLayout(s);
         if (layout) return [...layout.loose, ...layout.groups.flatMap((g) => g.list)];
-        const channels = [...(s.channels || [])].sort((a, b) => (a.position || 0) - (b.position || 0));
-        return railGroups().flatMap((g) => channels.filter((c) => groupOf(c) === g.id));
+        const channels = underParents([...(s.channels || [])].sort((a, b) => (a.position || 0) - (b.position || 0)));
+        return railGroups().flatMap((g) => channels.filter((c) => groupFor(c, channels) === g.id));
     };
 
     return { railServersView, railChannelsView, railOrder };
