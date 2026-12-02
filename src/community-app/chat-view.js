@@ -18,7 +18,7 @@ export function createChatView(app, { messages, rail }) {
     const { railOrder } = rail;
 
     const composerKey = (e, ta, s, ch) => {
-        if (e.altKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+        if (e.altKey && !e.shiftKey && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
             const order = railOrder(s);
             const idx = order.findIndex(c => c.id === ch.id);
             const next = order[(idx + (e.key === 'ArrowUp' ? -1 : 1) + order.length) % order.length];
@@ -92,6 +92,7 @@ export function createChatView(app, { messages, rail }) {
                 onCancelReply: () => A.startReply && A.startReply(null),
                 editing: !!s.editTarget,
                 onMentionPick: (p) => A.pickMention && A.pickMention(p),
+                channels: s.homeMode ? [] : (s.channels || []).filter((c) => c.type !== 'voice' && c.type !== 'page').map((c) => c.name),
                 onCancelEdit: () => A.cancelEdit && A.cancelEdit(),
                 onInput: (v) => A.setInput && A.setInput(v),
                 onSend: (v) => { const t = (v || '').trim(); if (t) A.send && A.send(t, rt ? { replyTo: rt } : undefined); },

@@ -4,15 +4,19 @@ import { CMDS, EMOJI_NAMES, EMOJI, STICKERS } from '../game3-data.js';
 
 const h = webjsx.createElement;
 
-const AC_RE = /(@[^@]*|^\/\w*|:\w*)$/;
+const AC_RE = /(@[^@]*|^\/\w*|(?<=^|\s)#[^#\s]*|:\w*)$/;
 
-const acOptions = (value, mentions) => {
+const acOptions = (value, mentions, channels) => {
     const m = AC_RE.exec(value || '');
     if (!m) return null;
     const q = m[1], rest = q.slice(1).toLowerCase();
     if (q[0] === '/') {
         const f = CMDS.filter(([c]) => c.startsWith(rest));
         return f.length ? { head: 'Commands', items: f.map(([c, d]) => ({ key: c, label: h('b', {}, '/' + c), small: d, insert: '/' + c })) } : null;
+    }
+    if (q[0] === '#') {
+        const f = channels.filter((n) => n.toLowerCase().includes(rest)).sort((a, b) => Number(!a.toLowerCase().startsWith(rest)) - Number(!b.toLowerCase().startsWith(rest))).slice(0, 8);
+        return f.length ? { head: 'Channels', items: f.map((n) => ({ key: n, label: '#' + n, insert: '#' + n })) } : null;
     }
     if (q[0] === ':') {
         const f = Object.entries(EMOJI_NAMES).filter(([n]) => n.includes(rest)).slice(0, 8);
@@ -23,7 +27,7 @@ const acOptions = (value, mentions) => {
     return f.length ? { head: 'Members', items: f.map((p) => ({ key: (p.pubkey || '') + p.name, label: p.name, small: p.note || null, insert: '@' + p.name, person: p })) } : null;
 };
 
-export function Game3Composer({ onMentionPick, editing = false, onCancelEdit, mentions = [], typing = null, value = '', placeholder = '', maxLength = 4000, disabled = false, disabledReason, replyTo = null, onCancelReply, onInput, onSend, onKeyDown, onAttach, onEmoji, onStickers, stickersAvailable = false, nope = '', emojiPop = false, onEmojiPick, stickerPop = false, stickerBase = '', stickerTitle = '', onStickerPick, stages = [], onStageSend, onStageCancel, onPasteFiles, key } = {}) {
+export function Game3Composer({ channels = [], onMentionPick, editing = false, onCancelEdit, mentions = [], typing = null, value = '', placeholder = '', maxLength = 4000, disabled = false, disabledReason, replyTo = null, onCancelReply, onInput, onSend, onKeyDown, onAttach, onEmoji, onStickers, stickersAvailable = false, nope = '', emojiPop = false, onEmojiPick, stickerPop = false, stickerBase = '', stickerTitle = '', onStickerPick, stages = [], onStageSend, onStageCancel, onPasteFiles, key } = {}) {
     const count = maxLength && value ? value.length + ' / ' + maxLength : null;
     const submit = (ta) => {
         const v = ta.value;
@@ -32,7 +36,7 @@ export function Game3Composer({ onMentionPick, editing = false, onCancelEdit, me
         ta.value = '';
         if (onInput) onInput('');
     };
-    const ac = acOptions(value, mentions);
+    const ac = acOptions(value, mentions, channels);
     const apply = (insert, root, person) => {
         if (person && person.pubkey && onMentionPick) onMentionPick(person);
         if (onInput) onInput(String(value || '').replace(AC_RE, insert + ' '));

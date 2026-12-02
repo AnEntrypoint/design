@@ -1,8 +1,30 @@
 
 
-export function createKeys(app, { closeOverlays, overlayOpen }) {
+export function createKeys(app, { railOrder, closeOverlays, overlayOpen }) {
     const { root, get, A, st } = app;
     const render = () => app.render();
+
+    const jumpUnread = (step) => {
+        const s = get() || {};
+        if (s.homeMode || !A.switchChannel) return false;
+        const order = railOrder(s);
+        if (!order.length) return false;
+        const from = order.findIndex((c) => c.id === ((s.currentChannel || {}).id));
+        for (let n = 1; n <= order.length; n++) {
+            const next = order[((from + step * n) % order.length + order.length) % order.length];
+            if (next.id !== ((s.currentChannel || {}).id) && !next.muted && (next.unreadCount || next.pingCount)) { A.switchChannel(next); return true; }
+        }
+        return false;
+    };
+    const combo = (e) => {
+        const s = get() || {};
+        const mod = e.ctrlKey || e.metaKey;
+        if (mod && !e.altKey && (e.key === '/' || e.code === 'Slash')) return () => { st.shortcutsOpen = !st.shortcutsOpen; render(); };
+        if (e.altKey && e.shiftKey && !mod && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) return () => jumpUnread(e.key === 'ArrowUp' ? -1 : 1);
+        if (mod && e.shiftKey && !e.altKey && e.code === 'KeyM' && s.voiceConnected && A.toggleMic) return () => A.toggleMic();
+        if (mod && e.shiftKey && !e.altKey && e.code === 'KeyD' && s.voiceConnected && A.toggleDeafen) return () => A.toggleDeafen();
+        return null;
+    };
 
     const onGlobalKeys = (e) => {
         if (e.__g3) return;
@@ -10,6 +32,9 @@ export function createKeys(app, { closeOverlays, overlayOpen }) {
         const a = document.activeElement;
         const typing = a && (a.tagName === 'INPUT' || a.tagName === 'TEXTAREA' || a.isContentEditable);
         const k = e.key;
+        const action = combo(e);
+        if (action) { e.preventDefault(); action(); return; }
+        if (k === 'Escape' && st.shortcutsOpen) { e.preventDefault(); st.shortcutsOpen = false; render(); return; }
         if ((e.ctrlKey || e.metaKey) && (e.code === 'KeyP' || k === 'p') && !e.shiftKey && !e.altKey) {
             e.preventDefault();
             const now = Date.now();

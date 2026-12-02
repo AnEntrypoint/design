@@ -58,6 +58,10 @@ export function createRail(app) {
         if (A.markAllRead && s.currentServerId) out.push({ label: 'Mark As Read', hint: '✓', onClick: () => A.markAllRead() });
         out.push({ label: 'Quick Switcher', hint: 'Ctrl P', onClick: () => { st.switcher = { open: true, q: '' }; render(); setTimeout(() => { const i = root.querySelector('.ds-g3-swin'); if (i) i.focus(); }, 0); } });
         if (A.toggleMuteChannel) out.push({ label: (s.mutedChannel ? 'Unmute' : 'Mute') + ' #' + (((s.currentChannel || {}).name) || 'general'), icon: 'ref-belloff', onClick: () => A.toggleMuteChannel() });
+        if (A.muteServer && s.currentServerId) {
+            if (s.serverMutedUntil) out.push({ label: 'Unmute Server', hint: s.serverMutedLabel || '', icon: 'ref-belloff', onClick: () => A.muteServer(0) });
+            else for (const [label, span] of [['Mute Server for 1 hour', '1h'], ['Mute Server for 8 hours', '8h'], ['Mute Server until tomorrow', 'tomorrow']]) out.push({ label, icon: 'ref-belloff', onClick: () => A.muteServer(span) });
+        }
         if (A.explore) out.push({ label: 'Discover Servers', icon: 'ref-compass', onClick: () => A.explore() });
         out.push({ divider: true });
         if (A.openGamePrefs) out.push({ label: 'User Settings', icon: 'ref-gear', onClick: () => A.openGamePrefs() });

@@ -33,7 +33,7 @@ const GROUPS = {
     adv: ['devmode', 'devevents', 'devinspect', 'devtraffic'],
 };
 
-const KEYBINDS = [['Quick Switcher', 'Ctrl P'], ['Send message', 'Enter'], ['New line', 'Shift Enter'], ['Mark channel read, close menus', 'Esc'], ['Previous / next channel', 'Alt ↑ ↓'], ['Bring back your last message', '↑'], ['Jump to newest', 'End'], ['Scroll a page', 'Page Up / Down'], ['Mention someone', 'Shift click name'], ['Reply to a message', 'Double-click it'], ['Emoji by name', ':fire'], ['Upload a picture', 'Ctrl V or drop it'], ['Pick a suggestion', 'Enter']];
+export const KEYBINDS = [['Keyboard shortcuts', 'Ctrl /'], ['Previous / next unread channel', 'Alt Shift ↑ ↓'], ['Mute or unmute your microphone (in voice)', 'Ctrl Shift M'], ['Deafen (in voice)', 'Ctrl Shift D'], ['Push to talk (in voice)', 'Space, or the key picked in voice settings'], ['Quick Switcher', 'Ctrl P'], ['Send message', 'Enter'], ['New line', 'Shift Enter'], ['Mark channel read, close menus', 'Esc'], ['Previous / next channel', 'Alt ↑ ↓'], ['Bring back your last message', '↑'], ['Jump to newest', 'End'], ['Scroll a page', 'Page Up / Down'], ['Mention someone', 'Shift click name'], ['Reply to a message', 'Double-click it'], ['Emoji by name', ':fire'], ['Upload a picture', 'Ctrl V or drop it'], ['Pick a suggestion', 'Enter']];
 
 const ZELLOUS_ONLY = new Set(['devevents', 'devinspect', 'devtraffic']);
 

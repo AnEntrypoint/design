@@ -38,7 +38,7 @@ export function mountCommunityApp(root, adapter = {}) {
     const userPanel = createUserPanel(app);
     const surfaces = createSurfaces(app);
     const overlays = createOverlays(app, { surfaces });
-    const keys = createKeys(app, { closeOverlays: () => closeOverlays(app), overlayOpen: () => !!root.querySelector(OVERLAY_OPEN) });
+    const keys = createKeys(app, { railOrder: (s) => rail.railOrder(s), closeOverlays: () => closeOverlays(app), overlayOpen: () => !!root.querySelector(OVERLAY_OPEN) });
     const { chatView } = chat;
     const { voiceView } = voice;
     const { railServersView, railChannelsView } = rail;
