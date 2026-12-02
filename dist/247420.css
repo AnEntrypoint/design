@@ -13080,7 +13080,7 @@
 .ds-247420.ds-247420 .ds-g3-fr-server { display: flex; align-items: center; gap: var(--space-2); padding: var(--space-2) 0; }
 .ds-247420.ds-247420 .ds-g3-fr-about { flex: 1; min-width: 0; display: flex; flex-direction: column; overflow-wrap: anywhere; }
 .ds-247420.ds-247420 .ds-g3-fr-about span, .ds-247420.ds-247420 .ds-g3-fr-joined { font-size: var(--fs-xs); color: #949ba4; }
-@media (hover: none) { .ds-247420.ds-247420 .ds-g3-msg { -webkit-touch-callout: none; user-select: none; } }
+@media (hover: none) { .ds-247420.ds-247420 .ds-g3-msg, .ds-247420.ds-247420 .ca-rail-channels a { -webkit-touch-callout: none; user-select: none; } }
 .ds-247420.ds-247420, .ds-247420.ds-247420 body { overscroll-behavior: none; }
 @media (hover: none) { .ds-247420.ds-247420 .ds-g3-msg:not(.ds-g3-tapped):not(:has(:focus-visible)) > .ds-g3-bar { display: none; } }
 @media (max-width: 640px) { .ds-247420.ds-247420 .ds-g3-bar button[aria-label^="react "] { display: none; } }
@@ -13717,6 +13717,8 @@
 .ds-247420.ds-247420 .ds-g3-jumbo { font-size: 44px; line-height: 52px; letter-spacing: 2px; }
 
 .ds-247420.ds-247420 .ds-g3-tx a { color: #00a8fc; text-decoration: none; }
+.ds-247420.ds-247420[data-g3-theme="light"] .ds-g3-tx a { color: #4752c4; }
+.ds-247420.ds-247420 .ca-rail-channels a.ds-g3-thread { padding-inline-start: var(--space-5); }
 .ds-247420.ds-247420 .ds-g3-tx a:hover { text-decoration: underline; }
 .ds-247420.ds-247420.zellous-ulinks .ds-g3-tx a { text-decoration: underline; }
 
