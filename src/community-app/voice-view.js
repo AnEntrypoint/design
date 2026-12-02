@@ -16,7 +16,11 @@ export function createVoiceView(app, { rail }) {
         const textChannel = railOrder(s).find(c => groupOf(c) === 'text');
         return h('div', { class: 'vx-view' },
             Game3VoiceView({
-                participants: withGuests(participants.map((p, i) => ({ key: p.key, id: p.identity || p.id || String(i), name: p.name || p.identity || 'user', speaking: !!p.speaking, muted: !!p.muted, videoKey: p.videoKey || null, isLocal: !!p.isLocal })), s, voiceChannelOf(s)),
+                participants: withGuests(participants.map((p, i) => ({ key: p.key, id: p.identity || p.id || String(i), name: p.name || p.identity || 'user', speaking: !!p.speaking, muted: !!p.muted, videoKey: p.videoKey || null, isLocal: !!p.isLocal, pubkey: p.pubkey || null, volume: p.volume, localMuted: !!p.localMuted, link: p.link || null })), s, voiceChannelOf(s)),
+                peerOpen: st.peerFor,
+                onPeerToggle: A.voicePeerVolume ? (id) => { st.peerFor = st.peerFor === id ? null : id; render(); } : null,
+                onPeerVolume: (pk, v) => A.voicePeerVolume(pk, v),
+                onPeerMute: (pk, on) => A.voicePeerMute(pk, on),
                 onOpenProfile: (p) => openProfileFor(app, s, p.isLocal ? s.userId : p.id, p.name),
                 micMuted: !!s.micMuted,
                 camera: !!s.cameraOn,

@@ -1,10 +1,10 @@
 import { popoverList } from '../modules/index.js';
 
-export const OVERLAY_OPEN = '.ds-g3-scrim,.ds-g3-pop-wrap,[role=dialog],[role=menu],.ds-g3-sw,.ds-g3-cpick,.ds-g3-stkpop,.ds-g3-rxpick,.ds-ep-ctxmenu-backdrop,.ds-g3-rename';
+export const OVERLAY_OPEN = '.ds-g3-scrim,.ds-g3-pop-wrap,[role=dialog],[role=menu],.ds-g3-sw,.ds-g3-cpick,.ds-g3-stkpop,.ds-g3-rxpick,.ds-g3-peerctl,.ds-ep-ctxmenu-backdrop,.ds-g3-rename';
 
 export function closeOverlays(app) {
     const { A, get, st } = app;
-    st.moreFor = null; st.reactPickFor = null; st.stickersOpen = false; st.emojisOpen = false; st.statusMenuOpen = false; st.avatarMenuOpen = false; st.userMenu = { open: false, sub: '' }; st.renaming = null;
+    st.moreFor = null; st.reactPickFor = null; st.peerFor = null; st.stickersOpen = false; st.emojisOpen = false; st.statusMenuOpen = false; st.avatarMenuOpen = false; st.userMenu = { open: false, sub: '' }; st.renaming = null;
     st.switcher = { open: false, q: '' }; st.imageLightbox = { open: false, src: null, alt: '' };
     st.serverMenuOpen = false; st.card = { ...st.card, open: false }; st.ctx = { ...st.ctx, open: false }; st.emoji = { ...st.emoji, open: false }; st.palette = { ...st.palette, open: false };
     const open = get() || {};

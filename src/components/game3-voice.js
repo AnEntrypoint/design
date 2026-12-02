@@ -1,14 +1,17 @@
 import * as webjsx from '../../vendor/webjsx/index.js';
 import { Icon } from './shell.js';
 import { game3AvatarBg, game3AvInitial, game3Hue } from './game3-hue.js';
+import { Game3LinkBars, Game3PeerButton, Game3PeerControls } from './game3-voice-peer.js';
 
 const h = webjsx.createElement;
 
-export function Game3VoiceView({ participants = [], micMuted = false, camera = false, textName = 'general', onText, onMic, onCamera, onOpenProfile, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
+export function Game3VoiceView({ peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, textName = 'general', onText, onMic, onCamera, onOpenProfile, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
     const tiles = participants.map((p, i) => {
         const initial = String(p.name || '?').trim().slice(0, 1).toUpperCase();
         const guest = p.via === 'discord';
         const open = onOpenProfile && !guest;
+        const adjustable = !guest && !p.isLocal && !!p.pubkey && !!onPeerToggle;
+        const adjusting = adjustable && peerOpen === 'tile:' + p.pubkey;
         return h('div', {
             key: p.id || ('p' + i),
             class: 'ds-g3-vtile' + (p.speaking ? ' talk' : '') + (guest ? ' via-discord' : ''),
@@ -21,6 +24,9 @@ export function Game3VoiceView({ participants = [], micMuted = false, camera = f
         },
             p.videoKey ? h('video', { class: 'ds-g3-vvideo', 'data-video-peer': p.videoKey, autoplay: true, playsinline: true, muted: !!p.isLocal }) : (guest && p.avatar ? h('img', { class: 'ds-g3-vav ds-g3-vav-img', src: p.avatar, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('div', { class: 'ds-g3-vav', style: 'background:' + game3AvatarBg(p.name, p.id) }, game3AvInitial(initial, p.id))),
             h('span', { class: 'ds-g3-vnm' }, p.name || p.id),
+            Game3LinkBars({ key: 'link', link: p.link }),
+            adjustable ? Game3PeerButton({ key: 'peerbtn', name: p.name || p.id, muted: p.localMuted, open: adjusting, onToggle: () => onPeerToggle('tile:' + p.pubkey) }) : null,
+            adjusting ? Game3PeerControls({ key: 'peerctl', name: p.name || p.id, volume: p.volume, muted: p.localMuted, onVolume: (v) => onPeerVolume(p.pubkey, v), onMute: (on) => onPeerMute(p.pubkey, on) }) : null,
             guest ? h('span', { class: 'ds-g3-vvia' }, 'via Discord') : null,
             p.muted ? h('span', { class: 'ds-g3-vmo', 'aria-label': 'muted' }, Icon('g3-micoff', { size: 16 })) : null);
     });

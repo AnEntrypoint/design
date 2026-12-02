@@ -1,4 +1,5 @@
 import { withGuests } from './voice-guests.js';
+import { Game3LinkBars, Game3PeerButton, Game3PeerControls } from '../components/game3-voice-peer.js';
 import * as webjsx from '../../vendor/webjsx/index.js';
 import { Icon } from '../components/shell.js';
 import { channelType, railGroups, groupOf, surfaceForChannel, railSections, railSurfaces, menuSurfaces } from '../modules/index.js';
@@ -96,10 +97,18 @@ export function createRail(app) {
     };
     const occupantsFor = (c, isVoice, s) => {
         if (!isVoice) return [];
-        if (s.voiceConnected && s.voiceChannelName === c.name) return withGuests((s.voiceParticipants || []).map((p) => ({ key: p.key, id: p.identity || p.id || '', name: p.name || p.identity || '', speaking: !!p.speaking, muted: !!p.muted })), s, c);
+        if (s.voiceConnected && s.voiceChannelName === c.name) return withGuests((s.voiceParticipants || []).map((p) => ({ key: p.key, id: p.identity || p.id || '', name: p.name || p.identity || '', speaking: !!p.speaking, muted: !!p.muted, pubkey: p.isLocal ? null : p.pubkey || null, volume: p.volume, localMuted: !!p.localMuted, link: p.link || null })), s, c);
         return ((s.voiceOccupants || {})[c.id] || []).map((p) => ({ id: p.id, name: p.name, speaking: !!p.speaking, muted: !!p.muted, avatar: p.avatar || '', via: p.via || '', deafened: !!p.deafened }));
     };
-    const vuRowsFor = (c, isVoice, s) => occupantsFor(c, isVoice, s).map((p, i) => h('div', { key: 'vu' + c.id + (p.id || i), class: 'vu' + (p.speaking ? ' talk' : '') + (p.via === 'discord' ? ' via-discord' : ''), 'data-via': p.via === 'discord' ? 'discord' : null }, p.via === 'discord' && p.avatar ? h('img', { class: 'ds-g3-vu-av ds-g3-vu-img', src: p.avatar, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'ds-g3-vu-av', 'aria-hidden': 'true' }, String(p.name || '?').trim().slice(0, 1).toUpperCase()), p.name, p.via === 'discord' ? h('span', { class: 'ds-g3-vu-via', title: 'in Discord' }, 'Discord') : null, h('span', { class: 'mo', 'aria-label': 'muted', style: p.muted ? null : 'display:none' }, Icon('g3-micoff', { size: 14 }))));
+    const peerExtras = (p) => {
+        if (!p.pubkey || !A.voicePeerVolume) return [];
+        const id = 'rail:' + p.pubkey;
+        return [Game3LinkBars({ key: 'link', link: p.link }), Game3PeerButton({ key: 'peerbtn', name: p.name, muted: p.localMuted, open: st.peerFor === id, onToggle: () => { st.peerFor = st.peerFor === id ? null : id; render(); } })];
+    };
+    const peerRowControls = (c, p) => (p.pubkey && st.peerFor === 'rail:' + p.pubkey
+        ? [Game3PeerControls({ key: 'vuctl' + c.id + p.pubkey, name: p.name, volume: p.volume, muted: p.localMuted, onVolume: (v) => A.voicePeerVolume(p.pubkey, v), onMute: (on) => A.voicePeerMute(p.pubkey, on) })]
+        : []);
+    const vuRowsFor = (c, isVoice, s) => occupantsFor(c, isVoice, s).flatMap((p, i) => [h('div', { key: 'vu' + c.id + (p.id || i), class: 'vu' + (p.speaking ? ' talk' : '') + (p.via === 'discord' ? ' via-discord' : ''), 'data-via': p.via === 'discord' ? 'discord' : null }, p.via === 'discord' && p.avatar ? h('img', { class: 'ds-g3-vu-av ds-g3-vu-img', src: p.avatar, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'ds-g3-vu-av', 'aria-hidden': 'true' }, String(p.name || '?').trim().slice(0, 1).toUpperCase()), p.name, p.via === 'discord' ? h('span', { class: 'ds-g3-vu-via', title: 'in Discord' }, 'Discord') : null, h('span', { class: 'mo', 'aria-label': 'muted', style: p.muted ? null : 'display:none' }, Icon('g3-micoff', { size: 14 })), ...peerExtras(p)), ...peerRowControls(c, p)]);
     const railGroup = (label, s, list, cur, isVoice, createType) => {
         const head = h('div', { class: 'group group-header' },
             h('span', {}, Icon('chevron-down-fill', { size: 12 }), label),

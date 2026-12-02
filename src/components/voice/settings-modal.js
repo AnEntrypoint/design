@@ -28,7 +28,15 @@ function sliderRow({ icon, label, min, max, step, value, format, onInput, ariaLa
     });
 }
 
-export function VoiceSettingsModal({ open = false, hubLine = '', mode = 'ptt', inputId, outputId, inputDevices = [], outputDevices = [], vadThreshold = 0.5, rnnoise = false, autoGain = false, forceTurn = false, bitrate = 64, volume, vadProfile, vadProfiles = [], onVadProfile, onAdvanced, onChange, onSave, onCancel, onClose } = {}) {
+function micTestControl(test, onTest, onLoopback) {
+    return h('div', { class: 'vx-mictest' },
+        h('button', { key: 'run', type: 'button', class: 'vx-btn' + (test ? ' vx-btn-primary' : ''), 'aria-pressed': test ? 'true' : 'false', onclick: () => onTest(!test) }, test ? 'Stop test' : 'Test microphone'),
+        h('meter', { key: 'level', class: 'vx-mictest-level', min: '0', max: '100', low: '25', high: '90', optimum: '60', 'data-mic-level': '1', 'aria-label': 'microphone level' }),
+        h('label', { key: 'loop', class: 'vx-mictest-loop' }, h('input', { type: 'checkbox', checked: !!(test && test.loopback), disabled: !test, onchange: (e) => onLoopback && onLoopback(e.target.checked) }), h('span', {}, 'Hear myself (use headphones)')),
+        h('p', { key: 'note', class: 'vx-mictest-note' }, 'The test stays on this device. Nothing is sent to the room.'));
+}
+
+export function VoiceSettingsModal({ micTest = null, onMicTest = null, onMicLoopback = null, open = false, hubLine = '', mode = 'ptt', inputId, outputId, inputDevices = [], outputDevices = [], vadThreshold = 0.5, rnnoise = false, autoGain = false, forceTurn = false, bitrate = 64, volume, vadProfile, vadProfiles = [], onVadProfile, onAdvanced, onChange, onSave, onCancel, onClose } = {}) {
     if (!open) return null;
     const patch = (p) => onChange && onChange(p);
     const modes = ['ptt', 'vad'];
@@ -95,6 +103,7 @@ export function VoiceSettingsModal({ open = false, hubLine = '', mode = 'ptt', i
                         onChange: (v) => patch({ outputId: v })
                     })
                 ]}),
+                onMicTest ? SettingsSection({ title: 'Microphone test', children: micTestControl(micTest, onMicTest, onMicLoopback) }) : null,
                 mode === 'vad' ? SettingsSection({ title: 'Voice activity', children:
                     sliderRow({
                         icon: 'blank', label: 'VAD threshold', min: 0, max: 1, step: 0.01, value: vadThreshold,

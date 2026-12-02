@@ -103,6 +103,7 @@ export function createKeys(app, { railOrder, closeOverlays, overlayOpen }) {
                 if (st.stickersOpen && !(within(e, '.ds-g3-stkpop, .ds-g3-compbtn'))) { st.stickersOpen = false; render(); }
                 if (st.statusMenuOpen && !(within(e, '.ds-g3-statusmenu, .ds-g3-mebtn'))) { st.statusMenuOpen = false; render(); }
                 if ((st.avatarMenuOpen || st.userMenu.open) && !(within(e, '.ds-g3-statusmenu, .ds-g3-me'))) { st.avatarMenuOpen = false; st.userMenu = { open: false, sub: '' }; render(); }
+                if (st.peerFor && !(within(e, '.ds-g3-peerctl, .ds-g3-peerbtn'))) { st.peerFor = null; render(); }
                 if (st.emojisOpen && !(within(e, '.ds-g3-cpick, .ds-g3-compbtn'))) { st.emojisOpen = false; render(); }
                 if (st.reactPickFor && !(within(e, '.ds-g3-rxpick, .ds-g3-bar, .ds-g3-mmenu'))) { st.reactPickFor = null; render(); }
                 const pic = e.target.closest && e.target.closest('.ds-g3-pic');

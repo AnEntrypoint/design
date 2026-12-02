@@ -2515,6 +2515,12 @@ export declare function WebcamPreview(props?: WebcamPreviewProps): VNode;
  * Props for {@link VoiceSettingsModal} (src/components/voice.js).
  */
 export interface VoiceSettingsModalProps {
+    /** @default null */
+    micTest?: any;
+    /** @default null */
+    onMicTest?: (...args: any[]) => any;
+    /** @default null */
+    onMicLoopback?: (...args: any[]) => any;
     /** @default false */
     open?: boolean;
     /** @default '' */
