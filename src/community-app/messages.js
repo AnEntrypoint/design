@@ -86,7 +86,7 @@ export function createMessages(app) {
                     },
                 },
                 { label: 'reply', title: 'reply to ' + username, icon: 'corner-up-left', onClick: () => A.startReply && A.startReply({ id: m.id, userId: m.userId, username, content: m.content }) },
-                isYou ? { label: 'delete', title: 'request deletion (relays may not honor it; other clients may have already cached this message)', icon: 'trash', onClick: () => A.deleteMessage && A.deleteMessage(m.id) } : null,
+                isYou ? { label: 'delete', title: 'request deletion (relays may not honor it; other clients may have already cached this message)', icon: 'trash', onClick: (e) => A.deleteMessage && A.deleteMessage(m.id, { fast: !!(e && e.shiftKey) }) } : null,
             ].filter(Boolean);
             const openReactPicker = (e) => {
                 if (!A.reactToMessage) return;
@@ -187,7 +187,9 @@ export function createMessages(app) {
                 onReact: A.reactToMessage ? react : null,
                 onAddReaction: A.reactToMessage ? openPicker : null,
                 onReply: () => A.startReply && A.startReply({ id: m.id, userId: m.userId, username, content: m.content }),
-                onDelete: isYou && A.deleteMessage ? () => A.deleteMessage(m.id) : null,
+                onDelete: isYou && A.deleteMessage ? (e) => A.deleteMessage(m.id, { fast: !!(e && e.shiftKey) }) : null,
+                edited: !!m.edited,
+                onEdit: isYou && A.startEdit && !m.poll && !m.sticker && !m.media ? () => A.startEdit({ id: m.id, content: m.content }) : null,
                 onPin: A.pinMessage ? () => A.pinMessage(m.id) : null,
                 pinned: (s.pins || []).some((p) => p.id === m.id),
                 saved: (s.savedIds || []).includes(m.id),

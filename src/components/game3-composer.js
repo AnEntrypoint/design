@@ -22,7 +22,7 @@ const acOptions = (value, mentions) => {
     return f.length ? { head: 'Members', items: f.map((n) => ({ key: n, label: n, insert: '@' + n })) } : null;
 };
 
-export function Game3Composer({ mentions = [], typing = null, value = '', placeholder = '', maxLength = 4000, disabled = false, disabledReason, replyTo = null, onCancelReply, onInput, onSend, onKeyDown, onAttach, onEmoji, onStickers, stickersAvailable = false, nope = '', emojiPop = false, onEmojiPick, stickerPop = false, stickerBase = '', stickerTitle = '', onStickerPick, stage = null, onStageSend, onStageCancel, onPasteFiles, key } = {}) {
+export function Game3Composer({ editing = false, onCancelEdit, mentions = [], typing = null, value = '', placeholder = '', maxLength = 4000, disabled = false, disabledReason, replyTo = null, onCancelReply, onInput, onSend, onKeyDown, onAttach, onEmoji, onStickers, stickersAvailable = false, nope = '', emojiPop = false, onEmojiPick, stickerPop = false, stickerBase = '', stickerTitle = '', onStickerPick, stage = null, onStageSend, onStageCancel, onPasteFiles, key } = {}) {
     const count = maxLength && value ? value.length + ' / ' + maxLength : null;
     const submit = (ta) => {
         const v = ta.value;
@@ -53,6 +53,11 @@ export function Game3Composer({ mentions = [], typing = null, value = '', placeh
                     h('span', {}, stage.size + ' · Enter to send · Esc to cancel')),
                 h('button', { type: 'button', class: 'ds-g3-pstage-s', disabled: !!stage.busy, onclick: () => onStageSend && onStageSend() }, stage.busy ? 'Sending\u2026' : 'Send'),
                 h('span', { class: 'ds-g3-pstage-x', role: 'button', tabindex: '0', title: 'remove', 'aria-label': 'remove file', onclick: (e) => { const ta = e.currentTarget.closest('.ds-g3-comp').querySelector('textarea'); if (onStageCancel) onStageCancel(); setTimeout(() => ta && ta.focus(), 0); } }, Icon('x', { size: 14 })))
+            : null,
+        editing
+            ? h('div', { key: 'eb', class: 'ds-g3-replybar ds-g3-editbar' },
+                h('span', {}, 'Editing your message. Enter to save, Esc to cancel'),
+                h('span', { class: 'ds-g3-replyx', role: 'button', tabindex: '0', 'aria-label': 'cancel edit', onclick: () => onCancelEdit && onCancelEdit() }, Icon('x', { size: 14 })))
             : null,
         replyTo
             ? h('div', { key: 'rb', class: 'ds-g3-replybar' },

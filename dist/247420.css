@@ -13130,6 +13130,7 @@
 .ds-247420.ds-247420 .ds-g3-box textarea, .ds-247420.ds-247420 .ds-g3-box textarea:hover, .ds-247420.ds-247420 .ds-g3-box textarea:focus, .ds-247420.ds-247420 .ds-g3-box textarea:focus-visible { box-shadow: none; outline: 0; }
 .ds-247420.ds-247420 .ds-g3-srch input, .ds-247420.ds-247420 .ds-g3-srch input:hover, .ds-247420.ds-247420 .ds-g3-srch input:focus, .ds-247420.ds-247420 .ds-g3-srch input:focus-visible { box-shadow: none; outline: 0; }
 .ds-247420.ds-247420 .ds-g3-cc { font-size: var(--fs-tiny); color: var(--fg-3); margin: 0 var(--space-2); white-space: nowrap; }
+.ds-247420.ds-247420 .ds-g3-edited { font-size: var(--fs-micro); color: var(--fg-3); }
 .ds-247420.ds-247420 .ds-g3-cc.near { color: var(--warn, var(--accent)); }
 .ds-247420.ds-247420 .ds-g3-compbtn { color: #b5bac1; padding: 4px; display: flex; cursor: pointer; flex-shrink: 0; }
 .ds-247420.ds-247420 .ds-g3-compbtn:hover, .ds-247420.ds-247420 .ds-g3-compbtn.on { color: #f0b232; }

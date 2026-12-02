@@ -54,7 +54,7 @@ const attachNodes = (a) => {
 
 const spoilerNodes = (text) => renderMarkdown(text);
 
-export function Game3Message({ attachment = null, onJumpReply, quick = QUICK, mention = false, onMention, pickerOpen = false, onPick, unfurls = [], sticker = null, sendState = null, seen = false, accountName = '', onRetry, onJump, onMore, pinned = false, saved = false, onSave, moreOpen = false, moreItems = [], remind = [], onRemind, poll = null, invite = null, key, id, name = '', initial = '?', avatarColor = 'var(--accent)', time = '', headTime = '', fullTime = '', continuation = false, text = '', reply = null, reactions = [], mine = false, onReact, onAddReaction, onReply, onDelete, onPin, onOpenProfile, devMode = false, messageId = '', userId = '', jumbo = false, compact = false, previews = true, embeds = true } = {}) {
+export function Game3Message({ edited = false, onEdit = null, attachment = null, onJumpReply, quick = QUICK, mention = false, onMention, pickerOpen = false, onPick, unfurls = [], sticker = null, sendState = null, seen = false, accountName = '', onRetry, onJump, onMore, pinned = false, saved = false, onSave, moreOpen = false, moreItems = [], remind = [], onRemind, poll = null, invite = null, key, id, name = '', initial = '?', avatarColor = 'var(--accent)', time = '', headTime = '', fullTime = '', continuation = false, text = '', reply = null, reactions = [], mine = false, onReact, onAddReaction, onReply, onDelete, onPin, onOpenProfile, devMode = false, messageId = '', userId = '', jumbo = false, compact = false, previews = true, embeds = true } = {}) {
     const bodyNodes = poll ? [Game3PollCard(poll)] : invite ? [Game3InviteCard(invite)] : sticker ? [h('img', { key: 'stk', class: 'ds-g3-stk', src: sticker.url, title: sticker.name, alt: sticker.name })] : null;
     const copyText = copyToClipboard;
     const openWho = (e) => { if (e && e.shiftKey && onMention) onMention(); else if (onOpenProfile) onOpenProfile(); };
@@ -81,7 +81,8 @@ export function Game3Message({ attachment = null, onJumpReply, quick = QUICK, me
         h('span', { key: 'reply', role: 'button', tabindex: '0', title: 'Reply', onclick: () => onReply && onReply() }, Icon('ref-reply', { size: 20 })),
         onPin ? h('span', { key: 'pin', role: 'button', tabindex: '0', title: pinned ? 'Unpin Message' : 'Pin Message', style: pinned ? 'color:#f0b232' : null, onclick: () => onPin() }, Icon('ref-pins', { size: 24 })) : null,
         onSave ? h('span', { key: 'save', role: 'button', tabindex: '0', title: saved ? 'Remove from Saved' : 'Save for Later', style: saved ? 'color:#5865f2' : null, onclick: () => onSave() }, '🔖') : null,
-        mine ? h('span', { key: 'del', role: 'button', tabindex: '0', title: 'Delete', onclick: () => onDelete && onDelete() }, Icon('ref-trash', { size: 18 })) : null,
+        mine && onEdit ? h('span', { key: 'edit', role: 'button', tabindex: '0', title: 'Edit', 'aria-label': 'edit message', onclick: () => onEdit() }, Icon('pencil', { size: 18 })) : null,
+        mine ? h('span', { key: 'del', role: 'button', tabindex: '0', title: 'Delete (hold Shift to delete at once)', 'aria-label': 'delete message', onclick: (e) => onDelete && onDelete(e) }, Icon('ref-trash', { size: 18 })) : null,
         devMode ? h('span', { key: 'cid', role: 'button', tabindex: '0', title: 'Copy Message ID', onclick: () => copyText(messageId) }, Icon('ref-copy', { size: 18 })) : null,
         devMode ? h('span', { key: 'cuid', role: 'button', tabindex: '0', title: 'Copy User ID', onclick: () => copyText(userId) }, Icon('clipboard', { size: 18 })) : null,
         onJump ? h('span', { key: 'jump', role: 'button', tabindex: '0', title: 'Jump', onclick: () => onJump() }, '↪') : null,
@@ -107,9 +108,10 @@ export function Game3Message({ attachment = null, onJumpReply, quick = QUICK, me
         row.classList.add('ds-g3-tapped');
     };
     const txBlock = bodyNodes || (attachment && !text ? [] : [h('div', { key: 'tx', class: 'ds-g3-tx' + (jumbo ? ' ds-g3-jumbo' : '') }, ...spoilerNodes(text))]);
+    const editedMark = edited ? h('div', { key: 'edited', class: 'ds-g3-edited' }, '(edited)') : null;
     const stamp = continuation ? h('span', { key: 'stamp', class: 'ds-g3-stamp', style: 'left:8px', title: fullTime }, time) : null;
     const body = continuation ? h('div', { key: 'body', class: 'ds-g3-tx-wrap' },
-        ...txBlock,
+        ...txBlock, editedMark,
         ...cardNodes(text, previews, unfurls),
         ...embedNodes(text, embeds),
         ...attachNodes(attachment),
@@ -118,7 +120,7 @@ export function Game3Message({ attachment = null, onJumpReply, quick = QUICK, me
             h('div', { key: 'head', class: 'ds-g3-head' },
                 h('span', { key: 'who', class: 'ds-g3-who', title: accountName ? 'Account name: ' + accountName : null, role: 'button', tabindex: '0', title: 'click: profile \u00b7 shift-click: mention', onclick: openWho }, name),
                 h('span', { key: 'when', class: 'ds-g3-when', title: fullTime }, headTime || time)),
-        ...txBlock,
+        ...txBlock, editedMark,
         ...cardNodes(text, previews, unfurls),
         ...embedNodes(text, embeds),
         ...attachNodes(attachment),
@@ -131,6 +133,7 @@ export function Game3Message({ attachment = null, onJumpReply, quick = QUICK, me
             replyLine,
             h('span', { key: 'cw', class: 'ds-g3-who', role: 'button', tabindex: '0', onclick: openWho }, name + ' '),
             h('span', { key: 'ctx', class: 'ds-g3-tx' + (jumbo ? ' ds-g3-jumbo' : '') }, ...(bodyNodes || spoilerNodes(text))),
+            editedMark,
             ...cardNodes(text, previews, unfurls),
             ...embedNodes(text, embeds),
             ...attachNodes(attachment)),

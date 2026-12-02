@@ -666,6 +666,7 @@ html.ds-247420 .ds-g3-box textarea::placeholder { color: #6d6f78; }
 html.ds-247420 .ds-g3-box textarea, html.ds-247420 .ds-g3-box textarea:hover, html.ds-247420 .ds-g3-box textarea:focus, html.ds-247420 .ds-g3-box textarea:focus-visible { box-shadow: none; outline: 0; }
 html.ds-247420 .ds-g3-srch input, html.ds-247420 .ds-g3-srch input:hover, html.ds-247420 .ds-g3-srch input:focus, html.ds-247420 .ds-g3-srch input:focus-visible { box-shadow: none; outline: 0; }
 html.ds-247420 .ds-g3-cc { font-size: var(--fs-tiny); color: var(--fg-3); margin: 0 var(--space-2); white-space: nowrap; }
+html.ds-247420 .ds-g3-edited { font-size: var(--fs-micro); color: var(--fg-3); }
 html.ds-247420 .ds-g3-cc.near { color: var(--warn, var(--accent)); }
 html.ds-247420 .ds-g3-compbtn { color: #b5bac1; padding: 4px; display: flex; cursor: pointer; flex-shrink: 0; }
 html.ds-247420 .ds-g3-compbtn:hover, html.ds-247420 .ds-g3-compbtn.on { color: #f0b232; }

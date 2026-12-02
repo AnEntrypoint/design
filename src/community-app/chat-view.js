@@ -24,11 +24,12 @@ export function createChatView(app, { messages, rail }) {
             if (next && A.switchChannel) { e.preventDefault(); A.switchChannel(next); }
             return;
         }
-        if (e.key === 'ArrowUp' && !ta.value && A.setInput) {
-            const mine = (s.messages || []).filter(m => String(m.userId) === String(s.userId));
+        if (e.key === 'ArrowUp' && !ta.value && A.startEdit && !s.homeMode) {
+            const mine = (s.messages || []).filter(m => String(m.userId) === String(s.userId) && !m.poll && !m.sticker && !m.media);
             const last = mine[mine.length - 1];
-            if (last) { e.preventDefault(); A.setInput(last.content || ''); }
+            if (last) { e.preventDefault(); A.startEdit({ id: last.id, content: last.content || '' }); }
         }
+        if (e.key === 'Escape' && s.editTarget && A.cancelEdit) { e.preventDefault(); e.stopPropagation(); A.cancelEdit(); }
     };
 
     const dropStage = () => { if (st.stage && st.stage.url) URL.revokeObjectURL(st.stage.url); st.stage = null; };
@@ -71,6 +72,8 @@ export function createChatView(app, { messages, rail }) {
                 placeholder: s.composerLockedReason ? s.composerLockedReason : (s.homeMode ? 'Message @' + (ch.name || 'someone') : 'Message #' + (ch.name || 'general')),
                 replyTo: rt ? { username: rt.username || 'User' } : null,
                 onCancelReply: () => A.startReply && A.startReply(null),
+                editing: !!s.editTarget,
+                onCancelEdit: () => A.cancelEdit && A.cancelEdit(),
                 onInput: (v) => A.setInput && A.setInput(v),
                 onSend: (v) => { const t = (v || '').trim(); if (t) A.send && A.send(t, rt ? { replyTo: rt } : undefined); },
                 maxLength: MESSAGE_LIMIT,
