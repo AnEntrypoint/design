@@ -14146,6 +14146,8 @@
 .ds-247420.ds-247420 .ds-g3-vbar-t { color: #23a55a; font-weight: 600; font-size: 14px; }
 .ds-247420.ds-247420 .ds-g3-vbar-s { color: #b5bac1; font-size: var(--fs-micro); }
 .ds-247420.ds-247420 .vu .ds-g3-vu-av { flex-shrink: 0; }
+.ds-247420.ds-247420 .ca-rail-channels .vu .ds-g3-vu-nm { flex: 0 1 auto; min-width: 0; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.ds-247420.ds-247420 .ca-rail-channels .vu :is(.ds-g3-vu-via, .mo) { flex-shrink: 0; }
 .ds-247420.ds-247420 .ds-g3-link { display: inline-flex; align-items: flex-end; gap: var(--space-hair); block-size: 12px; margin-inline-start: var(--space-1-75); vertical-align: middle; flex-shrink: 0; }
 .ds-247420.ds-247420 .ds-g3-link i { inline-size: 3px; block-size: 4px; background: #404249; }
 .ds-247420.ds-247420 .ds-g3-link i:nth-child(2) { block-size: 8px; }
