@@ -919,6 +919,7 @@ html.ds-247420 .ds-g3-vchat {
   font-weight: 600;
 }
 html.ds-247420 .ds-g3-vchat.lit { background: #23a55a; color: #fff; }
+html.ds-247420 button.ds-g3-vptt { border: 0; font: inherit; cursor: pointer; touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
 html.ds-247420 .ds-g3-radio-on { text-align: center; color: var(--green); font-size: 14px; font-weight: 600; display: flex; justify-content: center; align-items: center; gap: var(--space-2); }
 html.ds-247420 .ds-g3-eq { display: inline-flex; gap: var(--space-half); align-items: flex-end; height: 14px; }
 html.ds-247420 .ds-g3-eq i { width: 3px; height: 14px; background: var(--green); transform-origin: bottom; animation: ds-g3-eq 0.9s infinite ease-in-out alternate; }

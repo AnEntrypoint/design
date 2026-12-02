@@ -9,10 +9,10 @@ const micHint = (muted, activated) => {
     if (!muted) return 'Your mic is open';
     if (activated) return 'Voice activation is on, just talk';
     const touch = typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(hover: none)').matches;
-    return touch ? 'You are muted, tap the mic to talk' : 'You are muted. Hold Space to talk, or press the mic to stay open';
+    return touch ? 'You are muted. Hold the talk button, or tap the mic to stay open' : 'You are muted. Hold Space or the talk button, or press the mic to stay open';
 };
 
-export function Game3VoiceView({ activated = false, joined = true, connecting = false, onJoin, peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, textName = 'general', onText, onMic, onCamera, onSettings, mirrorLocal = false, pinned = null, onPin, onFullscreen, onOpenProfile, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
+export function Game3VoiceView({ activated = false, joined = true, connecting = false, onJoin, peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, textName = 'general', onText, onMic, onCamera, onSettings, mirrorLocal = false, pinned = null, onPin, onFullscreen, onOpenProfile, pttHold = false, pttLive = false, onPttStart, onPttStop, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
     const tiles = participants.map((p, i) => {
         const initial = String(p.name || '?').trim().slice(0, 1).toUpperCase();
         const guest = p.via === 'discord';
@@ -56,6 +56,13 @@ export function Game3VoiceView({ activated = false, joined = true, connecting = 
         h('div', { class: 'ds-g3-vctl' },
             !onRadio ? null : h('div', { class: 'ds-g3-vchat' + (radioOn ? ' lit' : ''), role: 'button', tabindex: '0', 'aria-pressed': radioOn ? 'true' : 'false', onclick: onRadio, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRadio && onRadio(); } } }, '📻 ' + (radioOn ? 'Stop radio' : 'Start radio')),
             h('div', { class: 'ds-g3-vchat', role: 'button', tabindex: '0', onclick: onText }, '💬 #' + textName),
+            !pttHold || !onPttStart ? null : h('button', { key: 'ptt', type: 'button', class: 'ds-g3-vchat ds-g3-vptt' + (pttLive ? ' lit' : ''), 'aria-pressed': pttLive ? 'true' : 'false',
+                onpointerdown: (e) => { e.preventDefault(); e.currentTarget.focus(); e.currentTarget.setPointerCapture(e.pointerId); onPttStart(); },
+                onpointerup: () => onPttStop(), onpointercancel: () => onPttStop(), onlostpointercapture: () => onPttStop(), onblur: () => onPttStop(),
+                onkeydown: (e) => { if (e.key !== ' ' && e.key !== 'Enter') return; e.preventDefault(); e.stopPropagation(); if (!e.repeat) onPttStart(); },
+                onkeyup: (e) => { if (e.key === ' ' || e.key === 'Enter') { e.preventDefault(); e.stopPropagation(); onPttStop(); } },
+                oncontextmenu: (e) => e.preventDefault(),
+            }, 'Hold to talk'),
             h('button', { type: 'button', class: 'ds-g3-vcbtn' + (micMuted ? ' off' : ''), title: micMuted ? 'Unmute' : 'Mute', 'aria-label': micMuted ? 'unmute microphone' : 'mute microphone', 'aria-pressed': micMuted ? 'true' : 'false', onclick: onMic },
                 Icon(micMuted ? 'ref-micoff' : 'ref-mic', { size: 26 })),
             !onSettings ? null : h('button', { key: 'vset', type: 'button', class: 'ds-g3-vcbtn', title: 'Voice and video settings', 'aria-label': 'voice and video settings', onclick: onSettings },
