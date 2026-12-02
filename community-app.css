@@ -2008,6 +2008,8 @@ html.ds-247420[data-g3-theme="light"] .ds-g3-tx .ds-g3-mention, html.ds-247420[d
 html.ds-247420[data-g3-theme="light"] .ds-g3-set-pane .ds-g3-radio { background: #2b2d31; color: #dbdee1; }
 html.ds-247420[data-g3-theme="light"] .ds-g3-header :is(.ds-g3-ibtn, .ds-g3-burger, .ds-g3-header-glyph) { color: #4e5058; }
 html.ds-247420[data-g3-theme="light"] .ds-g3-header .ds-g3-ibtn:hover { background: #e3e5e8; color: #060607; }
+html.ds-247420 .ds-g3-box:not(.ds-g3-nope):has(textarea:focus-visible) { box-shadow: 0 0 0 1px #5865f2; }
+html.ds-247420 .ds-g3-srch:has(input:focus-visible) { box-shadow: 0 0 0 2px #5865f2; }
 html.ds-247420 .ds-g3-box.ds-g3-nope { color: #b5bac1; opacity: 1; cursor: default; padding-block: var(--space-2-5); }
 html.ds-247420[data-g3-theme="light"] .ds-g3-box.ds-g3-nope { color: #4e5058; }
 html.ds-247420[data-g3-theme="light"] .ca-rail-servers a:is(.ca-rail-server-add, .ca-rail-server-explore):not(:hover) { background: #fff; }
