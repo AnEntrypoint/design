@@ -6,6 +6,6 @@ registerModule({
     surface: {
         id: 'inbox', placement: 'popover', title: 'Inbox',
         head: ({ s, A }) => Game3InboxTabs({ tab: s.inboxTab || 'mentions', onTab: (t) => A.setInboxTab && A.setInboxTab(t), savedCount: (s.savedMessages || []).length }),
-        body: ({ s }) => Game3InboxPanel({ tab: s.inboxTab || 'mentions', rows: s.mentions || [], saved: s.savedMessages || [] }),
+        body: ({ s, A }) => Game3InboxPanel({ tab: s.inboxTab || 'mentions', rows: s.mentions || [], saved: s.savedMessages || [], loading: !!s.mentionsLoading, onOpen: (r) => A.openMention && A.openMention(r) }),
     },
 });
