@@ -64,7 +64,7 @@ export function createRail(app) {
         if (A.toggleMuteChannel) out.push({ label: (s.mutedChannel ? 'Unmute' : 'Mute') + ' #' + (((s.currentChannel || {}).name) || 'general'), icon: 'ref-belloff', onClick: () => A.toggleMuteChannel() });
         if (A.muteServer && s.currentServerId) {
             if (s.serverMutedUntil) out.push({ label: 'Unmute Server', hint: s.serverMutedLabel || '', icon: 'ref-belloff', onClick: () => A.muteServer(0) });
-            else for (const [label, span] of [['Mute Server for 1 hour', '1h'], ['Mute Server for 8 hours', '8h'], ['Mute Server until tomorrow', 'tomorrow']]) out.push({ label, icon: 'ref-belloff', onClick: () => A.muteServer(span) });
+            else for (const [label, span] of [['Mute Server for 1 hour', '1h'], ['Mute Server for 8 hours', '8h'], ['Mute Server until tomorrow', 'tomorrow'], ['Mute Server until I turn it off', 'forever']]) out.push({ label, icon: 'ref-belloff', onClick: () => A.muteServer(span) });
         }
         if (A.explore) out.push({ label: 'Discover Servers', icon: 'ref-compass', onClick: () => A.explore() });
         out.push({ divider: true });
@@ -97,7 +97,7 @@ export function createRail(app) {
         return { groups, loose };
     };
     const categoryMenu = (s, id) => {
-        if (!s.canManage || !A.categoryContext) return {};
+        if (!A.categoryContext) return {};
         const open = (x, y) => { const el = root.querySelector('.cat-header[data-category="' + CSS.escape(String(id)) + '"]'); const r = el && el.getBoundingClientRect(); if (r) A.categoryContext(id, x || r.left + 16, y || r.bottom); };
         return { ...longPress(() => open()), oncontextmenu: (e) => { e.preventDefault(); if (!fromTouchHold(e)) open(e.clientX, e.clientY); } };
     };
@@ -125,7 +125,8 @@ export function createRail(app) {
     const occupantMenu = (s, p) => (app.userMenu ? menuTrigger((x, y) => app.userMenu({ id: p.via === 'discord' ? '' : String(p.pubkey || (p.key === 'local' ? s.userId : p.id)), name: p.name, guest: p.via === 'discord', source: 'voice' }, x, y)) : {});
     const vuRowsFor = (c, isVoice, s) => occupantsFor(c, isVoice, s).flatMap((p, i) => [h('div', { tabindex: '0', ...occupantMenu(s, p), key: 'vu' + c.id + (p.id || i), class: 'vu' + (p.speaking ? ' talk' : '') + (p.via === 'discord' ? ' via-discord' : ''), 'data-via': p.via === 'discord' ? 'discord' : null }, p.via === 'discord' && p.avatar ? h('img', { class: 'ds-g3-vu-av ds-g3-vu-img', src: p.avatar, alt: '', loading: 'lazy', referrerpolicy: 'no-referrer' }) : h('span', { class: 'ds-g3-vu-av', 'aria-hidden': 'true' }, String(p.name || '?').trim().slice(0, 1).toUpperCase()), h('span', { class: 'ds-g3-vu-nm', title: p.name || '' }, p.name), p.via === 'discord' ? h('span', { class: 'ds-g3-vu-via', title: 'in Discord' }, 'Discord') : null, h('span', { class: 'mo', 'aria-label': 'muted', style: p.muted ? null : 'display:none' }, Icon('g3-micoff', { size: 14 })), ...peerExtras(p)), ...peerRowControls(c, p)]);
     const railGroup = (label, s, list, cur, isVoice, createType) => {
-        const head = h('div', { class: 'group group-header' },
+        const menu = A.categoryContext && list.length ? { tabindex: '0', 'data-group': label, ...menuTrigger((x, y) => A.categoryContext('group:' + label, x, y, { name: label, channelIds: list.map((c) => c.id), createType })) } : {};
+        const head = h('div', { class: 'group group-header', ...menu },
             h('span', {}, Icon('chevron-down-fill', { size: 12 }), label),
             (s.canManage && A.createChannel && createType)
                 ? h('button', { type: 'button', class: 'group-add-btn', 'aria-label': 'create ' + label, title: 'Create ' + label, onclick: (e) => { e.preventDefault(); e.stopPropagation(); A.createChannel(createType); } }, Icon('ref-plus', { size: 13 }))
