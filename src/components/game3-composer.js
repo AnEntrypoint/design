@@ -28,6 +28,25 @@ const acOptions = (value, mentions, channels) => {
     return f.length ? { head: 'Members', items: f.map((p) => ({ key: (p.pubkey || '') + p.name, label: p.name, small: p.note || null, insert: '@' + p.name, person: p })) } : null;
 };
 
+const acState = { token: null, index: 0, dismissed: null };
+
+const acAt = (value, mentions, channels) => {
+    const found = acOptions(value, mentions, channels);
+    if (!found) return null;
+    const token = AC_RE.exec(value)[1];
+    const low = token.toLowerCase();
+    const opens = /(^|\s)$/.test(String(value).slice(0, value.length - token.length));
+    const ready = opens && !/\s$/.test(token) && !(token[0] === ':' && token.length < 3) && !found.items.some((it) => String(it.insert).toLowerCase() === low);
+    if (acState.token !== token) { acState.token = token; acState.index = 0; }
+    return { ...found, token, ready, index: Math.min(acState.index, found.items.length - 1), hidden: acState.dismissed === token };
+};
+
+const acMark = (comp, index) => comp.querySelectorAll('.ds-g3-ac-it').forEach((el, i) => {
+    el.classList.toggle('on', i === index);
+    el.setAttribute('aria-selected', i === index ? 'true' : 'false');
+    if (i === index) el.scrollIntoView({ block: 'nearest' });
+});
+
 export function Game3Composer({ emojiRecent = [], emojiQuery = '', onEmojiQuery, channels = [], onMentionPick, editing = false, onCancelEdit, mentions = [], typing = null, value = '', placeholder = '', maxLength = 4000, disabled = false, disabledReason, replyTo = null, onCancelReply, onInput, onSend, onKeyDown, onAttach, onEmoji, onStickers, stickersAvailable = false, nope = '', emojiPop = false, onEmojiPick, stickerPop = false, stickerBase = '', stickerTitle = '', onStickerPick, stages = [], onStageSend, onStageCancel, onPasteFiles, key } = {}) {
     const count = maxLength && value ? value.length + ' / ' + maxLength : null;
     const submit = (ta) => {
@@ -37,16 +56,17 @@ export function Game3Composer({ emojiRecent = [], emojiQuery = '', onEmojiQuery,
         ta.value = '';
         if (onInput) onInput('');
     };
-    const ac = acOptions(value, mentions, channels);
+    const ac = acAt(value, mentions, channels);
     const apply = (insert, root, person) => {
         if (person && person.pubkey && onMentionPick) onMentionPick(person);
-        if (onInput) onInput(String(value || '').replace(AC_RE, insert + ' '));
+        const typed = root && root.querySelector('textarea');
+        if (onInput) onInput(String(typed ? typed.value : value || '').replace(AC_RE, insert + ' '));
         setTimeout(() => { const ta = root && root.querySelector('textarea'); if (ta) ta.focus(); }, 0);
     };
     return h('div', { key, class: 'ds-g3-comp' },
-        ac ? h('div', { key: 'ac', class: 'ds-g3-acpop', role: 'listbox' },
+        ac && !ac.hidden ? h('div', { key: 'ac', class: 'ds-g3-acpop', role: 'listbox', 'aria-label': ac.head },
             h('div', { class: 'ds-g3-ac-h' }, ac.head),
-            ac.items.map((it) => h('div', { key: it.key, class: 'ds-g3-ac-it', role: 'option', onclick: (e) => apply(it.insert, e.currentTarget.closest('.ds-g3-comp'), it.person) },
+            ac.items.map((it, i) => h('div', { key: it.key, class: 'ds-g3-ac-it' + (i === ac.index ? ' on' : ''), role: 'option', 'aria-selected': i === ac.index ? 'true' : 'false', onclick: (e) => apply(it.insert, e.currentTarget.closest('.ds-g3-comp'), it.person) },
                 it.glyph ? h('span', { class: 'ds-g3-ac-glyph' }, it.glyph) : null, it.label, it.small ? h('small', {}, it.small) : null))) : null,
         emojiPop ? Game3EmojiPicker({ key: 'cpick', extra: 'ds-g3-cpick', recent: emojiRecent, query: emojiQuery, onQuery: onEmojiQuery, onPick: (emoji, ev) => { const ta = ev.currentTarget.closest('.ds-g3-comp').querySelector('textarea'); if (onEmojiPick) onEmojiPick(emoji); setTimeout(() => ta && ta.focus(), 0); } }) : null,
         stickerPop ? h('div', { key: 'stkpop', class: 'ds-g3-stkpop' },
@@ -79,7 +99,12 @@ export function Game3Composer({ emojiRecent = [], emojiQuery = '', onEmojiQuery,
             h('textarea', {
                 key: 'ta', rows: 1, maxLength, placeholder, value, disabled: !!disabled, autocomplete: 'off',
                 'aria-label': disabled && disabledReason ? 'message input: ' + disabledReason : 'message input',
-                oninput: (e) => { if (onInput) onInput(e.target.value); },
+                oninput: (e) => {
+                    const comp = e.target.closest('.ds-g3-comp');
+                    const pop = comp && comp.querySelector('.ds-g3-acpop');
+                    if (pop) { pop.removeAttribute('hidden'); acMark(comp, 0); }
+                    if (onInput) onInput(e.target.value);
+                },
                 onpaste: onPasteFiles ? (e) => {
                     const pasted = Array.from((e.clipboardData && e.clipboardData.items) || []).filter((x) => x.kind === 'file').map((x) => x.getAsFile()).filter(Boolean);
                     if (pasted.length) { e.preventDefault(); onPasteFiles(pasted); }
@@ -87,9 +112,16 @@ export function Game3Composer({ emojiRecent = [], emojiQuery = '', onEmojiQuery,
                 onkeydown: (e) => {
                     if (stages.length && e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); if (onStageCancel) onStageCancel(); return; }
                     if (stages.length && e.key === 'Enter' && !e.shiftKey && !e.target.value.trim()) { e.preventDefault(); if (!stages.some((x) => x.busy) && onStageSend) onStageSend(); return; }
+                    const open = acAt(e.target.value, mentions, channels);
+                    if (open && !open.hidden) {
+                        const comp = e.target.closest('.ds-g3-comp');
+                        const pick = open.items[open.index];
+                        if ((e.key === 'ArrowDown' || e.key === 'ArrowUp') && !e.shiftKey && !e.altKey) { e.preventDefault(); acState.index = (open.index + (e.key === 'ArrowDown' ? 1 : open.items.length - 1)) % open.items.length; acMark(comp, acState.index); return; }
+                        if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); acState.dismissed = open.token; comp.querySelector('.ds-g3-acpop')?.setAttribute('hidden', ''); return; }
+                        if ((e.key === 'Tab' && !e.shiftKey) || (e.key === 'Enter' && !e.shiftKey && !e.isComposing && open.ready)) { e.preventDefault(); apply(pick.insert, comp, pick.person); return; }
+                    }
                     if (onKeyDown) onKeyDown(e, e.target);
                     if (e.defaultPrevented) return;
-                    if (e.key === 'Tab' && ac && !e.shiftKey) { e.preventDefault(); apply(ac.items[0].insert, e.target.closest('.ds-g3-comp'), ac.items[0].person); return; }
                     if (e.key === 'Enter' && !e.shiftKey && !e.isComposing && e.keyCode !== 229) {
                         e.preventDefault();
                         submit(e.target);
