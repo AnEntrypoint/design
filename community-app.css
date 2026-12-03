@@ -2258,3 +2258,4 @@ html.ds-247420 .ds-g3-sbm-report.ds-g3-bad { color: #f23f43; }
   html.ds-247420 .ds-g3-sbm-vol, html.ds-247420 .ds-g3-rad-vol, html.ds-247420 .ds-g3-sbm-listen { min-height: var(--space-6); }
   html.ds-247420 .ds-g3-rad-card .ds-g3-tgl, html.ds-247420 .ds-g3-sbm-person { min-height: var(--space-6); }
 }
+html.ds-247420 .ds-g3-evc :is(input, textarea, select):focus-visible { outline: 2px solid #5865f2; outline-offset: 1px; }
