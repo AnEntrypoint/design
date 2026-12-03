@@ -81,7 +81,7 @@ export function createMessages(app) {
             return out;
         });
     };
-    const canDelete = (m, s) => (!!m.userId && String(m.userId) === String(s.userId)) || (!!s.canDeleteOthers && !s.homeMode && !!m.id && !m.send);
+    const canDelete = (m, s) => (!!m.userId && String(m.userId) === String(s.userId)) || (!!s.canDeleteOthers && !m.guarded && !s.homeMode && !!m.id && !m.send);
     const moreItemsFor = (m, s, username, openPicker) => {
         const close = () => { st.moreFor = null; render(); };
         const saved = (s.savedIds || []).includes(m.id);

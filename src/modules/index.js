@@ -16,6 +16,7 @@ import './message-kinds/index.js';
 import './hello-room/index.js';
 import './voice-thread/index.js';
 import './terminal/index.js';
+import './report-queue/index.js';
 import './share-web/index.js';
 
 export * from './registry.js';
