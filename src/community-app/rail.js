@@ -1,4 +1,5 @@
 import { withGuests } from './voice-guests.js';
+import { inkStyle } from '../components/game3-ink.js';
 import { Game3LinkBars, Game3PeerButton, Game3PeerControls } from '../components/game3-voice-peer.js';
 import * as webjsx from '../../vendor/webjsx/index.js';
 import { Icon } from '../components/shell.js';
@@ -219,7 +220,7 @@ export function createRail(app) {
         return h('a', {
             href: '#', class: (sv._home ? 'ca-rail-home ' : '') + (sv.isPublic ? 'ca-rail-public ' : '') + (active ? 'active' : ''), 'aria-label': sv._home ? 'direct messages' : (sv.name || sv.id),
             title: sv._home ? 'Direct Messages' : (sv.name || sv.id),
-            style: sv._home ? null : '--sv-color:' + (sv.iconColor || sv.color || 'var(--accent)'),
+            style: sv._home ? null : '--sv-color:' + (sv.iconColor || sv.color || 'var(--accent)') + inkStyle(sv.iconColor || sv.color, '--sv-ink'),
             onclick: (e) => { e.preventDefault(); sv._home ? (A.goHome && A.goHome()) : (A.switchServer && A.switchServer(sv.id)); },
             'data-server': sv._home ? null : String(sv.id),
             ...(sv._home ? {} : serverMenu(sv.id)),

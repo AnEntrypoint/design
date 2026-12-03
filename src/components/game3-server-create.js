@@ -1,4 +1,5 @@
 import * as webjsx from '../../vendor/webjsx/index.js';
+import { inkStyle } from './game3-ink.js';
 
 const h = webjsx.createElement;
 
@@ -38,7 +39,7 @@ export function Game3ServerCreate({ homeName = '', userName = 'You', colors = SE
                     key: c,
                     class: i === 0 ? 'on' : '',
                     'data-c': c,
-                    style: 'background:' + c,
+                    style: 'background:' + c + inkStyle(c),
                     role: 'button',
                     tabindex: '0',
                     onclick: pickColour,
