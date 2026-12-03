@@ -13286,6 +13286,15 @@
 .ds-247420.ds-247420 .ds-g3-vtile.talk { box-shadow: inset 0 0 0 3px #23a55a; }
 .ds-247420.ds-247420 .ds-g3-vtile.via-discord { cursor: default; }
 .ds-247420.ds-247420 .ds-g3-vav-img { object-fit: cover; background: #000; }
+.ds-247420.ds-247420 .ds-g3-chbridge {
+  margin-inline-start: auto;
+  flex-shrink: 0;
+  font-size: var(--fs-tiny);
+  color: var(--g3-muted);
+  border: 1px solid currentColor;
+  border-radius: var(--r-0);
+  padding-inline: var(--space-1);
+}
 .ds-247420.ds-247420 .ds-g3-vvia {
   position: absolute;
   inset-inline-start: 8px;
