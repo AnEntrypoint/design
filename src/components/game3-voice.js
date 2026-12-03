@@ -49,8 +49,6 @@ export function Game3VoiceView({ activated = false, joined = true, connecting = 
             h('button', { key: 'text', type: 'button', class: 'ds-g3-vchat', onclick: onText }, '💬 #' + textName)));
     return h('div', { class: 'ds-g3-voice' },
         soundToast ? h('div', { key: 'vt', class: 'ds-g3-vtoast', role: 'status' }, soundToast.e + ' ' + soundToast.who + ' played ', h('b', {}, soundToast.name)) : null,
-        h('button', { key: 'vcam', type: 'button', class: 'ds-g3-vcbtn ds-g3-vcam' + (camera ? ' on' : ''), title: camera ? 'Turn camera off' : 'Turn camera on', 'aria-label': camera ? 'turn camera off' : 'turn camera on', 'aria-pressed': camera ? 'true' : 'false', onclick: onCamera },
-            Icon('g3-camera', { size: 22 })),
         h('div', { class: 'ds-g3-tiles' }, tiles),
         h('div', { class: 'ds-g3-sboard', role: 'group', 'aria-label': 'soundboard, keys 1 to 9 play the first nine sounds' }, sounds.map((s, i) => h('span', { key: s.id, class: soundWait ? 'ds-g3-sb-wait' : '', role: 'button', tabindex: '0', 'aria-label': 'play ' + s.name + (i < 9 ? ', key ' + (i + 1) : ''), 'aria-disabled': soundWait ? 'true' : 'false', title: i < 9 ? 'key ' + (i + 1) : '', onclick: () => onSound && onSound(s.id), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSound && onSound(s.id); } } }, s.e + ' ' + s.name))),
         h('div', { key: 'sbwait', class: 'ds-g3-sbwait', role: 'status', 'aria-live': 'polite' }, soundWait ? [soundWait.reason === 'busy' ? 'room is busy, next sound in ' : 'sound cooldown, ready in ', h('span', { key: 'n', 'aria-hidden': 'true' }, String(soundWait.sec)), ' s'] : ''),
@@ -67,6 +65,8 @@ export function Game3VoiceView({ activated = false, joined = true, connecting = 
             }, 'Hold to talk'),
             h('button', { type: 'button', class: 'ds-g3-vcbtn' + (micMuted ? ' off' : ''), title: micMuted ? 'Unmute' : 'Mute', 'aria-label': micMuted ? 'unmute microphone' : 'mute microphone', 'aria-pressed': micMuted ? 'true' : 'false', onclick: onMic },
                 Icon(micMuted ? 'ref-micoff' : 'ref-mic', { size: 26 })),
+            h('button', { key: 'vcam', type: 'button', class: 'ds-g3-vcbtn ds-g3-vcam' + (camera ? ' on' : ''), title: camera ? 'Turn camera off' : 'Turn camera on', 'aria-label': camera ? 'turn camera off' : 'turn camera on', 'aria-pressed': camera ? 'true' : 'false', onclick: onCamera },
+                Icon('g3-camera', { size: 22 })),
             !onScreen || !canShare ? null : h('button', { key: 'vscreen', type: 'button', class: 'ds-g3-vcbtn ds-g3-vscreen' + (sharing ? ' sharing' : ''), title: sharing ? 'Stop sharing your screen' : 'Share your screen', 'aria-label': sharing ? 'stop sharing your screen' : 'share your screen', 'aria-pressed': sharing ? 'true' : 'false', onclick: onScreen },
                 Icon('screen', { size: 26 })),
             !onSettings ? null : h('button', { key: 'vset', type: 'button', class: 'ds-g3-vcbtn', title: 'Voice and video settings', 'aria-label': 'voice and video settings', onclick: onSettings },

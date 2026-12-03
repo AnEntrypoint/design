@@ -20,7 +20,7 @@ export function Game3SettingsPanel({ tab = 'account', onTab, onClose, panes = []
                     ...list.map((p) => h('p', { key: p.id, class: (p.id === tab ? 'on' : '') + (GAME3_PANES.has(p.id) ? '' : ' ds-g3-zx'), role: 'button', tabindex: '0', onclick: () => onTab && onTab(p.id) }, p.label)),
                 ]))),
         h('div', { class: 'ds-g3-set-pane' },
-            h('select', { key: 'setm', class: 'ds-g3-langsel ds-g3-setm', 'aria-label': 'settings section', onchange: (e) => onTab && onTab(e.target.value) }, panes.map((p) => h('option', { key: p.id, value: p.id, selected: p.id === tab }, p.label))),
+            h('div', { key: 'setm', class: 'ds-g3-setm' }, h('select', { class: 'ds-g3-langsel ds-g3-setmsel', 'aria-label': 'settings section', onchange: (e) => onTab && onTab(e.target.value) }, panes.map((p) => h('option', { key: p.id, value: p.id, selected: p.id === tab }, p.label)))),
             ...(active ? active.mount({ ...ctx, tab, onTab, onClose }) : [])),
         h('div', { class: 'ds-g3-set-close', role: 'button', tabindex: '0', 'aria-label': 'close settings', onclick: () => onClose && onClose() }, '✕'));
 }
