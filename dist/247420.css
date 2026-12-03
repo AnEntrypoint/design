@@ -13935,8 +13935,8 @@
 .ds-247420.ds-247420 .ds-g3-tgl.on .ds-g3-sw2::after { inset-inline-start: 19px; }
 .ds-247420.ds-247420 .ds-g3-hint { font-size: 13px; color: var(--g3-muted); margin: 6px 0 0; }
 .ds-247420.ds-247420 .ds-g3-fi { background: var(--g3-deep); border: 0; outline: 0; border-radius: 4px; color: var(--g3-text); font: inherit; font-size: 14px; padding: 9px 10px; width: 100%; box-sizing: border-box; resize: vertical; }
-.ds-247420.ds-247420 .ds-g3-set-close { box-sizing: content-box; position: absolute; inset-inline-end: 40px; top: 60px; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #b5bac1; color: var(--g3-text-2); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; }
-.ds-247420.ds-247420 .ds-g3-set-close:hover { background: var(--g3-wash); }
+.ds-247420.ds-247420 .ds-g3-set-close { box-sizing: content-box; position: absolute; inset-inline-end: 40px; top: 60px; width: 36px; height: 36px; border-radius: 50%; border: 2px solid #b5bac1; background: var(--g3-bg); color: var(--g3-text-2); display: flex; align-items: center; justify-content: center; cursor: pointer; font-size: 18px; }
+.ds-247420.ds-247420 .ds-g3-set-close:hover { background: linear-gradient(var(--g3-wash), var(--g3-wash)), var(--g3-bg); }
 .ds-247420.ds-247420 .ds-g3-evb-ghost { background: transparent; color: var(--g3-bad-text); }
 .ds-247420.ds-247420 .ds-g3-set-pane .ds-g3-evb-ghost { margin-inline-start: 0; border: 1px solid currentColor; }
 
@@ -14241,7 +14241,7 @@
 .ds-247420.ds-247420 .ds-g3-toast.error { border-color: #f23f43; }
 @keyframes ds-g3-tin { from { opacity: 0; transform: translate(-50%, -10px); } to { opacity: 1; transform: translate(-50%, 0); } }
 .ds-247420.ds-247420 .ds-g3-vtoast { position: absolute; top: var(--space-3); inset-inline-start: 50%; transform: translateX(-50%); background: var(--g3-float); color: var(--g3-strong); border-radius: 20px; padding: var(--space-2) var(--space-3); font-size: var(--fs-xs); z-index: var(--z-raised); }
-.ds-247420.ds-247420 .ds-g3-vtip { text-align: center; color: var(--g3-muted); font-size: var(--fs-tiny); padding-bottom: var(--space-2-75); }
+.ds-247420.ds-247420 .ds-g3-vtip { text-align: center; color: var(--g3-muted); font-size: var(--fs-tiny); padding: 0 var(--space-3) var(--space-2-75); }
 .ds-247420.ds-247420 .ds-g3-sendst { font-size: var(--fs-micro); color: var(--g3-muted); margin-top: var(--space-hair); }
 .ds-247420.ds-247420 .ds-g3-sendst.ds-g3-failed { color: var(--g3-bad-text); }
 .ds-247420.ds-247420 .ds-g3-retry { text-decoration: underline; cursor: pointer; }
