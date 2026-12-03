@@ -5,12 +5,13 @@ const h = webjsx.createElement;
 
 const press = (fn) => ({ role: 'button', tabindex: '0', onclick: fn, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); fn(e); } } });
 
-export const PAGE_WARNING = 'The page opens inside your browser for everyone in the room. Only open pages from people you trust. If a site refuses to be shown here, use Open in a new tab.';
+export const PAGE_WARNING = 'The page opens inside your browser for everyone in the room. Only open pages from people you trust. A page shown here cannot use its own sign-in or saved data. If it refuses or does not work here, use Open in a new tab.';
 
-const httpsOnly = (url) => { try { return new URL(url).protocol === 'https:' ? url : ''; } catch { return ''; } };
+const bareHost = (host) => String(host || '').toLowerCase().replace(/\.$/, '');
+const foreignHttps = (url) => { try { const u = new URL(url); return u.protocol === 'https:' && bareHost(u.hostname) !== bareHost(globalThis.location?.hostname) ? url : ''; } catch { return ''; } };
 
 export function SharedPagePanel({ page, onHide, onStop }) {
-    const url = httpsOnly(page.url);
+    const url = foreignHttps(page.url);
     return h('div', { key: 'shpage', class: 'ds-g3-shpage', role: 'region', 'aria-label': 'shared page' },
         h('div', { class: 'ds-g3-shhead' },
             h('b', null, page.mine ? 'You are sharing a page' : page.byName + ' is sharing a page'),
@@ -19,7 +20,7 @@ export function SharedPagePanel({ page, onHide, onStop }) {
             page.mine ? h('span', { ...press(onStop), class: 'ds-g3-evb ds-g3-evb-ghost' }, 'Stop sharing') : null,
             h('span', { ...press(onHide), class: 'ds-g3-evx', 'aria-label': 'hide shared page', title: 'Hide' }, '✕')),
         h('div', { class: 'ds-g3-shwho' }, PAGE_WARNING),
-        url ? h('iframe', { key: 'frame', class: 'ds-g3-shframe', src: url, title: 'shared page', sandbox: 'allow-scripts allow-same-origin allow-forms allow-popups', referrerpolicy: 'no-referrer', loading: 'lazy' }) : null);
+        url ? h('iframe', { key: 'frame', class: 'ds-g3-shframe', src: url, title: 'shared page', sandbox: 'allow-scripts allow-forms allow-popups', referrerpolicy: 'no-referrer', loading: 'lazy' }) : null);
 }
 
 export function SharePageDialog({ onClose, onStart }) {
