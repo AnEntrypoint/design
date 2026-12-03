@@ -1,7 +1,7 @@
 import * as webjsx from '../vendor/webjsx/index.js';
 import { register } from './debug.js';
 import { Banner } from './components/community.js';
-import { channelType, surfaceForChannel } from './modules/index.js';
+import { channelType, surfaceForChannel, channelBarList } from './modules/index.js';
 import { Game3MemberList } from './components/game3-members.js';
 import { Game3PeopleHere } from './components/game3-people.js';
 import { game3SetAvatars, game3OnAvatarReady } from './components/game3-hue.js';
@@ -73,6 +73,7 @@ export function mountCommunityApp(root, adapter = {}) {
                     h('div', { class: 'ca-right-body' },
                 h('main', { class: 'app-main ds-app-surface', id: 'app-main', tabindex: '-1', onclick: () => { if (s.mobileMenuOpen && A.closeMobileMenu) A.closeMobileMenu(); } },
                     h('h1', { class: 'sr-only' }, ch.name || 'general'),
+                    h('div', { key: 'chanbars', class: 'ds-g3-chanbars' }, channelBarList().map((b) => b.mount({ s, A, ch })).flat().filter(Boolean)),
                     bodyMain,
                             surfaces.popoverView(s),
                         ),

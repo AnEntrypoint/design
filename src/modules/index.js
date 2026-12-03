@@ -15,7 +15,7 @@ import './radio/index.js';
 import './message-kinds/index.js';
 import './hello-room/index.js';
 import './voice-thread/index.js';
-import './sharesies/index.js';
+import './terminal/index.js';
 import './share-web/index.js';
 
 export * from './registry.js';

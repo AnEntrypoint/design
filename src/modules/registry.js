@@ -4,11 +4,12 @@ const surfaces = new Map();
 const panes = new Map();
 const messageKinds = new Map();
 const popovers = new Map();
+const channelBars = new Map();
 const modules = new Map();
 
 const need = (cond, id, message) => { if (!cond) throw new Error('module ' + id + ': ' + message); };
 
-const KINDS = ['channelType', 'serverType', 'settingsPane', 'surface', 'messageKind', 'popover', 'railSection'];
+const KINDS = ['channelType', 'serverType', 'settingsPane', 'surface', 'messageKind', 'popover', 'railSection', 'channelBar'];
 const sections = new Map();
 
 const addGroup = (id, g) => {
@@ -50,6 +51,10 @@ export function registerModule(m) {
         const x = m.railSection;
         need(x && x.id && typeof x.mount === 'function', m.id, 'railSection needs id and mount(ctx)');
         sections.set(x.id, { module: m.id, order: 100, ...x });
+    } else if (m.kind === 'channelBar') {
+        const x = m.channelBar;
+        need(x && x.id && typeof x.mount === 'function', m.id, 'channelBar needs id and mount(ctx)');
+        channelBars.set(x.id, { module: m.id, order: 100, ...x });
     } else if (m.kind === 'popover') {
         const x = m.popover;
         need(x && x.id && typeof x.mount === 'function', m.id, 'popover needs id and mount(ctx)');
@@ -75,4 +80,5 @@ export const messageKindFor = (m) => [...messageKinds.values()].find((k) => type
 export const messageProps = (m, ctx) => Object.assign({}, ...[...messageKinds.values()].filter((k) => typeof k.props === 'function' && k.match(m)).map((k) => k.props({ m, ...ctx })));
 export const messageKindList = () => [...messageKinds.values()];
 export const popoverList = () => [...popovers.values()];
+export const channelBarList = () => [...channelBars.values()].sort((a, b) => a.order - b.order);
 export const moduleList = () => [...modules.keys()];
