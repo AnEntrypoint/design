@@ -17,7 +17,7 @@ const birthdayText = (b) => {
 
 const safeHref = (u) => { try { const x = new URL(String(u)); return x.protocol === 'https:' || x.protocol === 'http:' ? x.href : ''; } catch { return ''; } };
 
-export function Game3ProfileBody({ member, npub = '', note = '', onCopyNpub, onNote, isSelf = false, devMode = false, onMessage, onActions, onSettings, preview = false, key } = {}) {
+export function Game3ProfileBody({ member, npub = '', note = '', onCopyNpub, onNote, isSelf = false, devMode = false, onMessage, onActions, onSettings, preview = false, onClose, key } = {}) {
     const name = member.name || member.identity || 'user';
     const status = member.status || 'online';
     const [statusName, dot] = STATUS[status] || STATUS.online;
@@ -30,6 +30,7 @@ export function Game3ProfileBody({ member, npub = '', note = '', onCopyNpub, onN
     const banner = member.banner || (COLOUR_RE.test(member.accent || '') ? member.accent : 'oklch(.5 .13 ' + game3Hue(name) + ')');
     const bday = birthdayText(member.birthday);
     return h('div', { key, class: 'ds-g3-pcard' + (preview ? ' ds-g3-pcard-prev' : '') },
+        onClose ? h('button', { key: 'x', type: 'button', class: 'ds-g3-pc-x', 'aria-label': 'Close profile', title: 'Close profile', onclick: () => onClose() }, '\u2715') : null,
         h('div', { class: 'ds-g3-pc-ban', style: 'background:' + banner }),
         h('div', { class: 'ds-g3-pc-cb' },
             h('div', { class: 'ds-g3-dmav ds-g3-dmav-big ds-g3-pc-av', style: '--ds-g3-av-color:' + game3AvatarBg(name, member.identity) },
@@ -69,5 +70,5 @@ export function Game3ProfileCard({ member, npub = '', note = '', onCopyNpub, onN
     if (!member) return null;
     const name = member.name || member.identity || 'user';
     return h('div', { key, class: 'ds-g3-scrim', role: 'dialog', 'aria-modal': 'true', 'aria-label': name + ' profile', onclick: (e) => { if (e.target === e.currentTarget && onClose) onClose(); } },
-        Game3ProfileBody({ member, npub, note, onCopyNpub, onNote, isSelf, devMode, onMessage, onActions, onSettings }));
+        Game3ProfileBody({ member, npub, note, onCopyNpub, onNote, isSelf, devMode, onMessage, onActions, onSettings, onClose }));
 }

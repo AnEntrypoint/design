@@ -1855,6 +1855,7 @@ html.ds-247420 .ds-g3-themes div { flex: none; }
   html.ds-247420 .ds-g3-setmsel { width: 100%; min-height: 40px; }
   html.ds-247420 .ds-g3-set-close { top: var(--space-3); inset-inline-end: var(--space-3); z-index: var(--z-dropdown); }
   html.ds-247420 .ds-g3-rolepick, html.ds-247420 .ds-g3-rl { padding: var(--space-3); }
+  html.ds-247420 .ds-g3-tiles { align-content: flex-start; }
   html.ds-247420 .ds-g3-tiles .ds-g3-vtile { width: 100%; aspect-ratio: 21 / 10; }
   html.ds-247420 .ds-g3-vctl { gap: var(--space-2); padding-inline: var(--space-2); }
 }
@@ -1878,6 +1879,8 @@ html.ds-247420 .ds-g3-statusmenu > div:hover { background: #4752c4; color: #fff;
 html.ds-247420 .ds-g3-statusmenu i { width: 10px; height: 10px; border-radius: 50%; display: inline-block; }
 html.ds-247420 .ds-g3-cst { box-sizing: border-box; width: 100%; background: var(--g3-deep); border: 0; outline: 0; border-radius: 4px; color: var(--g3-text); font: inherit; font-size: var(--fs-xs); padding: var(--space-2); margin-bottom: var(--space-1-75); }
 html.ds-247420 .ds-g3-pcard { width: 340px; max-width: calc(100vw - var(--space-4)); background: var(--g3-panel); border-radius: 8px; overflow: hidden; box-shadow: 0 8px 24px rgba(0, 0, 0, 0.667); }
+html.ds-247420 .ds-g3-scrim .ds-g3-pcard { max-height: calc(100dvh - var(--space-4)); overflow-y: auto; }
+html.ds-247420 .ds-g3-pc-x { position: sticky; top: var(--space-2); float: inline-end; margin: var(--space-2) var(--space-2) 0 0; width: calc(var(--space-6) - var(--space-1)); height: calc(var(--space-6) - var(--space-1)); border: 0; border-radius: 50%; background: #000a; color: #fff; font: inherit; cursor: pointer; z-index: var(--z-raised); }
 html.ds-247420 .ds-g3-pc-ban { height: 105px; }
 html.ds-247420 .ds-g3-pc-cb { padding: 0 var(--space-3) var(--space-3); margin-top: calc(var(--space-6) * -1 + var(--space-hair)); }
 html.ds-247420 .ds-g3-pc-av { --pc-av-size: 92px; width: var(--pc-av-size); height: var(--pc-av-size); border: 6px solid var(--g3-panel); box-sizing: border-box; margin-bottom: 0; position: relative; }
