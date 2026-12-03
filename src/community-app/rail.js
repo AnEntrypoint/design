@@ -56,7 +56,7 @@ export function createRail(app) {
         if (owner && A.createCategory) out.push({ label: 'Create Category', icon: 'ref-plus', onClick: () => A.createCategory() });
         if (out.length) out.push({ divider: true });
         const curServer = (s.servers || []).find((x) => x.id === s.currentServerId) || {};
-        const inviteItem = A.inviteToServer && s.currentServerId ? { label: 'Invite People', icon: 'ref-invite', color: '#949cf7', onClick: () => A.inviteToServer() } : null;
+        const inviteItem = A.inviteToServer && s.currentServerId ? { label: 'Invite People', icon: 'ref-invite', color: 'var(--g3-invite-text)', onClick: () => A.inviteToServer() } : null;
         if (inviteItem && !curServer.isPublic) out.push(inviteItem);
         if (A.openSurface && s.currentServerId) out.push({ label: 'Recap What I Missed', hint: '👋', onClick: () => A.openSurface('recap') });
         if (A.markAllRead && s.currentServerId) out.push({ label: 'Mark As Read', hint: '✓', onClick: () => A.markAllRead() });
@@ -74,7 +74,7 @@ export function createRail(app) {
         if (A.openSurface && s.currentServerId) menuSurfaces().forEach((x) => zellousItems.push({ label: x.menu.label, icon: x.menu.icon, surface: x.id, onClick: () => A.openSurface(x.id) }));
         railSections().forEach((r) => { const it = r.menuItem && s.currentServerId ? r.menuItem({ s, A }) : null; if (it) zellousItems.push({ ...it, surface: r.id }); });
         if (zellousItems.length) out.push(...zellousItems);
-        if (!owner && A.leaveServer && s.currentServerId && !curServer.isPublic) out.push({ divider: true }, { label: 'Leave Server', color: '#f23f43', icon: 'ref-door', onClick: () => A.leaveServer() });
+        if (!owner && A.leaveServer && s.currentServerId && !curServer.isPublic) out.push({ divider: true }, { label: 'Leave Server', color: 'var(--g3-bad-text)', icon: 'ref-door', onClick: () => A.leaveServer() });
         return out;
     };
     const collapsedCats = attempt(() => new Set(JSON.parse(localStorage.getItem('ds-ca-collapsed') || '[]')), new Set());
