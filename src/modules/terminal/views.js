@@ -15,7 +15,7 @@ export function TerminalBar({ share, onWatch, onAccess, onEnd, onAnswer }) {
             share.canEnd ? button('End share', onEnd, { quiet: true, danger: true, name: 'End the share of ' + share.sharer }) : null,
         ].filter(Boolean)),
         ...(share.asks || []).map((ask) => h('div', { key: ask.id, class: 'ds-g3-termask', role: 'group', 'data-asker': ask.subject, 'aria-label': ask.name + ' asks to type' },
-            h('span', { class: 'ds-g3-termwho' }, ask.name + ' asks to type. You will also be asked at your terminal.'),
+            h('span', { class: 'ds-g3-termwho' }, ask.name + ' (' + ask.identity + ') asks to type. You will also be asked at your terminal.'),
             h('span', { class: 'ds-g3-termacts' },
                 button('Let them type', () => onAnswer(ask, 'allow'), { name: 'Let ' + ask.name + ' type' }),
                 button('Ignore', () => onAnswer(ask, 'ignore'), { quiet: true, name: 'Ignore the request of ' + ask.name }),
