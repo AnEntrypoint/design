@@ -5,7 +5,6 @@ const h = webjsx.createElement;
 export function PinList({ pins = [], emptyText = '', onJump, key } = {}) {
     if (!pins.length) return h('div', { key, class: 'ds-g3-empty' }, emptyText, h('br', null), 'hover a message and press the pin');
     return h('div', { key, class: 'ds-g3-pins' },
-        h('h2', null, 'Pinned Messages'),
         h('ul', null, ...pins.map((p) => h('li', { key: p.id, class: 'ds-g3-pin', onclick: () => onJump && onJump(p.id) },
             h('b', { key: 'n', class: 'ds-g3-pin-name' }, p.name),
             h('span', { key: 'c', class: 'ds-g3-pin-text' }, p.content)))));
