@@ -8,7 +8,7 @@ registerModule({
     channelBar: {
         id: 'terminal-bar', order: 10,
         mount: ({ s, A }) => (s.homeMode ? [] : state(s).shares.map((share) => TerminalBar({
-            share, onWatch: () => A.terminalWatch(share.session), onAccess: () => A.terminalAccess(share.session), onEnd: () => A.terminalEnd(share.session),
+            share, onWatch: () => A.terminalWatch(share.session), onAccess: () => A.terminalAccess(share.session), onEnd: () => A.terminalEnd(share.session), onAnswer: (ask, what) => A.terminalAnswer(share.session, ask.subject, ask.id, what),
         }))),
     },
 });
@@ -19,7 +19,7 @@ registerModule({
         id: 'terminal-viewer',
         mount: ({ s, A }) => {
             const viewer = state(s).viewer;
-            return viewer ? TerminalPanel({ viewer, onLeave: () => A.terminalLeave(), onRemove: (pubkey) => A.terminalRemove(viewer.session, pubkey) }) : null;
+            return viewer ? TerminalPanel({ viewer, onLeave: () => A.terminalLeave(), onRemove: (pubkey) => A.terminalRemove(viewer.session, pubkey), onAsk: () => A.terminalAsk(viewer.session), onReadOnly: (pubkey) => A.terminalReadOnly(viewer.session, pubkey) }) : null;
         },
     },
 });
