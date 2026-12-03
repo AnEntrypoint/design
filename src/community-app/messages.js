@@ -81,6 +81,7 @@ export function createMessages(app) {
             return out;
         });
     };
+    const canDelete = (m, s) => (!!m.userId && String(m.userId) === String(s.userId)) || (!!s.canDeleteOthers && !s.homeMode && !!m.id && !m.send);
     const moreItemsFor = (m, s, username, openPicker) => {
         const close = () => { st.moreFor = null; render(); };
         const saved = (s.savedIds || []).includes(m.id);
@@ -96,7 +97,7 @@ export function createMessages(app) {
             A.reportMessage && !s.homeMode && m.id && m.userId && !m.bridgeUser && String(m.userId) !== String(s.userId) ? { key: 'report', label: 'Report Message', glyph: '\u{1F6A9}', danger: true, onClick: (e) => { const r = e.currentTarget.getBoundingClientRect(); st.moreFor = null; A.reportMessage(m.userId, m.id, username, r.left, r.top); render(); } } : null,
             A.markUnread ? { key: 'unread', label: 'Mark Unread', glyph: '🔵', onClick: () => { st.moreFor = null; A.markUnread(m.id); render(); } } : null,
             A.toggleSave ? { key: 'save', label: saved ? 'Remove from Saved' : 'Save for Later', glyph: '🔖', onClick: () => { close(); A.toggleSave({ id: m.id, who: username, text: m.content || '' }); } } : null,
-            m.userId && String(m.userId) === String(s.userId) && A.deleteMessage ? { key: 'delete', label: 'Delete Message', glyph: Icon('ref-trash', { size: 16 }), danger: true, onClick: (e) => { close(); A.deleteMessage(m.id, { fast: !!(e && e.shiftKey) }); } } : null,
+            canDelete(m, s) && A.deleteMessage ? { key: 'delete', label: 'Delete Message', glyph: Icon('ref-trash', { size: 16 }), danger: true, onClick: (e) => { close(); A.deleteMessage(m.id, { fast: !!(e && e.shiftKey) }); } } : null,
             s.devMode ? { key: 'cid', label: 'Copy Message ID', glyph: '🆔', onClick: () => { close(); if (navigator.clipboard) navigator.clipboard.writeText(String(m.id)).catch(ignoreFailure); } } : null,
         ].filter(Boolean);
         return items;
@@ -207,7 +208,7 @@ export function createMessages(app) {
                 onReact: A.reactToMessage ? react : null,
                 onAddReaction: A.reactToMessage ? openPicker : null,
                 onReply: () => A.startReply && A.startReply({ id: m.id, userId: m.userId, username, content: m.content }),
-                onDelete: isYou && A.deleteMessage ? (e) => A.deleteMessage(m.id, { fast: !!(e && e.shiftKey) }) : null,
+                onDelete: canDelete(m, s) && A.deleteMessage ? (e) => A.deleteMessage(m.id, { fast: !!(e && e.shiftKey) }) : null,
                 edited: !!m.edited,
                 onEdit: isYou && A.startEdit && !m.poll && !m.sticker && !m.media ? () => A.startEdit({ id: m.id, content: m.content }) : null,
                 onPin: A.pinMessage ? () => A.pinMessage(m.id) : null,
