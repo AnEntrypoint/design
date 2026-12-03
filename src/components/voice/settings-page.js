@@ -167,6 +167,7 @@ export function VoiceSettingsPage({ voice = null, mic = null, toggles = {}, soun
     const sections = [
         section('mode', 'Voice mode and sounds', modeItems({ mode: voice.mode, mic, toggles: { ...toggles, set: acts.setGamePref }, soundRows, onChange: acts.voiceSettingsChange }),
             { disabled: voice.mode === 'ptt' && soundRows.every(([k]) => toggles[k]), run: () => { acts.voiceSettingsChange({ mode: 'ptt' }); soundRows.forEach(([k]) => acts.setGamePref(k, true)); } }),
+        section('bridge', 'Discord bridge and moderation', (voice.bridge || []).map((r) => item('bridge-' + r.key, 'discord bridge moderation ' + r.label + ' ' + r.description, SettingsRow({ icon: 'blank', label: r.label, description: r.description }))), null),
         section('presets', 'Presets', presets, null),
         ...groups.map((g) => {
             const keys = advanced.schema.filter((d) => d.group === g).map((d) => d.key);
