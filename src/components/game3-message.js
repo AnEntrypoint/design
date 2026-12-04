@@ -55,6 +55,10 @@ const loopbackOnLoopback = (u) => typeof location !== 'undefined' && LOOPBACK_HO
 const attachOk = (u) => typeof u === 'string' && (/^https:\/\//.test(u) || loopbackOnLoopback(u) || (typeof location !== 'undefined' && u.startsWith('blob:' + location.origin + '/')));
 const attachNodes = (a) => {
     if (!a || !attachOk(a.src)) return a ? [h('span', { key: 'att', class: 'ds-g3-fchip ds-g3-fchip-bad' }, a.name || 'attachment blocked')] : [];
+    if (a.held) {
+        const what = a.kind === 'image' ? 'picture' : a.kind;
+        return [h('button', { key: 'att-held', type: 'button', class: 'ds-g3-evb ds-g3-evb-ghost ds-g3-held', onclick: () => a.held() }, 'Show ' + what + ': ' + (a.name || 'attachment') + (a.size != null ? ' (' + fmtFileSize(a.size) + ')' : ''))];
+    }
     if (a.kind === 'video' || a.kind === 'audio') return [playerNode(a.src, a.kind === 'video', 'attp'), ...attachNodes({ ...a, kind: 'file' }).map((n) => n)];
     if (a.kind === 'image') return [h('img', { key: 'att', class: 'ds-g3-pic', src: a.src, alt: a.name || 'picture', title: a.name || '', loading: 'lazy' })];
     return [h('a', { key: 'att', class: 'ds-g3-fchip', href: a.src, download: a.name || true, rel: 'noopener', 'aria-label': 'download file: ' + (a.name || 'attachment') + (a.label ? ' (' + a.label + ')' : '') },

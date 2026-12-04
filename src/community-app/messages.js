@@ -47,11 +47,16 @@ export function createMessages(app) {
         if (m.media) return { kind: 'file', src: url, name, size: m.media.size, kindLabel: m.media.label || mime.split('/').pop().toUpperCase() };
         return null;
     };
-    const attachmentOf = (m) => {
+    const asked = new Set();
+    const attachmentOf = (m, s = null) => {
         if (!m.media || !m.media.url) return null;
         if (!m.media.attach && String(m.content || '').trim() !== m.media.url) return null;
         const p = mediaPartFor(m);
-        return p ? { kind: p.kind, src: p.src, name: p.name || p.alt, size: p.size, label: p.kindLabel } : null;
+        if (!p) return null;
+        const shown = { kind: p.kind, src: p.src, name: p.name || p.alt, size: p.size, label: p.kindLabel };
+        // With the data saver on, what would be fetched just by being drawn waits to be asked for.
+        if (!s?.dataSaver || !['image', 'video', 'audio'].includes(p.kind) || asked.has(p.src) || /^(blob|data):/.test(p.src)) return shown;
+        return { ...shown, held: () => { asked.add(p.src); render(); } };
     };
     const escapeRe = (x) => String(x).replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
     const mentionsMe = (text, name) => !!name && new RegExp('(^|\\s)@' + escapeRe(name) + '(?![\\w.-])', 'i').test(String(text || ''));
@@ -197,7 +202,7 @@ export function createMessages(app) {
             };
             return Game3Message({
                 ...messageProps(m, { s, A }),
-                attachment: attachmentOf(m),
+                attachment: attachmentOf(m, s),
                 key: m.id || ('m' + i), id: m.id ? 'm-' + m.id : null,
                 appTag: bot ? { label: 'BOT', title: bot.by ? 'Bot added by ' + bot.by : 'Bot' } : null,
                 name: username, initial: game3AvInitial(initial(username), m.userId, m.bridgeUser && m.bridgeUser.picture), avatarColor: game3AvatarBg(username, m.userId, m.bridgeUser && m.bridgeUser.picture),
