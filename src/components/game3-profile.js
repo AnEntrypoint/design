@@ -38,6 +38,7 @@ export function Game3ProfileBody({ member, npub = '', note = '', onCopyNpub, onN
                 h('span', { class: 'ds-g3-mdot', style: '--ds-g3-dot-color:' + dot, 'aria-label': status })),
             h('div', { class: 'ds-g3-pc-inner' },
                 h('h2', {}, name),
+                member.bot ? h('div', { class: 'ds-g3-pc-user ds-g3-pc-bot' }, h('span', { class: 'ds-g3-msuffix-app' }, 'BOT'), member.bot.by ? ' Added by ' + member.bot.by : '') : null,
                 member.accountName ? h('div', { class: 'ds-g3-pc-user' }, 'Account name: ' + member.accountName) : null,
                 member.username ? h('div', { class: 'ds-g3-pc-user' }, '@' + member.username) : null,
                 preview ? null : h('div', { class: 'ds-g3-pc-status' }, statusName + (member.activity ? ' · ' + member.activity : '')),
@@ -51,18 +52,18 @@ export function Game3ProfileBody({ member, npub = '', note = '', onCopyNpub, onN
                     ...links.map((l, i) => h('a', { key: 'k' + i, class: 'ds-g3-pc-link', title: 'Opens ' + new URL(l.href).hostname, href: l.href, target: '_blank', rel: 'noopener noreferrer nofollow' }, l.label)))] : []),
                 ...(member.nip05 ? lbl('NIP-05', (member.nip05Verified ? '✓ ' : '') + member.nip05 + (member.nip05Verified ? '' : member.nip05Verified === false ? ' (not verified)' : ' (not checked)'), 'n5') : []),
                 ...(preview ? [] : lbl('Member Since', member.joinedAt || (member.stats && member.stats.firstSeen) ? new Date(member.joinedAt || member.stats.firstSeen).toLocaleDateString() : 'today', 'm')),
-                ...(preview ? [] : lbl('Level', '⭐ level ' + ((member.stats && member.stats.level) || 0) + ' · ' + ((member.stats && member.stats.xp) || 0) + ' XP', 'lv')),
-                ...(preview ? [] : [
+                ...(preview || member.bot ? [] : lbl('Level', '⭐ level ' + ((member.stats && member.stats.level) || 0) + ' · ' + ((member.stats && member.stats.xp) || 0) + ' XP', 'lv')),
+                ...(preview || member.bot ? [] : [
                     h('div', { key: 'lr', class: 'ds-g3-pc-lbl' }, 'Roles'),
                     h('div', { key: 'rr' }, ...roles.map((r, i) => h('span', { key: 'r' + i, class: 'ds-g3-role' }, h('i', { style: 'background:' + (r.color || '#949ba4') }), r.name)), h('span', { class: 'ds-g3-role' }, h('i', { style: 'background:#949ba4' }), 'member')),
                 ]),
                 ...(!preview && npub ? [h('div', { key: 'npl', class: 'ds-g3-pc-lbl' }, 'Public Key'), h('div', { key: 'npv', class: 'ds-g3-pc-val ds-g3-pc-npub' }, h('span', {}, npub.slice(0, 16) + '…' + npub.slice(-6)), h('button', { type: 'button', class: 'ds-g3-pc-copy', onclick: () => onCopyNpub && onCopyNpub() }, 'Copy npub'))] : []),
                 ...(!preview && !isSelf && npub && onNote ? [h('label', { key: 'ntl', class: 'ds-g3-pc-lbl', for: 'ds-g3-pc-note' }, 'Note (only you see it)'), h('textarea', { key: 'ntv', id: 'ds-g3-pc-note', class: 'ds-g3-pc-note', maxlength: '500', rows: '2', placeholder: 'Add a note', value: note, onchange: (e) => onNote(e.target.value) })] : []),
-                preview ? null : isSelf
+                preview || member.bot ? null : isSelf
                     ? h('div', { class: 'ds-g3-btnp', role: 'button', tabindex: '0', onclick: () => onSettings && onSettings() }, '\u2699\uFE0F Edit settings')
                     : h('div', { class: 'ds-g3-btnp', role: 'button', tabindex: '0', onclick: () => onMessage && onMessage(member) }, '\u{1F4AC} Message @' + name),
                 ...(!preview && !isSelf && onActions && member.identity ? [h('button', { key: 'acts', type: 'button', class: 'ds-g3-btnp ds-g3-btnp-alt', onclick: (e) => { const r = e.currentTarget.getBoundingClientRect(); onActions(member, r.left, r.top); } }, 'Member actions')] : []),
-                ...(preview ? [] : [h('div', { key: 'hint', class: 'ds-g3-pc-hint' }, 'start a chat from Message, or mention them in a channel with @' + name)]),
+                ...(preview || member.bot ? [] : [h('div', { key: 'hint', class: 'ds-g3-pc-hint' }, 'start a chat from Message, or mention them in a channel with @' + name)]),
                 ...(!preview && devMode && member.identity ? [h('div', { class: 'ds-g3-btnp ds-g3-btnp-alt', role: 'button', tabindex: '0', onclick: () => navigator.clipboard && navigator.clipboard.writeText(member.identity) }, 'Copy User ID')] : []))));
 }
 

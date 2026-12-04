@@ -175,7 +175,8 @@ export function createMessages(app) {
             }
             const kindModule = messageKindFor(m);
             if (kindModule) return kindModule.mount({ m, s, A, h, render, key: m.id || ('m' + i) });
-            const username = (m.bridgeUser && m.bridgeUser.name) || (A.resolveProfile && A.resolveProfile(m.userId)) || m.username || 'User';
+            const bot = (s.botsByKey || {})[m.userId] || null;
+            const username = (bot && bot.name) || (m.bridgeUser && m.bridgeUser.name) || (A.resolveProfile && A.resolveProfile(m.userId)) || m.username || 'User';
             const isYou = !!selfId && String(m.userId) === String(selfId);
             const prev = msgs[i - 1];
             const continuation = !!prev && prev.type !== 'system' && String(prev.userId) === String(m.userId) && ((prev.bridgeUser && prev.bridgeUser.name) || '') === ((m.bridgeUser && m.bridgeUser.name) || '') && ((prev.bridgeUser && prev.bridgeUser.picture) || '') === ((m.bridgeUser && m.bridgeUser.picture) || '') && !(m.timestamp && prev.timestamp && m.timestamp - prev.timestamp >= 7 * 60e3);
@@ -194,6 +195,7 @@ export function createMessages(app) {
                 ...messageProps(m, { s, A }),
                 attachment: attachmentOf(m),
                 key: m.id || ('m' + i), id: m.id ? 'm-' + m.id : null,
+                appTag: bot ? { label: 'BOT', title: bot.by ? 'Bot added by ' + bot.by : 'Bot' } : null,
                 name: username, initial: game3AvInitial(initial(username), m.userId, m.bridgeUser && m.bridgeUser.picture), avatarColor: game3AvatarBg(username, m.userId, m.bridgeUser && m.bridgeUser.picture),
                 reply: m.replyTo ? replyLine(m.replyTo, A, s.allMessages || msgs) : null,
                 onJumpReply: (id) => { if (!id) return; ensureVisible(id); requestAnimationFrame(() => requestAnimationFrame(() => { const el = root.querySelector('#m-' + id); if (!el) return; el.scrollIntoView({ block: 'center' }); el.dispatchEvent(new CustomEvent('ds-reveal', { bubbles: true })); })); },

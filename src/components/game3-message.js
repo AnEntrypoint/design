@@ -64,7 +64,7 @@ const attachNodes = (a) => {
 
 const spoilerNodes = (text, mentions) => renderMarkdown(text, { mentions });
 
-export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, mentionTexts = [], edited = false, onEdit = null, attachment = null, onJumpReply, quick = QUICK, mention = false, onMention, pickerOpen = false, onUserMenu = null, onPick, unfurls = [], sticker = null, sendState = null, seen = false, accountName = '', onRetry, onJump, onMore, pinned = false, saved = false, onSave, moreOpen = false, moreItems = [], remind = [], onRemind, poll = null, invite = null, key, id, name = '', initial = '?', avatarColor = 'var(--accent)', time = '', headTime = '', fullTime = '', continuation = false, text = '', reply = null, reactions = [], mine = false, onReact, onAddReaction, onReply, onDelete, onPin, onOpenProfile, devMode = false, messageId = '', userId = '', jumbo = false, compact = false, previews = true, embeds = true } = {}) {
+export function Game3Message({ appTag = null, recentEmoji = [], emojiQuery = '', onEmojiQuery, mentionTexts = [], edited = false, onEdit = null, attachment = null, onJumpReply, quick = QUICK, mention = false, onMention, pickerOpen = false, onUserMenu = null, onPick, unfurls = [], sticker = null, sendState = null, seen = false, accountName = '', onRetry, onJump, onMore, pinned = false, saved = false, onSave, moreOpen = false, moreItems = [], remind = [], onRemind, poll = null, invite = null, key, id, name = '', initial = '?', avatarColor = 'var(--accent)', time = '', headTime = '', fullTime = '', continuation = false, text = '', reply = null, reactions = [], mine = false, onReact, onAddReaction, onReply, onDelete, onPin, onOpenProfile, devMode = false, messageId = '', userId = '', jumbo = false, compact = false, previews = true, embeds = true } = {}) {
     const bodyNodes = poll ? [Game3PollCard(poll)] : invite ? [Game3InviteCard(invite)] : sticker ? [h('img', { key: 'stk', class: 'ds-g3-stk', src: sticker.url, title: sticker.name, alt: sticker.name })] : null;
     const copyText = copyToClipboard;
     const openWho = (e) => { if (e && e.shiftKey && onMention) onMention(); else if (onOpenProfile) onOpenProfile(); };
@@ -137,6 +137,7 @@ export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, 
             replyLine,
             h('div', { key: 'head', class: 'ds-g3-head' },
                 h('span', { key: 'who', class: 'ds-g3-who', role: 'button', tabindex: '0', ...menuTrigger(onUserMenu), title: (accountName ? 'Account name: ' + accountName + ' \u00b7 ' : '') + 'click: profile \u00b7 shift-click: mention', onclick: openWho }, name),
+                appTag ? h('span', { key: 'tag', class: 'ds-g3-msuffix-app ds-g3-botmark', title: appTag.title || null }, appTag.label) : null,
                 h('span', { key: 'when', class: 'ds-g3-when', title: fullTime }, headTime || time)),
         ...txBlock, editedMark,
         ...cardNodes(text, previews, unfurls),
@@ -150,6 +151,7 @@ export function Game3Message({ recentEmoji = [], emojiQuery = '', onEmojiQuery, 
         h('div', { key: 'cb', class: 'ds-g3-col' },
             replyLine,
             h('span', { key: 'cw', class: 'ds-g3-who', role: 'button', tabindex: '0', ...menuTrigger(onUserMenu), onclick: openWho }, name + ' '),
+            appTag ? h('span', { key: 'tag', class: 'ds-g3-msuffix-app ds-g3-botmark', title: appTag.title || null }, appTag.label) : null,
             h('span', { key: 'ctx', class: 'ds-g3-tx' + (jumbo ? ' ds-g3-jumbo' : '') }, ...(bodyNodes || spoilerNodes(text, mentionTexts))),
             editedMark,
             ...cardNodes(text, previews, unfurls),
