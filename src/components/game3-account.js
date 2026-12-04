@@ -8,7 +8,7 @@ const h = webjsx.createElement;
 const PRESENCE = [['online', 'Online', '#23a55a'], ['idle', 'Idle', '#f0b232'], ['dnd', 'Do Not Disturb', '#f23f43'], ['invisible', 'Invisible', '#80848e']];
 const SWATCHES = ['#5865f2', '#eb459e', '#57f287', '#f0b232', '#ed4245', '#1abc9c', '#c4602f', '#9b84ee', '#2b2d31'];
 const DURATIONS = [[0, "Don't clear"], [1800, '30 minutes'], [3600, '1 hour'], [14400, '4 hours'], [86400, '24 hours']];
-const DM_POLICY = [['everyone', 'Everyone', 'anyone with your key can message you'], ['known', 'People I know', 'people you have messaged, or who talk in your servers'], ['nobody', 'Nobody new', 'only people you have already messaged can reach you']];
+const DM_POLICY = [['everyone', 'Everyone', 'anyone with your key can message you'], ['known', 'People I know', 'people you have messaged, and people your app has already shown in a server'], ['nobody', 'Nobody new', 'only people you have already messaged can reach you']];
 const BIRTHDAY = [['hidden', 'Hidden', 'only you see it'], ['day', 'Day and month', 'people see May 17 but not the year'], ['full', 'Full date', 'people see the year too']];
 
 const ui = { draft: {}, reveal: false, aboutPreview: false, confirm: '', addLink: false, rerender: null, timer: null, rotateCopied: false };
@@ -346,6 +346,9 @@ const privacyPane = (a, acts) => [
     toggle('rec', a.privacy.receipts, 'Read receipts in DMs', 'off by default. On: people you message see when you have read their messages. You see "Seen" on yours only when they have it on too', (v) => acts.accountSetPrivacy({ receipts: v })),
     h('h6', { key: 'men' }, 'Mentions'),
     toggle('ev', a.privacy.everyonePings, 'Count @everyone and @here', 'off: those words never ping you or reach your Inbox; your own @name always does', (v) => acts.accountSetPrivacy({ everyonePings: v })),
+    h('h6', { key: 'hw' }, 'Words I do not want to see'),
+    h('textarea', { key: 'hidden', id: 'g3-hidden-words', class: 'ds-g3-fi', rows: '3', placeholder: 'one word or phrase per line', 'aria-label': 'Words I do not want to see', value: (a.privacy.hidden || []).join('\n'), onkeydown: (e) => e.stopPropagation(), onchange: (e) => acts.accountSetPrivacy({ hidden: e.target.value }) }),
+    h('p', { key: 'hwh', class: 'ds-g3-hint' }, 'messages from others that hold one of these are covered in channels and direct messages, and never notify you. Pinned lists, search results and forum posts still show them. No server or moderator can turn this off.'),
     noteFor(a, 'privacy'),
     h('h6', { key: 'bl' }, 'Blocked users'),
     ...(a.blocked.length
