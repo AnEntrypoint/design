@@ -3942,6 +3942,8 @@ export interface GameHeaderProps {
     /** @default '' */
     topic?: string;
     /** @default false */
+    ageRestricted?: boolean;
+    /** @default false */
     memberListOpen?: boolean;
     onMembers?: (...args: any[]) => any;
     /** @default false */
