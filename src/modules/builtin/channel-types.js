@@ -12,4 +12,5 @@ def('voice', 'Voice', 'ref-speaker', 'voice', { searchGlyph: 'voice', traits: { 
 def('announcement', 'Announcement', 'ref-mega', 'info', { welcomeGlyph: 'megaphone', traits: { composer: 'standard', members: true } });
 def('threaded', 'Threaded', 'ref-thread', 'text', { headerSub: 'public', railIcon: 'circle-dot', traits: { composer: 'standard', members: true } });
 def('forum', 'Forum', 'ref-forum', 'text', { traits: { members: true }, body: forumBody });
+def('private', 'Private', 'lock', 'text', { headerSub: 'private, encrypted', searchGlyph: '#', traits: { composer: 'standard', members: true } });
 def('page', 'Page', 'ref-rules', 'info', { traits: { members: true, bareHeader: true }, body: pageBody });
