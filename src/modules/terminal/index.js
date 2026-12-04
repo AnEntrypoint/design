@@ -1,7 +1,25 @@
 import { registerModule } from '../registry.js';
 import { TerminalBar, TerminalPanel } from './views.js';
+import { TerminalRailEntry, TerminalSettings } from './entry.js';
 
 const state = (s) => s.terminal || { shares: [], viewer: null };
+
+registerModule({
+    id: 'terminal-entry', kind: 'railSection',
+    railSection: {
+        id: 'terminal-entry', order: 52,
+        mount: ({ s, A }) => (s.homeMode || !s.terminalEntry ? [] : [TerminalRailEntry({ entry: s.terminalEntry, onShare: () => A.terminalShare(), onCreate: () => A.openServerCreate() })]),
+        menuItem: ({ s, A }) => (!s.terminalEntry ? null : { label: 'Share a terminal', disabled: !s.terminalEntry.ok, why: s.terminalEntry.ok ? '' : s.terminalEntry.why + ' ' + s.terminalEntry.todo, onClick: () => A.terminalShare() }),
+    },
+});
+
+registerModule({
+    id: 'terminal-settings', kind: 'settingsPane',
+    settingsPane: {
+        id: 'terminal', label: 'Terminal sharing', group: 'App Settings', order: 90,
+        mount: ({ terminalEntry, acts, onClose }) => TerminalSettings({ entry: terminalEntry, onShare: () => { onClose(); acts.terminalShare(); }, onCreate: () => { onClose(); acts.openServerCreate(); } }),
+    },
+});
 
 registerModule({
     id: 'terminal-bar', kind: 'channelBar',

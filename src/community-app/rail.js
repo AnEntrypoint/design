@@ -208,6 +208,7 @@ export function createRail(app) {
             } : null,
         }, glyph, h('span', {}, c.name || c.id),
             c.bridged ? h('span', { class: 'ds-g3-chbridge', 'aria-hidden': 'true' }, 'bridge') : null,
+            ((s.terminal && s.terminal.channels) || []).includes(c.id) ? h('span', { class: 'ds-g3-chbridge ds-g3-chshare', title: 'A terminal is shared here', 'aria-label': 'a terminal is shared here' }, 'terminal') : null,
             c.pingCount && !c.muted ? h('span', { class: 'ds-g3-ping', 'aria-label': c.pingCount + ' mentions' }, String(c.pingCount)) : (c.muted ? h('span', { class: 'ds-g3-mi', 'aria-label': 'muted' }, '\u{1F515}') : null));
     };
 

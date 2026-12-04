@@ -14207,12 +14207,12 @@
 .ds-247420.ds-247420 .ds-g3-inv-dico { width: 48px; height: 48px; border-radius: 16px; display: flex; align-items: center; justify-content: center; font-size: 15px; line-height: 1.5; flex: none; color: var(--g3-ink, #fff); font-weight: 700; }
 .ds-247420.ds-247420 .ds-g3-inv .ds-g3-evb { flex: none; padding: var(--space-2) calc(var(--space-3) + var(--space-hair)); margin-inline-start: auto; }
 .ds-247420.ds-247420 .ca-rail-channels { position: relative; }
-.ds-247420.ds-247420 .ds-g3-smenu { position: absolute; top: 56px; inset-inline-start: 10px; inset-inline-end: 10px; background: var(--g3-float); border-radius: 4px; padding: var(--space-1-75) var(--space-2); z-index: 20; box-shadow: 0 8px 16px #0006; }
-.ds-247420.ds-247420 .ds-g3-smenu > div { padding: var(--space-2); border-radius: 2px; font-size: 14px; color: var(--g3-text-2); cursor: pointer; display: flex; justify-content: space-between; }
-.ds-247420.ds-247420 .ds-g3-smenu > div:hover { background: #4752c4; color: #fff; }
+.ds-247420.ds-247420 .ds-g3-smenu { position: absolute; top: 56px; inset-inline-start: 10px; inset-inline-end: 10px; max-height: calc(100% - 66px); overflow-y: auto; background: var(--g3-float); border-radius: 4px; padding: var(--space-1-75) var(--space-2); z-index: 20; box-shadow: 0 8px 16px #0006; }
+.ds-247420.ds-247420 .ds-g3-smenu > div[role="menuitem"] { padding: var(--space-2); border-radius: 2px; font-size: 14px; color: var(--g3-text-2); cursor: pointer; display: flex; justify-content: space-between; }
+.ds-247420.ds-247420 .ds-g3-smenu > div[role="menuitem"]:hover { background: #4752c4; color: #fff; }
 .ds-247420.ds-247420 .ds-g3-smenu hr { border: 0; height: 1px; background: var(--g3-hover-soft); margin: var(--space-1) 0; }
 .ds-247420.ds-247420 .ds-g3-smenu-i, .ds-247420.ds-247420 .ds-g3-smenu-h { display: flex; }
-.ds-247420.ds-247420 .ds-g3-smenu-z { position: absolute; inset-inline: 0; top: 100%; margin-top: var(--space-1-5); background: var(--g3-float); border-radius: 4px; padding: var(--space-1-75) var(--space-2); box-shadow: 0 8px 16px #0006; }
+.ds-247420.ds-247420 .ds-g3-smenu-z { margin-top: var(--space-1-5); padding-top: var(--space-1-5); border-block-start: 1px solid var(--g3-hover-soft); }
 .ds-247420.ds-247420 .ds-g3-smenu-z > div { padding: var(--space-2); border-radius: 2px; font-size: 14px; color: var(--g3-text-2); cursor: pointer; display: flex; justify-content: space-between; }
 .ds-247420.ds-247420 .ds-g3-smenu-z > div:hover { background: #4752c4; color: #fff; }
 .ds-247420.ds-247420 .ca-rail-servers a.ca-rail-server-explore { gap: var(--space-2-75); }
@@ -14571,6 +14571,13 @@
 .ds-247420.ds-247420 .ds-g3-chanbars { flex: none; display: flex; flex-direction: column; }
 .ds-247420.ds-247420 .ds-g3-termbar { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2) var(--space-3); padding: var(--space-2) var(--space-3); background: var(--g3-panel); border-block-end: 1px solid var(--g3-deep); font-size: var(--fs-xs); color: var(--g3-text); }
 .ds-247420.ds-247420 .ds-g3-termwho { color: var(--g3-strong); min-inline-size: 0; overflow-wrap: anywhere; }
+.ds-247420.ds-247420 .ds-g3-chshare { margin-inline-start: auto; }
+.ds-247420.ds-247420 .ds-g3-termentry { display: flex; flex-direction: column; align-items: flex-start; gap: var(--space-1); padding: var(--space-2); }
+.ds-247420.ds-247420 .ds-g3-termentry-btn { border: 1px solid var(--g3-hover-soft); border-radius: var(--r-0); background: transparent; color: var(--g3-text-2); font: inherit; text-align: start; min-block-size: 32px; padding-inline: var(--space-2); cursor: pointer; }
+.ds-247420.ds-247420 .ds-g3-termentry button:disabled { opacity: 0.6; cursor: default; }
+.ds-247420.ds-247420 .ds-g3-smenu-why { display: block; font-size: var(--fs-tiny); }
+.ds-247420.ds-247420 .ds-g3-smenu > div.ds-g3-smenu-off:hover, .ds-247420.ds-247420 .ds-g3-smenu-z > div.ds-g3-smenu-off:hover { background: transparent; color: var(--g3-text-2); }
+.ds-247420.ds-247420 .ds-g3-smenu > div.ds-g3-smenu-off, .ds-247420.ds-247420 .ds-g3-smenu-z > div.ds-g3-smenu-off { cursor: default; opacity: 0.75; }
 .ds-247420.ds-247420 .ds-g3-termnote { color: var(--g3-text-2); font-size: var(--fs-micro); }
 .ds-247420.ds-247420 .ds-g3-termask { display: flex; flex-wrap: wrap; align-items: center; gap: var(--space-2); flex-basis: 100%; }
 .ds-247420.ds-247420 .ds-g3-termacts { display: flex; gap: var(--space-2); margin-inline-start: auto; }
