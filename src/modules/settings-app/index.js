@@ -15,7 +15,8 @@ const COPY = {
     contrast: ['Higher contrast', 'brighter text and clearer edges'],
     ulinks: ['Always underline links', 'easier to tell links from text'],
     rolecolors: ['Show role colours on names', 'off: every name in the chat is plain'],
-    previews: ['Link previews', 'a card under links, with YouTube thumbnails'],
+    previews: ['Link previews', 'a card under links, with YouTube thumbnails; off, a link you send is not fetched either'],
+    strippics: ['Remove location and camera details from pictures', 'from JPEG, PNG and WebP pictures you send or add, before they leave this browser; videos and other files go as they are'],
     embeds: ['Show pictures and media from links', 'direct picture, video and audio links show inline'],
     jumbo: ['Big emoji', 'a message of only emoji shows them large'],
     spoilers: ['Always reveal spoilers', 'no click needed on ||hidden|| text'],
@@ -30,7 +31,7 @@ const GROUPS = {
     access: ['motion', 'contrast', 'ulinks', 'rolecolors'],
     voice: ['vcsounds', 'sbsounds'],
     notif: ['desktop', 'sound', 'mentionsonly'],
-    media: ['previews', 'embeds', 'jumbo', 'spoilers'],
+    media: ['previews', 'strippics', 'embeds', 'jumbo', 'spoilers'],
     lang: ['h24'],
     adv: ['devmode', 'devevents', 'devinspect', 'devtraffic'],
 };
