@@ -144,10 +144,22 @@ function sectionItems(group, v, acts) {
         item('hubnow', 'current hub', SettingsRow({ icon: 'blank', label: 'Current hub', description: v.hubLine || 'Join a voice room to see which browser is its hub.' })),
         ...defs,
         item('turn', 'force turn relay network', SettingsRowToggle({ icon: 'blank', label: 'Force TURN', description: 'Send voice only through a relay server. Slower, but it hides your network address from the others.', checked: v.forceTurn, onToggle: (on) => acts.voiceSettingsChange({ forceTurn: on }) })),
+        v.relay ? item('turnserver', 'relay server turn address password firewall check', relayRow(v.relay, acts)) : null,
         item('hubhow', 'how voice rooms connect relay hub upload', SettingsRow({ icon: 'blank', label: 'One relay hub per room', description: HUB_TEXT })),
     ].filter(Boolean);
     return defs;
 }
+
+const relayRow = (relay, acts) => {
+    const read = () => { const el = document.getElementById('vx-turn-list'); return el ? el.value : relay.text; };
+    return h('div', { key: 'turnserver', class: 'vx-relay' },
+        h('label', { class: 'ds-g3-hint', for: 'vx-turn-list' }, 'Relay servers (TURN), one a line: address, user name, password. None is set by default, and people behind strict networks may then fail to connect. They stay on this device.'),
+        h('textarea', { id: 'vx-turn-list', class: 'ds-g3-fi', rows: '2', spellcheck: 'false', autocomplete: 'off', placeholder: 'turn:turn.example.org:3478 name password', value: relay.text, onkeydown: (e) => e.stopPropagation() }),
+        h('div', { class: 'vx-adv-ctl' },
+            h('button', { type: 'button', class: 'vx-btn', id: 'vx-turn-save', onclick: () => acts.voiceTurnSave(read()) }, 'Save'),
+            h('button', { type: 'button', class: 'vx-btn', id: 'vx-turn-check', onclick: () => acts.voiceTurnCheck(read()) }, 'Check relay')),
+        h('p', { class: 'ds-g3-hint', id: 'vx-turn-report', role: 'status' }, relay.report || ''));
+};
 
 export function VoiceSettingsPage({ voice = null, mic = null, toggles = {}, soundRows = [], acts = {}, onRender } = {}) {
     const title = h('h2', { key: 'h' }, 'Voice & Audio');
