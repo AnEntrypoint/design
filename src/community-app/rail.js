@@ -182,8 +182,8 @@ export function createRail(app) {
         const muted = !!c.muted && !inVoice;
         const pings = muted ? 0 : (c.pingCount || 0);
         return h('a', {
-            href: '#', class: [active ? 'active' : '', c.parentChannelId ? 'ds-g3-thread' : '', c.unreadCount && !muted ? 'unread' : '', c.muted ? 'muted' : ''].filter(Boolean).join(' '), 'aria-label': (c.name || c.id) + (inVoice ? ' (in voice)' : '') + (c.bridged ? ', published by the bridge' : ''),
-            title: canReorder ? ((c.name || c.id) + ': drag, or hold Alt and press the arrow keys, to reorder') : (c.name || c.id) + (c.bridged ? ': published by the bridge' : ''),
+            href: '#', class: [active ? 'active' : '', c.parentChannelId ? 'ds-g3-thread' : '', c.unreadCount && !muted ? 'unread' : '', c.muted ? 'muted' : ''].filter(Boolean).join(' '), 'aria-label': (c.name || c.id) + (inVoice ? ' (in voice)' : '') + (c.bridged ? ', bridge' : '') + (c.nsfw ? ', age-restricted' : ''),
+            title: canReorder ? ((c.name || c.id) + ': drag, or hold Alt and press the arrow keys, to reorder') : (c.name || c.id),
             'aria-keyshortcuts': canReorder ? 'Alt+ArrowUp Alt+ArrowDown' : null,
             ...longPress(A.channelContext ? () => { const el = root.querySelector('.ca-rail-channels a[data-channel="' + CSS.escape(String(c.id)) + '"]'); const box = el && el.getBoundingClientRect(); A.channelContext(c.id, box ? box.left + 24 : 24, box ? box.bottom : 96); } : null),
             'data-channel': String(c.id),
@@ -208,6 +208,7 @@ export function createRail(app) {
             } : null,
         }, glyph, h('span', {}, c.name || c.id),
             c.bridged ? h('span', { class: 'ds-g3-chbridge', 'aria-hidden': 'true' }, 'bridge') : null,
+            c.nsfw ? h('span', { class: 'ds-g3-chbridge ds-g3-chage', 'aria-hidden': 'true', title: 'Marked age-restricted' }, '18+') : null,
             ((s.terminal && s.terminal.channels) || []).includes(c.id) ? h('span', { class: 'ds-g3-chbridge ds-g3-chshare', title: 'A terminal is shared here', 'aria-label': 'a terminal is shared here' }, 'terminal') : null,
             c.pingCount && !c.muted ? h('span', { class: 'ds-g3-ping', 'aria-label': c.pingCount + ' mentions' }, String(c.pingCount)) : (c.muted ? h('span', { class: 'ds-g3-mi', 'aria-label': 'muted' }, '\u{1F515}') : null));
     };

@@ -28,6 +28,7 @@ export function createHeader(app) {
             channelName: ch.name || 'general',
             channelIcon: channelIcon(ch),
             topic: ch.topic || '',
+            ageRestricted: !!ch.nsfw,
             memberListOpen: !!s.memberListOpen,
             onMembers: A.toggleMembers ? () => A.toggleMembers() : null,
             pinsOpen: s.gameSurface === 'pins',
