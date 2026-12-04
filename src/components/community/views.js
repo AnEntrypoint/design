@@ -27,14 +27,13 @@ function ListSkeleton({ cls, rows = 5 } = {}) {
 
 export function ThreadPanel({ threads = [], activeId = null, title = 'Threads', onSelect, onCreate, onClose, onReply, loading = false } = {}) {
     const list = Array.isArray(threads) ? threads : [];
-    let draft = '';
-    const submit = () => {
-        const text = draft.trim();
+    // Read from the field itself: the panel is drawn again while someone types, and a copy kept here would be lost.
+    const submit = (form) => {
+        const input = form.querySelector('.cm-tp-reply-input');
+        const text = input.value.trim();
         if (!text || !onReply) return;
         onReply(text);
-        draft = '';
-        const input = document.querySelector('.cm-tp-reply-input');
-        if (input) input.value = '';
+        input.value = '';
     };
     return h('div', { class: 'cm-thread-panel', role: 'complementary', 'aria-label': title },
         h('div', { class: 'cm-tp-head' },
@@ -64,11 +63,10 @@ export function ThreadPanel({ threads = [], activeId = null, title = 'Threads', 
                     h('span', { class: 'cm-tp-empty-text' }, onCreate ? 'no threads yet: start one' : 'no threads yet'))
         ),
         onReply ? h('form', {
-            class: 'cm-tp-reply', onsubmit: (e) => { e.preventDefault(); submit(); }
+            class: 'cm-tp-reply', onsubmit: (e) => { e.preventDefault(); submit(e.currentTarget); }
         },
             h('input', {
-                type: 'text', class: 'cm-tp-reply-input', placeholder: 'Reply…', 'aria-label': 'reply',
-                oninput: (e) => { draft = e.target.value; }
+                type: 'text', class: 'cm-tp-reply-input', placeholder: 'Reply…', 'aria-label': 'reply'
             }),
             h('button', { type: 'submit', class: 'cm-tp-reply-send', 'aria-label': 'send reply' }, Icon('send'))
         ) : null
