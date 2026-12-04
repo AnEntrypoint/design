@@ -38,6 +38,7 @@ export function createHeader(app) {
                 h('button', { key: 'inbox', type: 'button', class: 'ds-g3-ibtn' + (s.gameSurface === 'inbox' ? ' on' : ''), title: 'Inbox', 'aria-label': 'Inbox', onclick: () => A.openSurface && A.openSurface('inbox') }, Icon('ref-inbox', { size: 24 })),
             ],
             buttons: [
+                A.openFiles && s.hasFiles && !s.homeMode ? h('button', { key: 'files', type: 'button', class: 'ds-g3-ibtn ds-g3-filesbtn', title: 'Files', 'aria-label': 'Files', onclick: () => A.openFiles() }, Icon('folder', { size: 24 })) : null,
                 s.splitOptions && s.splitOptions.length ? Game3SplitSelect({ key: 'split', options: s.splitOptions, current: s.splitChannel ? s.splitChannel.id : null, onChange: (id) => A.splitTo && A.splitTo(id) }) : null,
                 h('button', { key: 'mute', type: 'button', class: 'ds-g3-ibtn' + (s.mutedChannel ? ' on' : ''), title: 'Mute Channel', 'aria-label': 'Mute Channel', 'aria-pressed': s.mutedChannel ? 'true' : 'false', onclick: () => A.toggleMuteChannel && A.toggleMuteChannel() }, Icon(s.mutedChannel ? 'ref-belloff' : 'ref-bell', { size: 24 })),
             ].filter(Boolean),

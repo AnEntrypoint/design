@@ -29,7 +29,9 @@ export function createMessages(app) {
     const { root, get, A, initial, formatTime, st } = app;
     const render = () => app.render();
 
-    const IMAGE_EXT = /\.(png|jpe?g|gif|webp|avif|svg)(\?|#|$)/i;
+    const IMAGE_EXT = /\.(png|jpe?g|gif|webp|avif)(\?|#|$)/i;
+    // SVG is a document that can carry script: it is offered as a file and never drawn.
+    const isSvg = (mime, url) => /svg/i.test(mime) || /\.svgz?(\?|#|$)/i.test(url);
     const VIDEO_EXT = /\.(mp4|webm|mov|m4v|ogv)(\?|#|$)/i;
     const AUDIO_EXT = /\.(mp3|wav|ogg|oga|m4a|flac|opus)(\?|#|$)/i;
     const mediaPartFor = (m) => {
@@ -38,6 +40,7 @@ export function createMessages(app) {
         if (!url) return null;
         const mime = (m.media && m.media.mime) || '';
         const name = (m.media && m.media.name) || (url.indexOf('blob:') === 0 ? 'attachment' : decodeURIComponent((url.split('?')[0].split('/').pop()) || 'attachment'));
+        if (isSvg(mime, url)) return { kind: 'file', src: url, name, size: m.media && m.media.size, kindLabel: 'SVG' };
         if (mime.startsWith('image/') || (!mime && IMAGE_EXT.test(url))) return { kind: 'image', src: url, alt: name };
         if (mime.startsWith('video/') || (!mime && VIDEO_EXT.test(url))) return { kind: 'video', src: url, name };
         if (mime.startsWith('audio/') || (!mime && AUDIO_EXT.test(url))) return { kind: 'audio', src: url, name };
@@ -91,6 +94,7 @@ export function createMessages(app) {
             A.replyInThread && s.canThread && m.id ? { key: 'thread', label: 'Reply in Thread', glyph: Icon('thread', { size: 16 }), onClick: () => { close(); A.replyInThread({ id: m.id, username, text: m.content || '' }); } } : null,
             A.copyMessageLink && !s.homeMode && m.id && !m.send ? { key: 'link', label: 'Copy Message Link', glyph: Icon('link', { size: 16 }), onClick: () => { close(); A.copyMessageLink(m.id); } } : null,
             m.userId && String(m.userId) === String(s.userId) && A.startEdit && !m.poll && !m.sticker && !m.media ? { key: 'edit', label: 'Edit Message', glyph: Icon('pencil', { size: 16 }), onClick: () => { close(); A.startEdit({ id: m.id, content: m.content }); } } : null,
+            A.addToFiles && m.id && m.media && m.media.url && !s.homeMode && s.canAddFiles ? { key: 'files', label: 'Add to Files', glyph: Icon('folder', { size: 16 }), onClick: () => { close(); A.addToFiles(m.id); } } : null,
             A.pinMessage && m.id ? { key: 'pin', label: (s.pins || []).some((p) => p.id === m.id) ? 'Unpin Message' : 'Pin Message', glyph: Icon('ref-pins', { size: 16 }), onClick: () => { close(); A.pinMessage(m.id); } } : null,
             { key: 'mention', label: 'Mention @' + username, glyph: '@', onClick: () => { close(); if (A.setInput) A.setInput((s.chatInputValue || '') + '@' + username + ' '); } },
             { key: 'copy', label: 'Copy Text', glyph: '📋', onClick: () => { close(); if (navigator.clipboard) navigator.clipboard.writeText(m.content || '').catch(ignoreFailure); } },
