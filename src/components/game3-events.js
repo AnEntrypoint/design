@@ -52,5 +52,6 @@ export function Game3EventsPanel({ events = [], now = Date.now(), emptyText = 'n
             sorted.length
                 ? sorted.map((e, i) => EventCard({ key: e.id || ('e' + i), event: e, now, onRsvp, onDelete }))
                 : h('div', { class: 'ds-g3-empty' }, emptyText)),
+        h('div', { key: 'rem', class: 'ds-g3-evabout' }, 'Say you are interested to be offered a reminder. Reminders stay on this device: nothing reminds you while Zellous is closed.'),
         onCreate ? EventCreate({ onCreate }) : null);
 }

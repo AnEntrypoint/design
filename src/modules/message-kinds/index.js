@@ -11,7 +11,7 @@ registerModule({
     messageKind: {
         id: 'poll',
         match: (m) => !!m.poll,
-        props: ({ m, A }) => ({ poll: { ...m.poll, onVote: (i) => A.votePoll && A.votePoll(m.poll.id, i) } }),
+        props: ({ m, A }) => ({ poll: { ...m.poll, onVote: (i) => A.votePoll && A.votePoll(m.poll.id, i), onClose: m.poll.mayClose && A.closePoll ? () => A.closePoll(m.poll.id) : null, onLimit: m.poll.mayLimit && A.limitPoll ? () => A.limitPoll(m.poll.id) : null } }),
     },
 });
 
