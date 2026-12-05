@@ -143,7 +143,7 @@ function sectionItems(group, v, acts) {
         ...roomRows(v.advanced, acts.voiceAdvancedRoom).map((node, i) => item('room' + i, 'room quality hub discord bitrate stereo admin', node)),
         item('hubnow', 'current hub', SettingsRow({ icon: 'blank', label: 'Current hub', description: v.hubLine || 'Join a voice room to see which browser is its hub.' })),
         ...defs,
-        item('turn', 'force turn relay network', SettingsRowToggle({ icon: 'blank', label: 'Force TURN', description: 'Send voice only through a relay server. Slower, but it hides your network address from the others.', checked: v.forceTurn, onToggle: (on) => acts.voiceSettingsChange({ forceTurn: on }) })),
+        item('turn', 'force turn relay network', SettingsRowToggle({ icon: 'blank', label: 'Relay-only calls', description: 'Off unless you turn it on; for you only. Calls go through your own relay server (below): the others see its address, not yours, and no public STUN server is asked anything. Sound takes the detour through it, which adds delay. Without a relay server you cannot join a call. Applies from your next join.', checked: v.forceTurn, onToggle: (on) => acts.voiceSettingsChange({ forceTurn: on }) })),
         v.relay ? item('turnserver', 'relay server turn address password firewall check', relayRow(v.relay, acts)) : null,
         item('hubhow', 'how voice rooms connect relay hub upload', SettingsRow({ icon: 'blank', label: 'One relay hub per room', description: HUB_TEXT })),
     ].filter(Boolean);
