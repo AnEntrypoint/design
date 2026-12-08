@@ -1462,6 +1462,7 @@ html.ds-247420 .ca-right-body { flex: 1; min-height: 0; display: flex; flex-dire
 html.ds-247420 .ca-right-body > .app-main { flex: 1; min-width: 0; scrollbar-gutter: auto; }
 
 html.ds-247420 .ca-right-body .cm-composer-wrap { padding: 0; margin: 0; }
+html.ds-247420 .cm-composer-act { align-self: center; flex: 0 0 auto; margin: 0 var(--space-3) 0 0; padding: var(--space-2) var(--space-3); min-height: 44px; border: 1px solid currentColor; border-radius: var(--r-1); background: transparent; color: var(--fg); font: inherit; cursor: pointer; }
 
 html.ds-247420 .ca-right-body .chat { padding-bottom: 0; }
 

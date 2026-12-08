@@ -133,7 +133,7 @@ export function createChatView(app, { messages, rail }) {
                 emojiPop: st.emojisOpen,
                 onEmojiPick: (em) => { if (A.noteEmoji) A.noteEmoji(em); if (A.setInput) A.setInput((s.chatInputValue || '') + em); },
                 disabled: !!s.composerLockedReason, disabledReason: s.composerLockedReason || undefined,
-            })),
+            }), s.composerLockedAction ? h('button', { type: 'button', class: 'cm-composer-act', onclick: () => A.composerLockedAction && A.composerLockedAction() }, s.composerLockedAction) : null),
         });
     };
 
