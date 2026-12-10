@@ -13,7 +13,7 @@ const micHint = (muted, activated) => {
     return touch ? 'You are muted. Hold the talk button, or tap the mic to stay open' : 'You are muted. Hold Space or the talk button, or press the mic to stay open';
 };
 
-export function Game3VoiceView({ activated = false, joined = true, connecting = false, onJoin, peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, sharing = false, canShare = true, onScreen = null, textName = 'general', onText, onMic, onCamera, onSettings, mirrorLocal = false, pinned = null, onPin, onFullscreen, onOpenProfile, onUserMenu = null, pttHold = false, pttLive = false, onPttStart, onPttStop, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio } = {}) {
+export function Game3VoiceView({ activated = false, joined = true, connecting = false, onJoin, peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, sharing = false, canShare = true, onScreen = null, textName = 'general', onText, onMic, onCamera, onSettings, mirrorLocal = false, pinned = null, onPin, onFullscreen, onOpenProfile, onUserMenu = null, pttHold = false, pttLive = false, onPttStart, onPttStop, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio, notice = '' } = {}) {
     const tiles = participants.map((p, i) => {
         const initial = String(p.name || '?').trim().slice(0, 1).toUpperCase();
         const guest = p.via === 'discord';
@@ -49,6 +49,7 @@ export function Game3VoiceView({ activated = false, joined = true, connecting = 
             h('button', { key: 'text', type: 'button', class: 'ds-g3-vchat', onclick: onText }, '💬 #' + textName)));
     return h('div', { class: 'ds-g3-voice' },
         soundToast ? h('div', { key: 'vt', class: 'ds-g3-vtoast', role: 'status' }, soundToast.e + ' ' + soundToast.who + ' played ', h('b', {}, soundToast.name)) : null,
+        notice ? h('div', { key: 'vnotice', class: 'ds-g3-vtip', role: 'alert' }, notice) : null,
         h('div', { class: 'ds-g3-tiles' }, tiles),
         h('div', { class: 'ds-g3-sboard', role: 'group', 'aria-label': 'soundboard, keys 1 to 9 play the first nine sounds' }, sounds.map((s, i) => h('span', { key: s.id, class: soundWait ? 'ds-g3-sb-wait' : '', role: 'button', tabindex: '0', 'aria-label': 'play ' + s.name + (i < 9 ? ', key ' + (i + 1) : ''), 'aria-disabled': soundWait ? 'true' : 'false', title: i < 9 ? 'key ' + (i + 1) : '', onclick: () => onSound && onSound(s.id), onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onSound && onSound(s.id); } } }, s.e + ' ' + s.name))),
         h('div', { key: 'sbwait', class: 'ds-g3-sbwait', role: 'status', 'aria-live': 'polite' }, soundWait ? [soundWait.reason === 'busy' ? 'room is busy, next sound in ' : 'sound cooldown, ready in ', h('span', { key: 'n', 'aria-hidden': 'true' }, String(soundWait.sec)), ' s'] : ''),

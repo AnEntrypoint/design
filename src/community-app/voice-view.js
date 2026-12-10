@@ -58,6 +58,7 @@ export function createVoiceView(app, { rail }) {
                     A.openGamePrefs();
                 } : null,
                 soundWait: s.soundWait || null,
+                notice: s.voiceNotice || '',
                 onSound: (id) => { if (A.playSound) A.playSound(id); render(); },
             }),
         );
