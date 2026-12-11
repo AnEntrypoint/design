@@ -13,7 +13,10 @@ const micHint = (muted, activated) => {
     return touch ? 'You are muted. Hold the talk button, or tap the mic to stay open' : 'You are muted. Hold Space or the talk button, or press the mic to stay open';
 };
 
-export function Game3VoiceView({ activated = false, joined = true, connecting = false, onJoin, peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, sharing = false, canShare = true, onScreen = null, textName = 'general', onText, onMic, onCamera, onSettings, mirrorLocal = false, pinned = null, onPin, onFullscreen, onOpenProfile, onUserMenu = null, pttHold = false, pttLive = false, onPttStart, onPttStop, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio, notice = '' } = {}) {
+const chatButton = (tag, open, fresh, onChat) => !onChat ? null : h(tag, { key: 'chat', type: 'button', class: 'ds-g3-vchat' + (open ? ' lit' : ''), 'aria-pressed': open ? 'true' : 'false', 'aria-label': (open ? 'hide the chat' : 'show the chat') + (fresh ? ', ' + fresh + ' new' : ''), onclick: onChat },
+    '💬 Chat' + (fresh ? ' (' + (fresh > 99 ? '99+' : fresh) + ')' : ''));
+
+export function Game3VoiceView({ activated = false, joined = true, connecting = false, onJoin, peerOpen = null, onPeerToggle, onPeerVolume, onPeerMute, participants = [], micMuted = false, camera = false, sharing = false, canShare = true, onScreen = null, chatOpen = false, chatNew = 0, onChat, onMic, onCamera, onSettings, mirrorLocal = false, pinned = null, onPin, onFullscreen, onOpenProfile, onUserMenu = null, pttHold = false, pttLive = false, onPttStart, onPttStop, onLeave, sounds = [], onSound, soundWait = null, soundToast = null, voiceName = '', radioOn = false, radioName = '', onRadio, notice = '' } = {}) {
     const tiles = participants.map((p, i) => {
         const initial = String(p.name || '?').trim().slice(0, 1).toUpperCase();
         const guest = p.via === 'discord';
@@ -46,7 +49,7 @@ export function Game3VoiceView({ activated = false, joined = true, connecting = 
         h('p', { key: 'out', class: 'ds-g3-voice-note', role: 'status' }, connecting ? 'Connecting to ' + voiceName + '…' : 'You are not connected to ' + voiceName + '.'),
         h('div', { key: 'outctl', class: 'ds-g3-vctl' },
             connecting ? null : h('button', { key: 'join', type: 'button', class: 'ds-g3-vchat ds-g3-vjoin', onclick: onJoin }, 'Join voice'),
-            h('button', { key: 'text', type: 'button', class: 'ds-g3-vchat', onclick: onText }, '💬 #' + textName)));
+            chatButton('button', chatOpen, chatNew, onChat)));
     return h('div', { class: 'ds-g3-voice' },
         soundToast ? h('div', { key: 'vt', class: 'ds-g3-vtoast', role: 'status' }, soundToast.e + ' ' + soundToast.who + ' played ', h('b', {}, soundToast.name)) : null,
         notice ? h('div', { key: 'vnotice', class: 'ds-g3-vtip', role: 'alert' }, notice) : null,
@@ -56,7 +59,7 @@ export function Game3VoiceView({ activated = false, joined = true, connecting = 
         radioOn ? h('div', { key: 'radio-on', class: 'ds-g3-radio-on', role: 'status' }, '📻 ' + (radioName || 'radio') + ' is playing in ' + voiceName + ' ', h('span', { class: 'ds-g3-eq', 'aria-hidden': 'true' }, h('i'), h('i'), h('i'), h('i'))) : null,
         h('div', { class: 'ds-g3-vctl' },
             !onRadio ? null : h('div', { class: 'ds-g3-vchat' + (radioOn ? ' lit' : ''), role: 'button', tabindex: '0', 'aria-pressed': radioOn ? 'true' : 'false', onclick: onRadio, onkeydown: (e) => { if (e.key === 'Enter' || e.key === ' ') { e.preventDefault(); onRadio && onRadio(); } } }, '📻 ' + (radioOn ? 'Stop radio' : 'Start radio')),
-            h('div', { class: 'ds-g3-vchat', role: 'button', tabindex: '0', onclick: onText }, '💬 #' + textName),
+            chatButton('button', chatOpen, chatNew, onChat),
             !pttHold || !onPttStart ? null : h('button', { key: 'ptt', type: 'button', class: 'ds-g3-vchat ds-g3-vptt' + (pttLive ? ' lit' : ''), 'aria-pressed': pttLive ? 'true' : 'false',
                 onpointerdown: (e) => { e.preventDefault(); e.currentTarget.focus(); e.currentTarget.setPointerCapture(e.pointerId); onPttStart(); },
                 onpointerup: () => onPttStop(), onpointercancel: () => onPttStop(), onlostpointercapture: () => onPttStop(), onblur: () => onPttStop(),

@@ -1,25 +1,37 @@
 import * as webjsx from '../../vendor/webjsx/index.js';
-import { groupOf } from '../modules/index.js';
 import { Game3VoiceView } from '../components/game3-voice.js';
 import { openProfileFor } from './profile-open.js';
 import { withGuests, voiceChannelOf } from './voice-guests.js';
 
 const h = webjsx.createElement;
 
-export function createVoiceView(app, { rail }) {
+export function createVoiceView(app) {
     const { root, get, A, initial, formatTime, st } = app;
     const render = () => app.render();
-    const { railOrder } = rail;
 
-    const voiceView = (s) => {
-        const participants = s.voiceParticipants || [];
-        const textChannel = railOrder(s).find(c => groupOf(c) === 'text');
-        const joined = !!s.voiceConnected || participants.length > 0;
-        return h('div', { class: 'vx-view' },
+    // The chat of a voice channel is that channel's messages, so the same chat view draws it. Open beside the room
+    // where there is width for both; on a narrow screen it opens under the tiles when asked for.
+    const chatIsOpen = () => st.voiceChatOpen ?? window.innerWidth >= 900;
+    const newSince = (s, id, open) => {
+        const seen = (st.voiceChatSeen = st.voiceChatSeen || {});
+        const messages = s.messages || [];
+        const latest = messages.reduce((at, m) => Math.max(at, m.timestamp || 0), 0);
+        if (open || !(id in seen)) { seen[id] = latest || seen[id] || Date.now(); return 0; }
+        return messages.filter((m) => m.type !== 'system' && String(m.userId) !== String(s.userId) && m.timestamp > seen[id]).length;
+    };
+
+    const voiceView = (s, chatView) => {
+        const here = s.currentChannel || {};
+        // Reading a room's chat does not join it, so another room's call may be running meanwhile.
+        const elsewhere = !!s.voiceChannelName && !!here.name && s.voiceChannelName !== here.name;
+        const participants = elsewhere ? [] : s.voiceParticipants || [];
+        const joined = !elsewhere && (!!s.voiceConnected || participants.length > 0);
+        const open = chatIsOpen();
+        const view = h('div', { key: 'vroom', class: 'vx-view' },
             Game3VoiceView({
                 joined,
                 activated: !!s.voiceActivated,
-                connecting: !joined && !!s.voiceConnectionState && !['connected', 'disconnected'].includes(s.voiceConnectionState),
+                connecting: !joined && !elsewhere && !!s.voiceConnectionState && !['connected', 'disconnected'].includes(s.voiceConnectionState),
                 onJoin: () => A.switchChannel && A.switchChannel(s.currentChannel),
                 participants: withGuests(participants.map((p, i) => ({ key: p.key, id: p.identity || p.id || String(i), name: p.name || p.identity || 'user', speaking: !!p.speaking, muted: !!p.muted, videoKey: p.videoKey || null, screen: !!p.screen, isLocal: !!p.isLocal, pubkey: p.pubkey || null, volume: p.volume, localMuted: !!p.localMuted, link: p.link || null })), s, voiceChannelOf(s)),
                 peerOpen: st.peerFor,
@@ -34,8 +46,9 @@ export function createVoiceView(app, { rail }) {
                 sharing: !!s.screenShareOn,
                 canShare: s.screenShareSupported !== false,
                 onScreen: A.shareScreenToggle ? () => A.shareScreenToggle() : null,
-                textName: textChannel ? textChannel.name : 'general',
-                onText: () => { if (textChannel && A.switchChannel) A.switchChannel(textChannel); },
+                chatOpen: open,
+                chatNew: chatView ? newSince(s, here.id, open) : 0,
+                onChat: chatView ? () => { st.voiceChatOpen = !open; render(); } : null,
                 onMic: () => A.toggleMic && A.toggleMic(),
                 onLeave: () => A.leaveVoice && A.leaveVoice(),
                 pttHold: !!s.voicePttHold,
@@ -48,7 +61,7 @@ export function createVoiceView(app, { rail }) {
                 onPin: (key) => { st.pinnedVideo = st.pinnedVideo === key ? null : key; render(); },
                 onFullscreen: A.videoFullscreen ? (el) => A.videoFullscreen(el) : null,
                 sounds: s.soundboard || [],
-                voiceName: (joined && s.voiceChannelName) || (s.currentChannel && s.currentChannel.name) || '',
+                voiceName: (joined && s.voiceChannelName) || here.name || '',
                 soundToast: s.soundPlay || null,
                 radioOn: !!s.voiceRadioOn, radioName: s.voiceRadioName || '',
                 onRadio: A.toggleRadio && s.radioManage && s.radioManage.canAdmin ? () => {
@@ -62,6 +75,8 @@ export function createVoiceView(app, { rail }) {
                 onSound: (id) => { if (A.playSound) A.playSound(id); render(); },
             }),
         );
+        return h('div', { class: 'ds-g3-voiceroom' }, view,
+            chatView && open ? h('section', { key: 'vside', class: 'ds-g3-vside', 'aria-label': 'chat of ' + (here.name || 'this voice channel') }, chatView(s)) : null);
     };
 
     return { voiceView };
