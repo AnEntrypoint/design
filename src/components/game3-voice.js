@@ -46,6 +46,7 @@ export function Game3VoiceView({ activated = false, joined = true, connecting = 
             p.muted ? h('span', { class: 'ds-g3-vmo', 'aria-label': 'muted' }, Icon('g3-micoff', { size: 16 })) : null);
     });
     if (!joined) return h('div', { class: 'ds-g3-voice ds-g3-voice-out' },
+        notice ? h('div', { key: 'vnotice', class: 'ds-g3-vtip', role: 'alert' }, notice) : null,
         h('p', { key: 'out', class: 'ds-g3-voice-note', role: 'status' }, connecting ? 'Connecting to ' + voiceName + '…' : 'You are not connected to ' + voiceName + '.'),
         h('div', { key: 'outctl', class: 'ds-g3-vctl' },
             connecting ? null : h('button', { key: 'join', type: 'button', class: 'ds-g3-vchat ds-g3-vjoin', onclick: onJoin }, 'Join voice'),
