@@ -1477,7 +1477,7 @@ html.ds-247420 .ca-right-body .chat { padding-bottom: 0; }
 html.ds-247420 .ca-right-body .ds-g3-comp { flex: 1 1 auto; min-width: 0; box-sizing: border-box; }
 html.ds-247420 .ca-right-body { color: var(--g3-text); }
 html.ds-247420 .ds-g3-set { position: fixed; inset: 0; display: flex; z-index: var(--z-modal); background: var(--g3-bg); color: var(--g3-text); }
-html.ds-247420 .ds-g3-set-nav { box-sizing: content-box; width: min(38%, 300px); background: var(--g3-side); display: flex; justify-content: flex-end; padding: 60px 6px 60px 20px; }
+html.ds-247420 .ds-g3-set-nav { box-sizing: content-box; width: min(38%, 300px); background: var(--g3-side); display: flex; justify-content: flex-end; padding: 60px 6px 60px 20px; overflow-y: auto; }
 html.ds-247420 .ds-g3-set-nav > div { width: 192px; }
 html.ds-247420 .ds-g3-set-nav h5 { font-size: 12px; color: var(--g3-muted); text-transform: uppercase; margin: 0 10px 6px; font-weight: 700; }
 html.ds-247420 .ds-g3-set-nav p { margin: 0 0 2px; padding: 6px 10px; border-radius: 4px; color: var(--g3-text-2); font-weight: 500; cursor: pointer; }
