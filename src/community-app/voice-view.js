@@ -79,5 +79,8 @@ export function createVoiceView(app) {
             chatView && open ? h('section', { key: 'vside', class: 'ds-g3-vside', 'aria-label': 'chat of ' + (here.name || 'this voice channel') }, chatView(s)) : null);
     };
 
-    return { voiceView };
+    // A message asked for by a link, the inbox or a search lives in this room's chat, so the chat opens to show it.
+    const showChat = () => { if ((get().currentChannel || {}).type === 'voice' && !chatIsOpen()) { st.voiceChatOpen = true; render(); } };
+
+    return { voiceView, showChat };
 }

@@ -43,7 +43,7 @@ export function mountCommunityApp(root, adapter = {}) {
     const overlays = createOverlays(app, { surfaces });
     const keys = createKeys(app, { railOrder: (s) => rail.railOrder(s), closeOverlays: () => closeOverlays(app), overlayOpen: () => !!root.querySelector(OVERLAY_OPEN) });
     root.addEventListener('ds-load-older', () => { if (!messages.expandWindow() && A.loadOlder) A.loadOlder(); });
-    root.addEventListener('ds-show-message', (e) => messages.ensureVisible(e.detail.id));
+    root.addEventListener('ds-show-message', (e) => { voice.showChat(); messages.ensureVisible(e.detail.id); });
     installTouch(app);
     installMenuKey(root);
     app.userMenu = createUserMenu(app);
