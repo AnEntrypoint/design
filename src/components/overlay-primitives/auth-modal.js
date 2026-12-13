@@ -4,12 +4,16 @@ import { Icon } from '../shell.js';
 import { trapTab, FOCUSABLE_SEL } from './floating.js';
 const h = webjsx.createElement;
 
-export function AuthModal({ mode = 'extension', error = '', busy = false, open = false, isLoggedIn = false, switching = false, onModeChange, onConnectExtension, onGenerate, onImport, onClose } = {}) {
+export function AuthModal({ mode = 'extension', error = '', busy = false, open = false, isLoggedIn = false, switching = false, firstVisit = false, onModeChange, onConnectExtension, onGenerate, onImport, onClose } = {}) {
     if (!open) return null;
     const close = () => onClose && onClose();
     const isSwitching = !!(switching || isLoggedIn);
-    const title = isSwitching ? 'Switch identity' : 'Sign in';
-    const modes = [
+    const title = firstVisit ? 'Choose your key' : isSwitching ? 'Switch identity' : 'Sign in';
+    const modes = firstVisit ? [
+        { id: 'import', label: 'Import key' },
+        { id: 'generate', label: 'Make a new key' },
+        { id: 'extension', label: 'Extension' },
+    ] : [
         { id: 'extension', label: 'Extension' },
         { id: 'generate', label: 'Generate' },
         { id: 'import', label: 'Import key' },
@@ -18,16 +22,16 @@ export function AuthModal({ mode = 'extension', error = '', busy = false, open =
     const body = () => {
         if (mode === 'generate') {
             return [
-                h('p', { class: 'ov-auth-hint' }, isSwitching ? "Create a brand-new key. This replaces the one you're using now." : 'Create a fresh Nostr identity. Back up the key after.'),
+                h('p', { class: 'ov-auth-hint' }, firstVisit ? 'Make a new key. It is saved only in this browser: back it up after.' : isSwitching ? "Create a brand-new key. This replaces the one you're using now." : 'Create a fresh Nostr identity. Back up the key after.'),
                 h('button', { type: 'button', class: 'ov-auth-primary', disabled: busy ? true : null,
                     onclick: () => onGenerate && onGenerate() }, busy ? 'Working…' : 'Generate new key'),
             ];
         }
         if (mode === 'import') {
             return [
-                h('p', { class: 'ov-auth-hint' }, 'Paste an existing secret key (it starts with nsec1).'),
+                h('p', { class: 'ov-auth-hint' }, 'Paste your secret key: nsec1… or the 64 hex characters.' + (firstVisit ? ' Your servers and synced settings come back with it.' : '')),
                 h('input', {
-                    type: 'password', class: 'ov-auth-input', placeholder: 'nsec1…',
+                    type: 'password', class: 'ov-auth-input', placeholder: 'nsec1… or 64-character hex',
                     'aria-label': 'secret key', disabled: busy ? true : null,
                     oninput: (e) => { nsec = e.target.value; },
                     onkeydown: (e) => { if (e.key === 'Enter') { e.preventDefault(); onImport && onImport(nsec); } },
@@ -73,6 +77,7 @@ export function AuthModal({ mode = 'extension', error = '', busy = false, open =
                 h('h2', { class: 'ov-auth-title' }, title),
                 h('button', { type: 'button', class: 'ov-auth-x ov-stgs-close', 'aria-label': 'close', onclick: close }, Icon('x'))
             ),
+            firstVisit ? h('p', { class: 'ov-auth-hint' }, 'zellous keeps no account: your key is your identity. Import the key you already use, or make a new one. Nothing is made until you choose.') : null,
             h('div', { class: 'ov-auth-tabs', role: 'tablist',
                 onkeydown: (e) => {
                     if (e.key !== 'ArrowLeft' && e.key !== 'ArrowRight') return;

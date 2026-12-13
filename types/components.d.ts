@@ -3572,6 +3572,8 @@ export interface AuthModalProps {
     isLoggedIn?: boolean;
     /** @default false */
     switching?: boolean;
+    /** @default false */
+    firstVisit?: boolean;
     onModeChange?: (...args: any[]) => any;
     onConnectExtension?: (...args: any[]) => any;
     onGenerate?: (...args: any[]) => any;
