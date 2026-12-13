@@ -55,6 +55,7 @@ export function createKeys(app, { railOrder, closeOverlays, overlayOpen }) {
         const thread = root.querySelector('.chat-thread');
         if (k === 'End' && thread) { e.preventDefault(); thread.scrollTop = thread.scrollHeight; return; }
         if ((k === 'PageUp' || k === 'PageDown') && thread) { e.preventDefault(); thread.scrollBy(0, (k === 'PageUp' ? -1 : 1) * thread.clientHeight * 0.85); return; }
+        if (e.defaultPrevented) return;
         const input = root.querySelector('.ds-g3-comp textarea');
         if (!input) return;
         if (!e.ctrlKey && !e.metaKey && !e.altKey && k.length === 1) { input.focus(); const end = input.value.length; input.setSelectionRange(end, end); }
